@@ -1,1 +1,6 @@
 *.glb filter=lfs diff=lfs merge=lfs -text
+
+# small enough for plain Git, so hosts that skip LFS still get the real files
+public/bag.glb !filter !diff !merge binary
+public/cap.glb !filter !diff !merge binary
+public/horse-teeth.glb !filter !diff !merge binary
