@@ -415,6 +415,29 @@ body{
 
 </style>
 
+<style id="nav-phone">
+/* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
+   it scrolls sideways rather than cutting items off. */
+@media (max-width:600px){
+  .project-nav{
+    top:14px;
+    left:12px;
+    max-width:calc(100vw - 24px);
+    height:46px;
+    padding:5px;
+    gap:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .project-nav::-webkit-scrollbar{ display:none; }
+  .project-nav a{
+    flex:none;
+    padding:10px 7px;
+    font-size:.68rem;
+  }
+}
+</style>
 </head>
 <script>
 
@@ -511,6 +534,7 @@ window.addEventListener("load", () => {
   <a href="/ARGlasses.html" class="active">Product</a>
   <a href="/Commercial.html">Commercial</a>
   <a href="/Archive.html">Archive</a>
+  <a href="/about">About</a>
 
 </nav>
 

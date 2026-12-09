@@ -61,9 +61,10 @@ nameTag.innerHTML = `
     </a>
   </div>
 
-  <div class="name-subtitle">
-    Designer • Creative Technologist
-  </div>
+  <button class="name-subtitle name-about" type="button" aria-label="Designer • Creative Technologist: about me">
+    <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 1v7.5h13"/><path d="M12.5 5 16 8.5 12.5 12"/></svg>
+    <span>Designer • Creative Technologist</span>
+  </button>
 `
 
 document.body.appendChild(nameTag)
@@ -747,21 +748,10 @@ designToggle.innerHTML = `
 document.body.appendChild(designToggle)
 
 // ABOUT ME: unzips the bag and goes inside, to the About page (/about).
-const aboutToggle = document.createElement('button')
-aboutToggle.type = 'button'
-aboutToggle.className = 'design-toggle about-toggle'
-aboutToggle.innerHTML = '<span>About</span>'
-document.body.appendChild(aboutToggle)
+// the line under the name, with its bent arrow, is the way in
+const aboutToggle = nameTag.querySelector('.name-about')
 // focus only comes back to the button for keyboard users (a mouse click has detail > 0)
 aboutToggle.addEventListener('click', (event) => bagStory.open({ opener: event.detail === 0 ? aboutToggle : null }))
-// sits just left of Behind the Design, whatever size that is
-const placeAboutToggle = () => {
-  const right = parseFloat(getComputedStyle(designToggle).right) || 0
-  aboutToggle.style.right = `${right + designToggle.offsetWidth + 10}px`
-}
-window.addEventListener('resize', placeAboutToggle)
-requestAnimationFrame(placeAboutToggle)
-document.fonts?.ready.then(placeAboutToggle)
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) designToggle.hidden = false

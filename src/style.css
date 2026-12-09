@@ -51,6 +51,56 @@ canvas {
   margin-top: 4px;
 }
 
+/* the line under the name is the way into the bag: a bent arrow, then the title */
+.name-about {
+  position: relative;
+  z-index: 1001;
+  pointer-events: auto; /* the name block lets clicks through to the bag; this line is a button */
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity .2s ease;
+}
+
+.name-about svg {
+  flex: none;
+  width: 14px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s ease;
+}
+
+.name-about:hover,
+.name-about:focus-visible {
+  opacity: 0.85;
+}
+
+.name-about:hover svg,
+.name-about:focus-visible svg {
+  transform: translateX(2px);
+}
+
+/* in Behind the Design it's just the title again */
+body.design-mode .name-about {
+  pointer-events: none;
+}
+
+body.design-mode .name-about svg {
+  display: none;
+}
+
 .design-toggle{
   position:fixed;
   top:30px;
@@ -633,12 +683,7 @@ body.design-mode .charm-prompt{
 }
 
 /* ABOUT ME: the way into the bag. Hidden in design mode and once the bag starts opening. */
-body.design-mode .about-toggle{
-  opacity:0;
-  pointer-events:none;
-}
-
-body.bag-story-active .about-toggle{
+body.bag-story-active .name-about{
   opacity:0;
   pointer-events:none;
   transition:opacity .4s ease;
