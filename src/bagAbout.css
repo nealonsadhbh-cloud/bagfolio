@@ -183,12 +183,12 @@
   left:32px;
   bottom:32px;
   z-index:30;
-  width:min(400px, calc(100vw - 32px));
-  padding:14px 20px 12px;
+  width:min(280px, calc(100vw - 32px));
+  padding:9px 14px 8px;
   border-radius:14px;
   background:#000;
   color:#fff;
-  font:400 .78rem Arial, Helvetica, sans-serif;
+  font:400 .66rem Arial, Helvetica, sans-serif;
   box-shadow:0 10px 30px rgba(0,0,0,.4);
 }
 
@@ -211,14 +211,14 @@ body:not(.bag-story-inside) .bag-now-playing{
   display:flex;
   align-items:center;
   justify-content:center;
-  gap:26px;
+  gap:18px;
 }
 
 .bag-now-playing__btn{
   display:grid;
   place-items:center;
-  width:28px;
-  height:28px;
+  width:22px;
+  height:22px;
   padding:0;
   border:0;
   background:none;
@@ -227,7 +227,7 @@ body:not(.bag-story-inside) .bag-now-playing{
   cursor:pointer;
 }
 
-.bag-now-playing__btn svg{ width:20px; height:20px; }
+.bag-now-playing__btn svg{ width:15px; height:15px; }
 .bag-now-playing__btn:hover:not(:disabled){ color:#fff; }
 .bag-now-playing__btn:disabled{ opacity:.35; cursor:default; }
 
@@ -248,8 +248,8 @@ body:not(.bag-story-inside) .bag-now-playing{
 .bag-now-playing__play{
   display:grid;
   place-items:center;
-  width:44px;
-  height:44px;
+  width:32px;
+  height:32px;
   padding:0;
   border:0;
   border-radius:50%;
@@ -264,15 +264,15 @@ body:not(.bag-story-inside) .bag-now-playing{
 .bag-now-playing__play span{
   width:0;
   height:0;
-  margin-left:4px;
+  margin-left:3px;
   border-style:solid;
-  border-width:9px 0 9px 15px;
+  border-width:6px 0 6px 10px;
   border-color:transparent transparent transparent #000;
 }
 
 .bag-now-playing__play.is-playing span{
-  width:14px;
-  height:16px;
+  width:10px;
+  height:12px;
   margin:0;
   border:0;
   background:linear-gradient(90deg, #000 0 35%, transparent 35% 65%, #000 65%);
@@ -281,8 +281,8 @@ body:not(.bag-story-inside) .bag-now-playing{
 .bag-now-playing__progress{
   display:flex;
   align-items:center;
-  gap:12px;
-  margin-top:10px;
+  gap:9px;
+  margin-top:6px;
   color:#b3b3b3;
 }
 
@@ -313,8 +313,8 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 .bag-now-playing__close{
   position:absolute;
-  top:8px;
-  right:10px;
+  top:5px;
+  right:8px;
   padding:0;
   border:0;
   background:none;
