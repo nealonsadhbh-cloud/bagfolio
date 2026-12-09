@@ -188,14 +188,15 @@ if (viewport && walkthrough) {
   // TOUR CONTROLS: a play button for the guided tour, and a strip of the exhibition's sections
   // along the bottom, each with a picture rendered from its stop.
   const nav = document.createElement('div')
-  nav.className = 'walkthrough-nav'
+  // the strip starts folded away, so the exhibition has the screen; the toggle opens it
+  nav.className = 'walkthrough-nav is-collapsed'
   nav.hidden = true
   nav.innerHTML = `
     <div class="walkthrough-controls">
       <button class="walkthrough-control walkthrough-play" type="button" aria-label="Play the guided tour" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13l10.5-6.5z"/><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
       </button>
-      <button class="walkthrough-control walkthrough-strip-toggle" type="button" aria-label="Hide the sections" aria-expanded="true">
+      <button class="walkthrough-control walkthrough-strip-toggle" type="button" aria-label="Show the sections" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
       </button>
     </div>
@@ -305,6 +306,7 @@ if (viewport && walkthrough) {
     const picked = pick(event)
     setHoveredHotspot(picked?.hotspot ?? null)
     const artwork = picked?.artwork ?? null
+    hoveredArtwork = artwork
     renderer.domElement.style.cursor = picked?.hotspot ? 'pointer' : artwork ? 'zoom-in' : 'grab'
 
     // Highlight hovered artwork
@@ -372,6 +374,7 @@ if (viewport && walkthrough) {
   const hotspots = []
   const hotspotTargets = []
   const artworkTags = []
+  let hoveredArtwork = null
   let currentStop = null
   let hoveredHotspot = null
   let onArrive = null
@@ -380,6 +383,8 @@ if (viewport && walkthrough) {
   const TOUR_HOLD = 3800
 
   const yawToward = (from, to) => Math.atan2(-(to.x - from.x), -(to.z - from.z))
+  // the shorter way round from one yaw to another
+  const angleBetweenYaws = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
   const pitchToward = (from, to) => THREE.MathUtils.clamp(
     Math.atan2(to.y - from.y, Math.hypot(to.x - from.x, to.z - from.z)),
     -0.35,
@@ -708,33 +713,44 @@ if (viewport && walkthrough) {
     button.innerHTML = '<span aria-hidden="true">i</span>'
     button.addEventListener('click', () => showArtworkDetails(mesh))
     walkthrough.appendChild(button)
-    artworkTags.push({ mesh, anchor, button })
+    artworkTags.push({ mesh, anchor, button, center })
   }
 
+  // One marker at a time, not one on every work: the work under the pointer, otherwise the one
+  // you're looking straight at. Clicking any work opens its details too, so the marker is a hint.
   const tagRay = new THREE.Raycaster()
   const updateArtworkTags = () => {
     const show = isWalking && routeStage === 'inside' && movementProgress === 1 && !isTransitioning
     const bounds = viewport.getBoundingClientRect()
-    artworkTags.forEach(({ mesh, anchor, button }) => {
-      let visible = show
-      if (visible) {
-        const projected = anchor.clone().project(camera)
-        visible = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < 0.96 && Math.abs(projected.y) < 0.92
-        if (visible) {
-          // hidden when a wall is in the way
-          const toAnchor = anchor.clone().sub(camera.position)
-          const distance = toAnchor.length()
-          tagRay.set(camera.position, toAnchor.normalize())
-          tagRay.far = distance - 0.05
-          const blocker = tagRay.intersectObjects(walkableMeshes, false).find((hit) => hit.object !== mesh)
-          visible = !blocker
-        }
-        if (visible) {
-          button.style.left = `${(projected.x * 0.5 + 0.5) * bounds.width}px`
-          button.style.top = `${(-projected.y * 0.5 + 0.5) * bounds.height}px`
-        }
+    let chosen = null
+    let chosenScore = Infinity
+    artworkTags.forEach((tag) => {
+      tag.projected = null
+      if (!show) return
+      const { mesh, anchor } = tag
+      const projected = anchor.clone().project(camera)
+      if (!(projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < 0.96 && Math.abs(projected.y) < 0.92)) return
+      // hidden when a wall is in the way
+      const toAnchor = anchor.clone().sub(camera.position)
+      const distance = toAnchor.length()
+      tagRay.set(camera.position, toAnchor.normalize())
+      tagRay.far = distance - 0.05
+      if (tagRay.intersectObjects(walkableMeshes, false).some((hit) => hit.object !== mesh)) return
+      tag.projected = projected
+      const centre = tag.center.clone().project(camera)
+      const score = mesh === hoveredArtwork ? -1 : Math.hypot(centre.x, centre.y * 0.6)
+      if (score < chosenScore && (score < 0.45 || mesh === hoveredArtwork)) {
+        chosen = tag
+        chosenScore = score
       }
-      button.hidden = !visible
+    })
+    artworkTags.forEach((tag) => {
+      const visible = tag === chosen
+      if (visible) {
+        tag.button.style.left = `${(tag.projected.x * 0.5 + 0.5) * bounds.width}px`
+        tag.button.style.top = `${(-tag.projected.y * 0.5 + 0.5) * bounds.height}px`
+      }
+      tag.button.hidden = !visible
     })
   }
 
@@ -750,34 +766,33 @@ if (viewport && walkthrough) {
     const streetY = camera.position.y
     const start = camera.position.clone()
     const corner = start.clone().addScaledVector(routeForward, streetTurnDistance)
-    // the entrance: across the street from the gallery, with its whole front in view
-    let entrance = corner.clone().addScaledVector(routeLeft, moveSpeed * 0.65)
-    let entranceLook = entrance.clone().add(routeLeft)
-    let doorStep = entrance.clone().addScaledVector(routeLeft, moveSpeed * 0.35)
+    // the gallery door, on the left of the street
+    let doorStep = corner.clone().addScaledVector(routeLeft, moveSpeed * 0.65)
     if (galleryShellBounds) {
       const front = galleryShellBounds.max.x
       const middle = (galleryShellBounds.min.z + galleryShellBounds.max.z) / 2
-      entrance = new THREE.Vector3(front + 3.6, streetY, middle + 1.0)
-      entranceLook = new THREE.Vector3(front - 0.7, streetY, middle)
       doorStep = new THREE.Vector3(front + 0.3, streetY, middle)
     }
+    // Two steps straight down the street, the second stopping a few metres short of the door,
+    // where the view turns a little towards the gallery: the arrow then sits ahead and to the left,
+    // pointing at the door, and one more click goes in.
+    const doorAhead = Math.max(doorStep.clone().sub(start).dot(routeForward) - 2.6, moveSpeed * 0.8)
     const street = addStop({ label: 'Street', zone: 'street', position: start, yaw: yawToward(start, corner), pitch: 0 })
+    const halfway = start.clone().addScaledVector(routeForward, doorAhead / 2)
+    halfway.y = streetY
+    const entrance = start.clone().addScaledVector(routeForward, doorAhead)
+    entrance.y = streetY
     const entranceStop = addStop({
       label: 'Entrance',
       zone: 'street',
       position: entrance,
-      yaw: yawToward(entrance, entranceLook),
-      pitch: galleryShellBounds ? -0.04 : 0,
+      yaw: street.yaw + angleBetweenYaws(street.yaw, yawToward(entrance, doorStep)) * 0.6,
+      pitch: -0.2,
     })
     addSection(street)
     addSection(entranceStop)
-    // steps along the street, facing on down it, then across to the gallery
     streetPath.push(street)
-    ;[0.5, 1].forEach((t) => {
-      const position = start.clone().addScaledVector(routeForward, streetTurnDistance * t)
-      position.y = streetY
-      streetPath.push(addStop({ zone: 'street', position, yaw: street.yaw, pitch: 0 }))
-    })
+    streetPath.push(addStop({ zone: 'street', position: halfway, yaw: street.yaw, pitch: 0 }))
     streetPath.push(entranceStop)
 
     if (!galleryRoute || !galleryEntryPosition) return
