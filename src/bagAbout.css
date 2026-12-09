@@ -183,7 +183,7 @@
   left:32px;
   bottom:32px;
   z-index:30;
-  width:min(340px, calc(100vw - 32px));
+  width:min(300px, calc(100vw - 32px));
   padding:6px;
   border:1px solid rgba(244,231,220,.3);
   border-radius:18px;
@@ -197,13 +197,14 @@ body:not(.bag-story-inside) .bag-now-playing{
 }
 
 .bag-now-playing__player{
-  min-height:80px;
   border-radius:12px;
   overflow:hidden;
 }
 
 .bag-now-playing__player iframe{
   display:block;
+  width:100%;
+  aspect-ratio:16 / 9;
   border:0;
 }
 

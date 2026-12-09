@@ -170,28 +170,9 @@ export function createAbout({ onBack } = {}) {
   const lineFor = {}
   let lastOpener = null
 
-  // MUSIC: the earbuds open a Spotify player for the song (Spotify's own embed, so nothing is
-  // hosted here). The API loads on the first click only.
-  const SONG = 'spotify:track:5AvrkGFKSu7Hj66y7BPiBE'
-  let player = null
-  let playerLoading = null
-  const loadPlayer = () => {
-    playerLoading ??= new Promise((resolve) => {
-      window.onSpotifyIframeApiReady = (api) => {
-        const holder = document.createElement('div')
-        nowPlaying.querySelector('.bag-now-playing__player').append(holder)
-        api.createController(holder, { uri: SONG, width: '100%', height: 80 }, (controller) => {
-          player = controller
-          resolve(controller)
-        })
-      }
-      const script = document.createElement('script')
-      script.src = 'https://open.spotify.com/embed/iframe-api/v1'
-      script.async = true
-      document.head.append(script)
-    })
-    return playerLoading
-  }
+  // MUSIC: the earbuds open a small YouTube player for the song (the label's own upload, so
+  // nothing is hosted here). Closing it removes the player, which stops the song.
+  const SONG = 'https://www.youtube-nocookie.com/embed/ggN4SRDDOr4?autoplay=1&rel=0&modestbranding=1'
   const nowPlaying = section.querySelector('.bag-now-playing')
   document.body.append(nowPlaying)
   // Pinned to the screen corner, so outside the transformed section like the note layer.
@@ -216,13 +197,19 @@ export function createAbout({ onBack } = {}) {
   }
 
   const toggleSong = () => {
+    const holder = nowPlaying.querySelector('.bag-now-playing__player')
     if (!nowPlaying.hidden) {
-      player?.pause()
+      holder.replaceChildren()
       nowPlaying.hidden = true
       return
     }
+    const frame = document.createElement('iframe')
+    frame.src = SONG
+    frame.title = 'Blood Orange · Vivid Light'
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture'
+    frame.referrerPolicy = 'strict-origin-when-cross-origin'
+    holder.replaceChildren(frame)
     nowPlaying.hidden = false
-    loadPlayer().then((controller) => controller.play())
   }
   nowPlaying.querySelector('.bag-now-playing__close').addEventListener('click', toggleSong)
 
