@@ -701,15 +701,18 @@ body:not(.bag-story-inside) .bag-now-playing{
   text-transform:uppercase;
 }
 
+/* the two lines sit as one centred block, in the card's own type */
 .bag-note__contact{
   display:grid;
-  gap:.9rem;
-  margin:1.6rem 0 1rem !important;
+  gap:.75rem;
+  width:fit-content;
+  margin:1.8rem auto 1.4rem !important;
   padding:0 !important;
   list-style:none;
   text-align:left;
-  font-family:Georgia, 'Times New Roman', serif;
-  font-size:1.02rem;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:.98rem;
+  letter-spacing:.01em;
 }
 
 .bag-note__contact li{
@@ -720,8 +723,8 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 .bag-note__contact svg{
   flex:none;
-  width:1.5rem;
-  height:1.5rem;
+  width:1.2rem;
+  height:1.2rem;
   fill:none;
   stroke:currentColor;
   stroke-width:1.4;
@@ -731,10 +734,21 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 .bag-note__contact a{
   color:inherit;
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+
+.bag-note__contact a:hover,
+.bag-note__contact a:focus-visible{
   text-decoration:underline;
   text-decoration-thickness:1px;
-  text-underline-offset:.2em;
-  overflow-wrap:anywhere;
+  text-underline-offset:.25em;
+}
+
+.bag-note[data-material='business'] .bag-note__meta{
+  margin:0;
+  font-size:.78rem;
+  letter-spacing:.06em;
 }
 
 /* student cards: the printed card, with its school's colour band */
