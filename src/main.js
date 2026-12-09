@@ -61,7 +61,7 @@ nameTag.innerHTML = `
   <nav class="name-subtitle name-links" aria-label="Main">
     <button class="name-link name-about" type="button">About</button>
     <span class="name-links__dot" aria-hidden="true">·</span>
-    <a class="name-link name-work" href="/comh#exhibition">Work</a>
+    <a class="name-link name-work" href="/comh">Work</a>
     <span class="name-links__dot" aria-hidden="true">·</span>
     <button class="name-link name-contact" type="button">Contact</button>
   </nav>
@@ -798,13 +798,25 @@ workLink.addEventListener('click', (event) => {
   charmNames.forEach((name, i) => {
     if (name !== 'archive') driftCharm(name, COMH_ZOOM_TIME, WORK_HOLD / 1000 + 1, i * 1.3)
   })
+  // the last moments of the sway fade into the Comh page's own background, which fades in to meet it
+  setTimeout(() => pageFade.classList.add('is-on'), COMH_ZOOM_TIME + WORK_HOLD - PAGE_FADE_TIME)
   setTimeout(() => {
     window.location.href = workLink.href
   }, COMH_ZOOM_TIME + WORK_HOLD)
 })
 
+// the fade Work leaves through: the same colour as the Comh page behind it
+const PAGE_FADE_TIME = 500
+const pageFade = document.createElement('div')
+pageFade.className = 'page-fade'
+pageFade.setAttribute('aria-hidden', 'true')
+document.body.append(pageFade)
+
 window.addEventListener('pageshow', (event) => {
-  if (event.persisted) designToggle.hidden = false
+  if (!event.persisted) return
+  designToggle.hidden = false
+  // back from Comh: the bag was left mid-zoom and faded out, so start it afresh
+  if (comhClicked) window.location.reload()
 })
 
 const designLayer = document.createElement('div')

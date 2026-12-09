@@ -131,6 +131,20 @@ body.design-mode .name-link {
   pointer-events: none;
 }
 
+.page-fade{
+  position:fixed;
+  inset:0;
+  z-index:9000;
+  background:#f3f0ea;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .5s ease;
+}
+
+.page-fade.is-on{
+  opacity:1;
+}
+
 .design-toggle{
   position:fixed;
   top:30px;
