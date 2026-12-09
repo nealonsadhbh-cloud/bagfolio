@@ -565,8 +565,6 @@ let comhClickedAt = 0
 // the charm zoom: the bag settles face-on while the camera moves in, towards the Comh keychain
 // when it was clicked, or towards all the charms together when Work was
 const COMH_ZOOM_TIME = 1700
-// how long Work rests on the charms, swaying, before the Comh page opens
-const WORK_HOLD = 1600
 const comhZoom = { bagFrom: 0, bagTo: 0, charmLocal: new THREE.Vector3(), distance: 2 }
 const comhRestPosition = new THREE.Vector3(0, -0.8, 4)
 const comhRestLook = new THREE.Vector3(0, -1.5, 0)
@@ -590,6 +588,14 @@ function startComhZoom({ allCharms = false } = {}) {
   const size = box.getSize(new THREE.Vector3())
   // a gentle push in, about halfway, keeping the whole group in view
   comhZoom.distance = Math.max(comhRestPosition.distanceTo(centre) * 0.55, size.length() * (allCharms ? 1.1 : 3))
+  if (allCharms) {
+    // Work labels every charm, so the charms keep to the middle of the screen with room for the
+    // labels either side: on a narrow phone that can mean staying back rather than moving in
+    const halfWide = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect)
+    const share = camera.aspect < 0.8 ? 0.4 : 0.5
+    const fit = (Math.max(size.x, size.z) / 2) / (share * Math.tan(halfWide))
+    comhZoom.distance = Math.min(Math.max(comhZoom.distance, fit), comhRestPosition.distanceTo(centre))
+  }
   // the bag settles face-on, where the keychain hangs at the front
   comhZoom.bagFrom = bagModel.rotation.y
   comhZoom.bagTo = 0
@@ -808,27 +814,246 @@ workLink.addEventListener('click', (event) => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   if (!bagModel || designMode || designProgress > 0.001 || bagStory.active) return
   event.preventDefault()
+  if (workView?.phase === 'open') {
+    leaveWorkView()
+    return
+  }
   if (comhClicked) return
+  enterWorkView()
+})
+
+// WORK: the charms are the menu. Work moves in on them, they swing as the bag settles, then each
+// one is labelled with its project and the view waits for the visitor to pick one (a charm or its
+// label) or step back out (Back, Escape, Work again, or a click away from the charms).
+const WORK_CHARMS = [
+  { id: 'keychain', title: 'Comh', kind: 'Exhibition', href: '/Comh.html' },
+  { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
+  { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
+  { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
+  { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/ARGlasses.html#trivet' },
+  { id: 'archive', title: 'Archive', kind: 'Everything else', href: '/Archive.html' },
+]
+const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
+const WORK_OUT_TIME = 1100
+let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
+let workTimers = []
+
+const workLayer = document.createElement('div')
+workLayer.className = 'work-labels'
+workLayer.innerHTML = `
+  <svg class="work-labels__lines" aria-hidden="true"></svg>
+  <nav class="work-labels__list" aria-label="Projects">
+    ${WORK_CHARMS.map(({ id, title, kind, href }) => `
+      <a class="work-label" data-charm="${id}" href="${href}">
+        <span class="work-label__title">${title}</span>
+        <span class="work-label__kind">${kind}</span>
+      </a>`).join('')}
+  </nav>
+  <button class="work-labels__back" type="button">&larr; Back to the bag</button>
+`
+workLayer.hidden = true
+document.body.append(workLayer)
+const workLines = workLayer.querySelector('.work-labels__lines')
+WORK_CHARMS.forEach((charm) => {
+  charm.label = workLayer.querySelector(`[data-charm="${charm.id}"]`)
+  charm.line = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+  charm.halo = document.createElementNS('http://www.w3.org/2000/svg', 'line')
+  charm.halo.classList.add('is-halo')
+  charm.dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+  charm.dot.setAttribute('r', '3')
+  workLines.append(charm.halo, charm.line, charm.dot)
+  charm.label.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    chooseWorkCharm(charm.id)
+  })
+  charm.label.addEventListener('pointerenter', () => {
+    highlightWorkCharm(charm.id)
+    if (charmPivots.has(charm.id) && charm.id !== 'archive') swayCharm(charm.id)
+  })
+  charm.label.addEventListener('pointerleave', () => highlightWorkCharm(null))
+})
+workLayer.querySelector('.work-labels__back').addEventListener('click', () => leaveWorkView())
+
+// where each label points, in the bag's own coordinates (some charms share a mesh with the bag, so
+// those use the same regions the click test uses)
+function workAnchors() {
+  const centre = (object) => {
+    if (!object) return null
+    const box = new THREE.Box3().setFromObject(object)
+    return box.isEmpty() ? null : bagModel.worldToLocal(box.getCenter(new THREE.Vector3()))
+  }
+  const leisure = centre(leisureCharm)
+  return {
+    keychain: centre(charmPivots.get('keychain')),
+    sunglasses: new THREE.Vector3(-0.08, 0.096, 0.058),
+    subzero: new THREE.Vector3(-0.094, 0.158, 0.051),
+    leisure: leisure && new THREE.Vector3(0.11, 0.141, leisure.z),
+    trivet: centre(charmPivots.get('trivet')),
+    archive: centre(charmPivots.get('archive')),
+  }
+}
+
+const workBagCorners = []
+function measureWorkBag() {
+  const box = new THREE.Box3().setFromObject(bagModel)
+  workBagCorners.length = 0
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    workBagCorners.push(bagModel.worldToLocal(new THREE.Vector3(x, y, z)))
+  }
+}
+
+function enterWorkView() {
   clearCharmHover()
   charmPrompt.classList.add('is-away')
-  // Work is all the charms: the camera moves in on them together,
-  // then a pause on the charms while they sway gently, before the page changes
+  designToggle.hidden = true
+  bagModel.updateMatrixWorld(true)
+  const anchors = workAnchors()
+  WORK_CHARMS.forEach((charm) => { charm.local = anchors[charm.id] })
+  measureWorkBag()
   startComhZoom({ allCharms: true })
-  // the charms swing as the bag slows to a stop, harder the further it turned, and are close to
-  // still by the time the page fades
+  workView = { phase: 'in', at: performance.now() }
+  // the charms swing as the bag slows to a stop, harder the further it turned, then settle
   const turned = comhZoom.bagTo - comhZoom.bagFrom
   const swingFrom = COMH_ZOOM_TIME * 0.42
   const strength = 0.6 + 0.4 * Math.min(1, Math.abs(turned) / 0.6)
   charmNames.forEach((name) => {
-    if (name !== 'archive') {
-      swingCharm(name, swingFrom, (COMH_ZOOM_TIME + WORK_HOLD - swingFrom) / 1000 + 0.5, Math.sign(turned) || 1, strength)
-    }
+    if (name !== 'archive') swingCharm(name, swingFrom, 6, Math.sign(turned) || 1, strength)
   })
-  // the last moments of the sway fade into the Comh page's own background, which fades in to meet it
-  setTimeout(() => pageFade.classList.add('is-on'), COMH_ZOOM_TIME + WORK_HOLD - PAGE_FADE_TIME)
-  setTimeout(() => {
-    window.location.href = workLink.href
-  }, COMH_ZOOM_TIME + WORK_HOLD)
+  workLayer.hidden = false
+  workTimers = [
+    setTimeout(() => {
+      if (workView?.phase !== 'in') return
+      workView.phase = 'open'
+      workLayer.classList.add('is-on')
+    }, WORK_LABELS_AFTER)
+  ]
+}
+
+function leaveWorkView() {
+  if (!workView || workView.phase === 'out' || workView.phase === 'leaving') return
+  workTimers.forEach(clearTimeout)
+  workView = { phase: 'out', at: performance.now() }
+  workLayer.classList.remove('is-on')
+  highlightWorkCharm(null)
+}
+
+function finishWorkExit() {
+  workView = null
+  comhClicked = false
+  workLayer.hidden = true
+  charmPrompt.classList.remove('is-away')
+  designToggle.hidden = false
+}
+
+function chooseWorkCharm(id) {
+  const charm = WORK_CHARMS.find((c) => c.id === id)
+  if (!charm || workView?.phase !== 'open') return
+  workView.phase = 'leaving'
+  highlightWorkCharm(id)
+  if (charmPivots.has(id) && id !== 'archive') swayCharm(id)
+  workLayer.classList.add('is-chosen')
+  pageFade.classList.add('is-on')
+  setTimeout(() => { window.location.href = charm.href }, PAGE_FADE_TIME)
+}
+
+function highlightWorkCharm(id) {
+  WORK_CHARMS.forEach((charm) => {
+    const on = charm.id === id
+    charm.label.classList.toggle('is-active', on)
+    charm.line.classList.toggle('is-active', on)
+    charm.dot.classList.toggle('is-active', on)
+  })
+}
+
+function workCharmFromHit(hit) {
+  return hit && getCharmDestination(hit) ? getCharmName(hit) : null
+}
+
+// labels sit in a column either side of the charms, each with a fine line back to its charm
+const workPoint = new THREE.Vector3()
+function placeWorkLabels() {
+  if (!workView || workLayer.hidden) return
+  const width = window.innerWidth
+  const height = window.innerHeight
+  workLines.setAttribute('viewBox', `0 0 ${width} ${height}`)
+  camera.updateMatrixWorld()
+  const toScreen = (local) => {
+    workPoint.copy(local)
+    bagModel.localToWorld(workPoint)
+    workPoint.project(camera)
+    return [(workPoint.x + 1) / 2 * width, (1 - workPoint.y) / 2 * height]
+  }
+  const points = WORK_CHARMS.filter((charm) => charm.local).map((charm) => {
+    const [x, y] = toScreen(charm.local)
+    return { charm, x, y }
+  })
+  if (!points.length) return
+  const bagScreen = workBagCorners.map((corner) => toScreen(corner))
+  const bagLeft = Math.min(...bagScreen.map(([x]) => x))
+  const bagRight = Math.max(...bagScreen.map(([x]) => x))
+  const bagBottom = Math.max(...bagScreen.map(([, y]) => y))
+  const middle = (bagLeft + bagRight) / 2
+  const sides = [points.filter((p) => p.x < middle), points.filter((p) => p.x >= middle)]
+
+  // a phone has no room beside the bag, so the labels gather in the space under it, the left
+  // charms' labels on the left and the right charms' on the right, each line dropping to its label
+  if (width < 600) {
+    const margin = 22
+    const top = Math.min(bagBottom + 26, height - 110 - 46 * Math.max(...sides.map((side) => side.length)))
+    sides.forEach((side, index) => {
+      const left = index === 0
+      side.sort((a, b) => (left ? a.x - b.x : b.x - a.x))
+      side.forEach(({ charm, x, y }, row) => {
+        const labelTop = top + row * 46
+        charm.label.classList.add('is-below')
+        charm.label.classList.toggle('is-left', !left)
+        charm.label.style.left = `${left ? margin : width - margin}px`
+        charm.label.style.top = `${labelTop}px`
+        const endX = left ? Math.min(Math.max(x, margin + 10), margin + 70) : Math.max(Math.min(x, width - margin - 10), width - margin - 70)
+        for (const line of [charm.halo, charm.line]) {
+          line.setAttribute('x1', x)
+          line.setAttribute('y1', y)
+          line.setAttribute('x2', endX)
+          line.setAttribute('y2', labelTop)
+        }
+        charm.dot.setAttribute('cx', x)
+        charm.dot.setAttribute('cy', y)
+      })
+    })
+    return
+  }
+
+  const room = 150
+  const gap = 46
+  sides.forEach((side, index) => {
+    if (!side.length) return
+    const left = index === 0
+    const column = left ? Math.max(bagLeft - 28, room) : Math.min(bagRight + 28, width - room)
+    side.sort((a, b) => a.y - b.y)
+    let last = -Infinity
+    side.forEach((p) => { p.labelY = Math.max(p.y, last + gap); last = p.labelY })
+    const overflow = last - (height - 90)
+    if (overflow > 0) side.forEach((p) => { p.labelY -= overflow })
+    side.forEach(({ charm, x, y, labelY }) => {
+      charm.label.classList.remove('is-below')
+      charm.label.classList.toggle('is-left', left)
+      charm.label.style.left = `${column}px`
+      charm.label.style.top = `${labelY}px`
+      for (const line of [charm.halo, charm.line]) {
+        line.setAttribute('x1', x)
+        line.setAttribute('y1', y)
+        line.setAttribute('x2', column + (left ? 6 : -6))
+        line.setAttribute('y2', labelY)
+      }
+      charm.dot.setAttribute('cx', x)
+      charm.dot.setAttribute('cy', y)
+    })
+  })
+}
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && workView?.phase === 'open') leaveWorkView()
 })
 
 // the fade Work leaves through: the same colour as the Comh page behind it
@@ -1482,7 +1707,7 @@ function clearCharmHover() {
 
 function updateCharmHover() {
   if (!hoverPointer || designMode || designProgress > 0.001 || bagStory.active ||
-      leisureClicked || archiveClicked || emrldClicked || comhClicked ||
+      leisureClicked || archiveClicked || emrldClicked || (comhClicked && workView?.phase !== 'open') ||
       subzeroClicked || sunglassesClicked || trivetClicked) {
     clearCharmHover()
     return
@@ -1499,11 +1724,13 @@ function updateCharmHover() {
     : destination ? 'pointer' : 'default'
   if (!destination) {
     hoveredCharm = null
+    if (workView) highlightWorkCharm(null)
     resetCharmPrompt()
     return
   }
 
   const charm = getCharmName(hit)
+  if (workView) highlightWorkCharm(workCharmFromHit(hit))
   if (charm !== hoveredCharm) {
     hoveredCharm = charm
     if (charm && charm !== 'archive') {
@@ -1565,6 +1792,14 @@ window.addEventListener(
         scene.children,
         true
       )
+
+    if (workView) {
+      if (workView.phase !== 'open') return
+      const charm = workCharmFromHit(intersects[0])
+      if (charm) chooseWorkCharm(charm)
+      else leaveWorkView()
+      return
+    }
 
     if (
       intersects.length > 0
@@ -1859,10 +2094,21 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
 
   // COMH: settle the bag face-on and move in towards the keychain
   if (comhClicked && bagModel) {
-    const t = Math.min(1, (performance.now() - comhClickedAt) / COMH_ZOOM_TIME)
+    const now = performance.now()
+    const t = Math.min(1, (now - comhClickedAt) / COMH_ZOOM_TIME)
     const turn = THREE.MathUtils.smootherstep(t, 0, 0.55)
-    const fly = THREE.MathUtils.smootherstep(t, 0.1, 1)
-    bagModel.rotation.y = THREE.MathUtils.lerp(comhZoom.bagFrom, comhZoom.bagTo, turn)
+    let fly = THREE.MathUtils.smootherstep(t, 0.1, 1)
+    let bagTurn = THREE.MathUtils.lerp(comhZoom.bagFrom, comhZoom.bagTo, turn)
+    let workExited = false
+    if (workView?.phase === 'out') {
+      // back out to the resting view, the bag easing back into its idle turn
+      const u = Math.min(1, (now - workView.at) / WORK_OUT_TIME)
+      const back = THREE.MathUtils.smootherstep(u, 0, 1)
+      fly *= 1 - back
+      bagTurn = THREE.MathUtils.lerp(bagTurn, Math.sin(idleTime) * Math.PI * 0.25, back)
+      workExited = u >= 1
+    }
+    bagModel.rotation.y = bagTurn
     bagModel.updateMatrixWorld(true)
     comhCharm.copy(comhZoom.charmLocal)
     bagModel.localToWorld(comhCharm)
@@ -1870,6 +2116,8 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
     camera.position.lerpVectors(comhRestPosition, comhCamera, fly)
     comhLook.lerpVectors(comhRestLook, comhCharm, fly)
     camera.lookAt(comhLook)
+    if (workExited) finishWorkExit()
+    else placeWorkLabels()
   }
 
   // SUBZERO
@@ -1964,3 +2212,4 @@ window.addEventListener(
     )
   }
 )
+

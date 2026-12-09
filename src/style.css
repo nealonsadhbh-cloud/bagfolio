@@ -131,6 +131,148 @@ body.design-mode .name-link {
   pointer-events: none;
 }
 
+/* WORK: the labels that turn the charms into the project menu */
+.work-labels{
+  position:fixed;
+  inset:0;
+  z-index:900;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .5s ease;
+}
+
+.work-labels.is-on{
+  opacity:1;
+}
+
+.work-labels__lines{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+
+.work-labels__lines line{
+  stroke:rgba(34,32,28,.45);
+  stroke-width:1;
+  transition:stroke .2s ease;
+}
+
+.work-labels__lines line.is-halo{
+  stroke:rgba(243,240,234,.45);
+  stroke-width:3;
+}
+
+.work-labels__lines circle{
+  fill:#f3f0ea;
+  stroke:#22201c;
+  stroke-width:1.25;
+  transition:fill .2s ease;
+}
+
+.work-labels__lines line.is-active{
+  stroke:#22201c;
+}
+
+.work-labels__lines circle.is-active{
+  fill:#22201c;
+}
+
+.work-label{
+  position:absolute;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  transform:translateY(-50%);
+  padding:5px 8px;
+  border-radius:6px;
+  background:rgba(243,240,234,.92);
+  color:#22201c;
+  text-decoration:none;
+  white-space:nowrap;
+  pointer-events:auto;
+}
+
+.work-label.is-left{
+  align-items:flex-end;
+  transform:translate(-100%,-50%);
+}
+
+/* phones: the labels hang under the bag, from the top edge rather than the middle */
+.work-label.is-below{
+  transform:none;
+}
+
+.work-label.is-below.is-left{
+  transform:translateX(-100%);
+}
+
+.work-label__title{
+  font-family:"Instrument Serif", Georgia, serif;
+  font-size:1.35rem;
+  line-height:1;
+  transition:font-style .2s ease;
+}
+
+.work-label__kind{
+  font-family:"DM Sans", system-ui, sans-serif;
+  font-size:.62rem;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:#6b6760;
+}
+
+.work-label:hover .work-label__title,
+.work-label:focus-visible .work-label__title,
+.work-label.is-active .work-label__title{
+  font-style:italic;
+}
+
+.work-label:focus-visible{
+  outline:1px solid #22201c;
+  outline-offset:4px;
+}
+
+.work-labels.is-chosen .work-label:not(.is-active){
+  opacity:.25;
+  transition:opacity .3s ease;
+}
+
+.work-labels__back{
+  position:absolute;
+  right:40px;
+  bottom:40px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#6b6760;
+  font-family:"DM Sans", system-ui, sans-serif;
+  font-size:.7rem;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  cursor:pointer;
+  pointer-events:auto;
+}
+
+.work-labels__back:hover,
+.work-labels__back:focus-visible{
+  color:#22201c;
+}
+
+@media (max-width:600px){
+  .work-label__title{
+    font-size:1.1rem;
+  }
+
+  .work-labels__back{
+    right:22px;
+    bottom:28px;
+  }
+}
+
 .page-fade{
   position:fixed;
   inset:0;
