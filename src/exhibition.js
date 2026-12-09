@@ -48,6 +48,8 @@ if (viewport && walkthrough) {
       scene.environmentIntensity = 0.28
       if (routeStage !== 'inside') scene.background = exteriorSky
       pmremGenerator.dispose()
+      // the street pictures in the section strip were taken without the sky
+      if (thumbnailsRendered) renderThumbnails()
     },
     undefined,
     (error) => console.error('Could not load the exterior sky HDRI:', error),
@@ -183,26 +185,25 @@ if (viewport && walkthrough) {
 
   const pavementTexture = createPavementTexture()
 
-  const createArrowTarget = (label) => {
-    const target = document.createElement('button')
-    target.type = 'button'
-    target.className = 'walkthrough-arrow-target'
-    target.setAttribute('aria-label', label)
-    target.hidden = true
-
-    const mark = document.createElement('span')
-    mark.className = 'walkthrough-arrow-mark'
-    mark.setAttribute('aria-hidden', 'true')
-    target.appendChild(mark)
-    walkthrough.appendChild(target)
-
-    return { target, mark }
-  }
-
-  const { target: arrowTarget, mark: arrowMark } = createArrowTarget('Move along the exhibition route')
-  const { target: leftArrowTarget, mark: leftArrowMark } = createArrowTarget('Move left through the exhibition')
-  const { target: rightArrowTarget, mark: rightArrowMark } = createArrowTarget('Move right through the exhibition')
-  arrowTarget.classList.add('walkthrough-arrow-target--outside')
+  // TOUR CONTROLS: a play button for the guided tour, and a strip of the exhibition's sections
+  // along the bottom, each with a picture rendered from its stop.
+  const nav = document.createElement('div')
+  nav.className = 'walkthrough-nav'
+  nav.hidden = true
+  nav.innerHTML = `
+    <div class="walkthrough-controls">
+      <button class="walkthrough-control walkthrough-play" type="button" aria-label="Play the guided tour" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-play" d="M8 5.5v13l10.5-6.5z"/><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <button class="walkthrough-control walkthrough-strip-toggle" type="button" aria-label="Hide the sections" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <ol class="walkthrough-strip" aria-label="Exhibition sections"></ol>`
+  walkthrough.appendChild(nav)
+  const playButton = nav.querySelector('.walkthrough-play')
+  const stripToggle = nav.querySelector('.walkthrough-strip-toggle')
+  const strip = nav.querySelector('.walkthrough-strip')
 
   const transitionCurtain = document.createElement('div')
   transitionCurtain.className = 'walkthrough-transition'
@@ -225,21 +226,22 @@ if (viewport && walkthrough) {
   let movementDuration = 0.65
   let turnStartYaw = 0
   let turnDeltaYaw = 0
-  let turningDuringMovement = false
+  let pitchStart = 0
+  let pitchDelta = 0
   let galleryEntryYaw = -Math.PI / 2
   let galleryArtworkTarget = null
   let galleryRoute = null
-  let pendingGalleryProgress = null
   const movementStart = new THREE.Vector3()
   const movementEnd = new THREE.Vector3()
-  const routeStart = new THREE.Vector3()
   const routeForward = new THREE.Vector3(0, 0, -1)
   const routeLeft = new THREE.Vector3(-1, 0, 0)
   let galleryEntryPosition = null
+  // the gallery building's walls
+  let galleryShellBounds = null
   let isTransitioning = false
+  // 'street' outside the gallery, 'inside' in it
   let routeStage = 'street'
   let streetTurnDistance = 0
-  let justEnteredGallery = false
 
   const resize = () => {
     const { width, height } = viewport.getBoundingClientRect()
@@ -259,14 +261,19 @@ if (viewport && walkthrough) {
   const setWalking = (walking) => {
     isWalking = walking
     if (overlay) overlay.hidden = walking
-    arrowTarget.hidden = !walking || routeStage === 'inside'
-    leftArrowTarget.hidden = !walking || routeStage !== 'inside'
-    rightArrowTarget.hidden = !walking || routeStage !== 'inside'
+    nav.hidden = !walking
+    walkthrough.classList.toggle('is-walking', walking)
     if (artworkHint) artworkHint.hidden = !walking || routeStage !== 'inside'
   }
 
+  let thumbnailsRendered = false
   const enterWalkthrough = () => {
     if (!modelLoaded) return
+    if (!thumbnailsRendered) {
+      renderThumbnails()
+      thumbnailsRendered = true
+    }
+    if (!currentStop) setCurrentStop(sections[0] ?? null)
     setWalking(true)
   }
 
@@ -274,6 +281,7 @@ if (viewport && walkthrough) {
 
   renderer.domElement.addEventListener('pointerdown', (event) => {
     if (!isWalking) return
+    stopTour()
     touchLookPointer = event.pointerId
     previousTouchX = event.clientX
     previousTouchY = event.clientY
@@ -294,21 +302,16 @@ if (viewport && walkthrough) {
     }
 
     if (!isWalking || !modelLoaded) return
-    const bounds = renderer.domElement.getBoundingClientRect()
-    const pointer = new THREE.Vector2(
-      ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
-      -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
-    )
-    raycaster.setFromCamera(pointer, camera)
-    const artworkHits = raycaster.intersectObjects(artworkMeshes, false)
-    const artworkHit = routeStage === 'inside' && artworkHits.length > 0
-    renderer.domElement.style.cursor = artworkHit ? 'zoom-in' : 'grab'
-    
+    const picked = pick(event)
+    setHoveredHotspot(picked?.hotspot ?? null)
+    const artwork = picked?.artwork ?? null
+    renderer.domElement.style.cursor = picked?.hotspot ? 'pointer' : artwork ? 'zoom-in' : 'grab'
+
     // Highlight hovered artwork
     artworkMeshes.forEach((mesh) => {
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
       materials.forEach((material) => {
-        if (artworkHit && artworkHits[0].object === mesh) {
+        if (artwork === mesh) {
           material.emissiveIntensity = 0.4
           material.emissive?.setHex(0xffffff)
         } else {
@@ -318,11 +321,14 @@ if (viewport && walkthrough) {
     })
   })
 
+  renderer.domElement.addEventListener('pointerleave', () => setHoveredHotspot(null))
+
   const endLook = (event) => {
     if (event.pointerId === touchLookPointer) touchLookPointer = null
   }
   renderer.domElement.addEventListener('pointerup', endLook)
   renderer.domElement.addEventListener('pointercancel', endLook)
+  renderer.domElement.addEventListener('lostpointercapture', endLook)
 
   artworkDialogClose?.addEventListener('click', () => artworkDialog?.close())
 
@@ -330,6 +336,7 @@ if (viewport && walkthrough) {
     const nodeName = object.name.replace(/[^a-z0-9]/gi, '')
     const details = artworkDetails[nodeName]
     if (!details || !artworkDialog) return
+    stopTour()
 
     const materials = Array.isArray(object.material) ? object.material : [object.material]
     const texture = materials.map((material) => material.map).find(Boolean)
@@ -356,202 +363,517 @@ if (viewport && walkthrough) {
     artworkDialogClose?.focus()
   }
 
-  renderer.domElement.addEventListener('click', (event) => {
-    if (!isWalking || routeStage !== 'inside' || lookMoved || artworkDialog?.open) return
+  // NAVIGATION, after a museum's 3D tour: stops are places to stand; white circles on the floor
+  // are stops you can click to glide to; the strip along the bottom jumps between sections;
+  // the play button glides through the sections on its own; a marker beside each work opens
+  // its details.
+  const stops = []
+  const sections = []
+  const hotspots = []
+  const hotspotTargets = []
+  const artworkTags = []
+  let currentStop = null
+  let hoveredHotspot = null
+  let onArrive = null
+  let touring = false
+  let tourTimer = null
+  const TOUR_HOLD = 3800
+
+  const yawToward = (from, to) => Math.atan2(-(to.x - from.x), -(to.z - from.z))
+  const pitchToward = (from, to) => THREE.MathUtils.clamp(
+    Math.atan2(to.y - from.y, Math.hypot(to.x - from.x, to.z - from.z)),
+    -0.35,
+    0.35,
+  )
+  const shortestTurn = (from, to) => THREE.MathUtils.euclideanModulo(to - from + Math.PI, Math.PI * 2) - Math.PI
+
+  // the floor under a point, looking down from eye height
+  const floorAt = (x, z, eyeY) => {
+    floorRaycaster.set(new THREE.Vector3(x, eyeY, z), new THREE.Vector3(0, -1, 0))
+    floorRaycaster.far = eyeY + 10
+    const hit = floorRaycaster.intersectObjects(walkableMeshes, false)[0]
+    return hit ? hit.point.y : eyeY - eyeHeight
+  }
+
+  // FLOOR CIRCLES: a ring with a faint disc, and a larger invisible disc that takes the click.
+  // Sized to the eye height there, so they read the same outside and in the gallery.
+  const ringGeometry = new THREE.RingGeometry(0.19, 0.26, 48).rotateX(-Math.PI / 2)
+  const shadowGeometry = new THREE.RingGeometry(0.26, 0.29, 48).rotateX(-Math.PI / 2)
+  const discGeometry = new THREE.CircleGeometry(0.19, 48).rotateX(-Math.PI / 2)
+  const hitGeometry = new THREE.CircleGeometry(0.36, 24).rotateX(-Math.PI / 2)
+  const overlayMaterial = (color, opacity) => new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  })
+
+  const addHotspot = (position, zone, target) => {
+    const floorY = floorAt(position.x, position.z, position.y)
+    const size = THREE.MathUtils.clamp((position.y - floorY) / 1.6, 0.25, 1.4)
+    const group = new THREE.Group()
+    const ring = new THREE.Mesh(ringGeometry, overlayMaterial(0xffffff, 0.8))
+    const shadow = new THREE.Mesh(shadowGeometry, overlayMaterial(0x000000, 0.14))
+    const disc = new THREE.Mesh(discGeometry, overlayMaterial(0xffffff, 0.16))
+    const hit = new THREE.Mesh(hitGeometry, overlayMaterial(0xffffff, 0))
+    ;[ring, shadow, disc].forEach((mesh) => { mesh.renderOrder = 10 })
+    group.add(shadow, disc, ring, hit)
+    group.position.set(position.x, floorY + 0.015 * size, position.z)
+    group.scale.setScalar(size)
+    group.visible = false
+    group.userData = { zone, target, ring, disc, near: 0.55 * size, far: 18 * size }
+    hit.userData.hotspot = group
+    scene.add(group)
+    hotspots.push(group)
+    hotspotTargets.push(hit)
+    return group
+  }
+
+  // STREET ARROW: one Street View chevron on the road, pointing to the next step along the street
+  const streetPath = []
+  const chevronShape = (grow = 0) => {
+    const shape = new THREE.Shape()
+    const g = grow
+    shape.moveTo(-0.62 - g, -0.22 - g)
+    shape.lineTo(0, 0.34 - g * 0.4)
+    shape.lineTo(0.62 + g, -0.22 - g)
+    shape.lineTo(0.62 + g, 0.06 + g)
+    shape.lineTo(0, 0.62 + g)
+    shape.lineTo(-0.62 - g, 0.06 + g)
+    shape.closePath()
+    return new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2)
+  }
+  const streetArrow = new THREE.Group()
+  {
+    // a ring on the ground with the chevron inside it
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 64).rotateX(-Math.PI / 2), overlayMaterial(0xffffff, 0.9))
+    const ringShadow = new THREE.Mesh(new THREE.RingGeometry(0.9, 0.96, 64).rotateX(-Math.PI / 2), overlayMaterial(0x000000, 0.16))
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(0.78, 64).rotateX(-Math.PI / 2), overlayMaterial(0x000000, 0.16))
+    const chevron = new THREE.Mesh(chevronShape(), overlayMaterial(0xffffff, 0.9))
+    chevron.scale.setScalar(0.62)
+    chevron.position.z = 0.12
+    const hit = new THREE.Mesh(new THREE.CircleGeometry(1.05, 32).rotateX(-Math.PI / 2), overlayMaterial(0xffffff, 0))
+    fill.renderOrder = 10
+    ringShadow.renderOrder = 10
+    ring.renderOrder = 11
+    chevron.renderOrder = 11
+    streetArrow.add(fill, ringShadow, ring, chevron, hit)
+    streetArrow.visible = false
+    streetArrow.userData = { zone: 'street', target: null, ring, disc: fill, chevron, isArrow: true }
+    hit.userData.hotspot = streetArrow
+    scene.add(streetArrow)
+    hotspotTargets.push(hit)
+  }
+  const arrowDirection = new THREE.Vector3()
+  const placeStreetArrow = (show) => {
+    streetArrow.visible = false
+    if (!show || routeStage !== 'street' || streetPath.length < 2) return
+    // the step you're on: the nearest one along the street
+    let index = 0
+    streetPath.forEach((stop, i) => {
+      if (stop.zone === 'street' && camera.position.distanceTo(stop.position) < camera.position.distanceTo(streetPath[index].position)) index = i
+    })
+    const next = streetPath[index + 1]
+    if (!next) return
+    // the last step goes in at the door
+    const aim = next.zone === 'street' ? next.position : streetPath.doorStep ?? next.position
+    arrowDirection.set(aim.x - camera.position.x, 0, aim.z - camera.position.z)
+    if (arrowDirection.lengthSq() < 1e-6) return
+    arrowDirection.normalize()
+    const footY = floorAt(camera.position.x, camera.position.z, camera.position.y)
+    const size = THREE.MathUtils.clamp((camera.position.y - footY) / 1.6, 0.25, 1.4)
+    // along the street the arrow sits well ahead; at the gallery it stops at the door
+    const reach = next.zone === 'street'
+      ? 4.6 * size
+      : Math.min(4.6 * size, Math.hypot(aim.x - camera.position.x, aim.z - camera.position.z))
+    const x = camera.position.x + arrowDirection.x * reach
+    const z = camera.position.z + arrowDirection.z * reach
+    streetArrow.position.set(x, floorAt(x, z, camera.position.y) + 0.02 * size, z)
+    streetArrow.rotation.y = Math.atan2(-arrowDirection.x, -arrowDirection.z)
+    streetArrow.scale.setScalar(size * 0.7)
+    streetArrow.userData.target = next
+    streetArrow.visible = true
+  }
+
+  const setHoveredHotspot = (spot) => {
+    if (spot === hoveredHotspot) return
+    if (hoveredHotspot) {
+      hoveredHotspot.userData.ring.material.opacity = hoveredHotspot.userData.isArrow ? 0.9 : 0.8
+      hoveredHotspot.userData.disc.material.opacity = 0.16
+    }
+    hoveredHotspot = spot
+    if (spot) {
+      spot.userData.ring.material.opacity = 1
+      spot.userData.disc.material.opacity = 0.42
+    }
+  }
+
+  // what's under the pointer: a floor circle or an artwork, whichever is nearest and in view
+  const pick = (event) => {
     const bounds = renderer.domElement.getBoundingClientRect()
     const pointer = new THREE.Vector2(
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       -((event.clientY - bounds.top) / bounds.height) * 2 + 1,
     )
     raycaster.setFromCamera(pointer, camera)
-    const hit = raycaster.intersectObjects(artworkMeshes, false)[0]
-    if (hit) showArtworkDetails(hit.object)
+    raycaster.far = Infinity
+    const targets = hotspotTargets.filter((target) => target.parent.visible).concat(walkableMeshes)
+    streetArrow.updateMatrixWorld()
+    const hit = raycaster.intersectObjects(targets, false)[0]
+    if (!hit) return null
+    if (hit.object.userData.hotspot) return { hotspot: hit.object.userData.hotspot }
+    if (routeStage === 'inside' && artworkMeshes.includes(hit.object)) return { artwork: hit.object }
+    return null
+  }
+
+  renderer.domElement.addEventListener('click', (event) => {
+    if (!isWalking || lookMoved || artworkDialog?.open) return
+    const picked = pick(event)
+    if (picked?.hotspot) goTo(picked.hotspot.userData.target)
+    else if (picked?.artwork) showArtworkDetails(picked.artwork)
   })
 
-  const getNavigationStep = (scale = 1) => {
-    const routeProgress = (camera.position.x - routeStart.x) * routeForward.x
-      + (camera.position.z - routeStart.z) * routeForward.z
-    if (routeStage === 'street' && routeProgress >= streetTurnDistance - moveSpeed * 0.5) {
-      routeStage = 'entrance'
-    }
-
-    let directionX = routeForward.x
-    let directionZ = routeForward.z
-    if (routeStage === 'entrance') {
-      directionX = routeLeft.x
-      directionZ = routeLeft.z
-    } else if (routeStage === 'inside') {
-      directionX = -Math.sin(yaw)
-      directionZ = -Math.cos(yaw)
-    }
-
-    const distance = routeStage === 'inside'
-      ? Math.min(moveSpeed * 0.22, 0.65) * scale
-      : moveSpeed * (routeStage === 'street' ? 0.9 : 0.65) * scale
-    const rightX = Math.cos(yaw)
-    const rightZ = Math.sin(yaw)
-    const screenX = directionX * rightX - directionZ * rightZ
-    const screenForward = -directionX * Math.sin(yaw) - directionZ * Math.cos(yaw)
-      const markerForwardDistance = routeStage === 'inside' ? 1.3 : moveSpeed * 0.9
-      const markerDirectionX = routeStage === 'inside' ? directionX : routeForward.x
-      const markerDirectionZ = routeStage === 'inside' ? directionZ : routeForward.z
-
-    return {
-      x: directionX * distance,
-      z: directionZ * distance,
-        markerX: markerDirectionX * markerForwardDistance,
-        markerZ: markerDirectionZ * markerForwardDistance,
-      screenAngle: Math.atan2(screenX, screenForward),
-    }
+  // GLIDING between stops; a stop in the other zone (street / gallery) fades through black
+  const arrive = () => {
+    const callback = onArrive
+    onArrive = null
+    callback?.()
   }
 
-  const transitionToGallery = () => {
-    if (!galleryEntryPosition || isTransitioning) return
-    isTransitioning = true
-    arrowTarget.disabled = true
-    transitionCurtain.classList.add('is-active')
-
-    window.setTimeout(() => {
-      camera.position.copy(galleryEntryPosition)
-      if (galleryArtworkTarget) {
-        const viewDirection = galleryArtworkTarget.clone().sub(camera.position)
-        yaw = Math.atan2(-viewDirection.x, -viewDirection.z)
-        pitch = Math.atan2(viewDirection.y, Math.hypot(viewDirection.x, viewDirection.z))
+  const setCurrentStop = (stop) => {
+    currentStop = stop
+    sections.forEach((section) => {
+      const isCurrent = section === stop
+      section.button.classList.toggle('is-current', isCurrent)
+      if (isCurrent) {
+        section.button.setAttribute('aria-current', 'true')
+        const item = section.button.parentElement
+        strip.scrollTo({ left: item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2, behavior: 'smooth' })
       } else {
-        yaw = galleryEntryYaw
-        pitch = 0
-      }
-      camera.rotation.set(pitch, yaw, 0)
-      routeStart.copy(camera.position)
-      routeForward.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize()
-      routeLeft.set(routeForward.z, 0, -routeForward.x).normalize()
-      routeStage = 'inside'
-      justEnteredGallery = true
-      arrowTarget.classList.remove('walkthrough-arrow-target--outside')
-      if (artworkHint) artworkHint.hidden = false
-      movementStart.copy(camera.position)
-      movementEnd.copy(camera.position)
-      movementProgress = 1
-      transitionCurtain.classList.remove('is-active')
-
-      window.setTimeout(() => {
-        isTransitioning = false
-        arrowTarget.disabled = false
-      }, 360)
-    }, 320)
-  }
-
-  const startNavigation = () => {
-    if (!isWalking || !modelLoaded || movementProgress < 1) return
-    
-    if (routeStage === 'inside') {
-      navigateGalleryForward()
-      return
-    }
-    
-    if (routeStage === 'entrance') {
-      transitionToGallery()
-      return
-    }
-    const step = [1, 0.75, 0.5, 0.25]
-      .map((scale) => getNavigationStep(scale))
-      .find((candidate) => !blocked(candidate.x, candidate.z))
-    if (!step) return
-
-    movementStart.copy(camera.position)
-    movementEnd.copy(camera.position)
-    movementEnd.x += step.x
-    movementEnd.z += step.z
-    movementDuration = 0.65
-    movementProgress = 0
-  }
-
-  arrowTarget.addEventListener('click', startNavigation)
-
-  const getGalleryRoutePose = (routeProgress) => {
-    if (!galleryRoute) return null
-    const { minX, maxX, minZ, maxZ, width, depth, perimeter } = galleryRoute
-    const progress = THREE.MathUtils.euclideanModulo(routeProgress, perimeter)
-    let x
-    let z
-
-    if (progress < depth) {
-      x = minX
-      z = minZ + progress
-    } else if (progress < depth + width) {
-      x = minX + progress - depth
-      z = maxZ
-    } else if (progress < depth * 2 + width) {
-      x = maxX
-      z = maxZ - (progress - depth - width)
-    } else {
-      x = maxX - (progress - depth * 2 - width)
-      z = minZ
-    }
-
-    const centerX = (minX + maxX) * 0.5
-    const centerZ = (minZ + maxZ) * 0.5
-    const yaw = Math.atan2(-(centerX - x), -(centerZ - z))
-    return { x, z, yaw }
-  }
-
-  const navigateGallery = (side) => {
-    if (!isWalking || !modelLoaded || routeStage !== 'inside' || movementProgress < 1 || !galleryRoute) return
-
-    const stepLength = Math.min(moveSpeed * 0.32, 0.9)
-    const candidates = [1, 0.75, 0.5, 0.25].map((scale) => {
-      const progress = THREE.MathUtils.euclideanModulo(
-        galleryRoute.progress - side * stepLength * scale,
-        galleryRoute.perimeter,
-      )
-      const pose = getGalleryRoutePose(progress)
-      return {
-        progress,
-        pose,
-        x: pose.x - camera.position.x,
-        z: pose.z - camera.position.z,
+        section.button.removeAttribute('aria-current')
       }
     })
-    const step = candidates.find((candidate) => !blocked(candidate.x, candidate.z))
-    if (!step) return
+  }
+
+  const goTo = (stop, { fromTour = false } = {}) => {
+    // a new stop mid-glide sets off from wherever the camera is
+    if (!stop || isTransitioning) return
+    if (!fromTour) stopTour()
+    setHoveredHotspot(null)
+    setCurrentStop(stop)
+    const targetYaw = stop.yaw ?? yaw
+    const targetPitch = stop.pitch ?? pitch
+
+    if (stop.zone !== routeStage) {
+      isTransitioning = true
+      transitionCurtain.classList.add('is-active')
+      window.setTimeout(() => {
+        camera.position.copy(stop.position)
+        yaw = targetYaw
+        pitch = targetPitch
+        routeStage = stop.zone
+        transitionCurtain.classList.remove('is-active')
+        window.setTimeout(() => {
+          isTransitioning = false
+          arrive()
+        }, 360)
+      }, 320)
+      return
+    }
 
     movementStart.copy(camera.position)
-    movementEnd.copy(camera.position)
-    movementEnd.x = step.pose.x
-    movementEnd.z = step.pose.z
+    movementEnd.copy(stop.position)
+    const distance = movementStart.distanceTo(movementEnd)
     turnStartYaw = yaw
-    turnDeltaYaw = THREE.MathUtils.euclideanModulo(step.pose.yaw - yaw + Math.PI, Math.PI * 2) - Math.PI
-    turningDuringMovement = true
-    pendingGalleryProgress = step.progress
-    movementDuration = 0.9
+    turnDeltaYaw = shortestTurn(yaw, targetYaw)
+    pitchStart = pitch
+    pitchDelta = targetPitch - pitch
+    const scale = stop.zone === 'inside' && galleryEntryPosition ? Math.max(stop.position.y - floorAt(stop.position.x, stop.position.z, stop.position.y), 0.3) / 1.6 : 1
+    movementDuration = THREE.MathUtils.clamp(distance / (2.6 * scale), 0.7, 1.8)
+    if (distance < 0.001 && Math.abs(turnDeltaYaw) < 0.001 && Math.abs(pitchDelta) < 0.001) {
+      arrive()
+      return
+    }
     movementProgress = 0
   }
 
-  const navigateGalleryForward = () => {
-    if (!isWalking || !modelLoaded || routeStage !== 'inside' || movementProgress < 1 || !galleryRoute) return
-
-    const forwardX = -Math.sin(yaw)
-    const forwardZ = -Math.cos(yaw)
-    const forwardDistance = 1.2
-    
-    const candidates = [1, 0.75, 0.5, 0.25].map((scale) => ({
-      x: forwardX * forwardDistance * scale,
-      z: forwardZ * forwardDistance * scale,
-    }))
-    
-    const step = candidates.find((candidate) => !blocked(candidate.x, candidate.z))
-    if (!step) return
-
-    movementStart.copy(camera.position)
-    movementEnd.copy(camera.position)
-    movementEnd.x += step.x
-    movementEnd.z += step.z
-    movementDuration = 0.65
-    movementProgress = 0
+  // GUIDED TOUR: each section in turn, holding on each before moving on
+  const setTouring = (on) => {
+    touring = on
+    playButton.setAttribute('aria-pressed', String(on))
+    playButton.setAttribute('aria-label', on ? 'Pause the guided tour' : 'Play the guided tour')
   }
 
-  leftArrowTarget.addEventListener('click', () => navigateGallery(-1))
-  rightArrowTarget.addEventListener('click', () => navigateGallery(1))
+  function stopTour() {
+    if (!touring) return
+    setTouring(false)
+    window.clearTimeout(tourTimer)
+    onArrive = null
+  }
+
+  const tourNext = () => {
+    if (!touring) return
+    const next = sections[sections.indexOf(currentStop) + 1]
+    if (!next) {
+      stopTour()
+      return
+    }
+    onArrive = () => {
+      tourTimer = window.setTimeout(tourNext, TOUR_HOLD)
+    }
+    goTo(next, { fromTour: true })
+  }
+
+  playButton.addEventListener('click', () => {
+    if (touring) {
+      stopTour()
+      return
+    }
+    // from the last section (or somewhere between sections) the tour starts again
+    if (sections.indexOf(currentStop) === sections.length - 1) currentStop = null
+    setTouring(true)
+    if (!currentStop) {
+      onArrive = () => {
+        tourTimer = window.setTimeout(tourNext, TOUR_HOLD)
+      }
+      goTo(sections[0], { fromTour: true })
+    } else {
+      tourNext()
+    }
+  })
+
+  stripToggle.addEventListener('click', () => {
+    const collapsed = nav.classList.toggle('is-collapsed')
+    stripToggle.setAttribute('aria-expanded', String(!collapsed))
+    stripToggle.setAttribute('aria-label', collapsed ? 'Show the sections' : 'Hide the sections')
+  })
+
+  // SECTION STRIP
+  const addSection = (stop) => {
+    sections.push(stop)
+    const item = document.createElement('li')
+    item.innerHTML = '<button class="walkthrough-section" type="button"><img alt=""><span></span></button>'
+    const button = item.querySelector('button')
+    button.querySelector('span').textContent = stop.label
+    button.addEventListener('click', () => goTo(stop))
+    strip.appendChild(item)
+    stop.button = button
+  }
+
+  // a picture of each section, rendered from its stop
+  const renderThumbnails = () => {
+    const savedPosition = camera.position.clone()
+    const savedBackground = scene.background
+    hotspots.forEach((spot) => { spot.visible = false })
+    renderer.setPixelRatio(1)
+    renderer.setSize(320, 200, false)
+    camera.aspect = 320 / 200
+    camera.updateProjectionMatrix()
+    sections.forEach((stop) => {
+      camera.position.copy(stop.position)
+      camera.rotation.set(stop.pitch ?? 0, stop.yaw ?? 0, 0)
+      scene.background = stop.zone === 'inside' ? interiorBackground : exteriorSky
+      renderer.render(scene, camera)
+      stop.button.querySelector('img').src = renderer.domElement.toDataURL('image/jpeg', 0.78)
+    })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    camera.position.copy(savedPosition)
+    camera.rotation.set(pitch, yaw, 0)
+    scene.background = savedBackground
+    resize()
+  }
+
+  // ARTWORK MARKERS: a small button beside each work that opens its details
+  const addArtworkTag = (mesh, normal) => {
+    const nodeName = mesh.name.replace(/[^a-z0-9]/gi, '')
+    const details = artworkDetails[nodeName]
+    const box = new THREE.Box3().setFromObject(mesh)
+    const size = box.getSize(new THREE.Vector3())
+    const center = box.getCenter(new THREE.Vector3())
+    // the top right corner as seen from the room, a little off the wall
+    const right = new THREE.Vector3(-normal.z, 0, normal.x)
+    const halfWidth = Math.abs(right.x) * size.x * 0.5 + Math.abs(right.z) * size.z * 0.5
+    const anchor = center.clone()
+      .addScaledVector(right, halfWidth)
+      .addScaledVector(normal, 0.04)
+    anchor.y = box.max.y
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'walkthrough-tag'
+    button.hidden = true
+    button.setAttribute('aria-label', `About ${details.title}${details.artist ? `, ${details.artist}` : ''}`)
+    button.innerHTML = '<span aria-hidden="true">i</span>'
+    button.addEventListener('click', () => showArtworkDetails(mesh))
+    walkthrough.appendChild(button)
+    artworkTags.push({ mesh, anchor, button })
+  }
+
+  const tagRay = new THREE.Raycaster()
+  const updateArtworkTags = () => {
+    const show = isWalking && routeStage === 'inside' && movementProgress === 1 && !isTransitioning
+    const bounds = viewport.getBoundingClientRect()
+    artworkTags.forEach(({ mesh, anchor, button }) => {
+      let visible = show
+      if (visible) {
+        const projected = anchor.clone().project(camera)
+        visible = projected.z > -1 && projected.z < 1 && Math.abs(projected.x) < 0.96 && Math.abs(projected.y) < 0.92
+        if (visible) {
+          // hidden when a wall is in the way
+          const toAnchor = anchor.clone().sub(camera.position)
+          const distance = toAnchor.length()
+          tagRay.set(camera.position, toAnchor.normalize())
+          tagRay.far = distance - 0.05
+          const blocker = tagRay.intersectObjects(walkableMeshes, false).find((hit) => hit.object !== mesh)
+          visible = !blocker
+        }
+        if (visible) {
+          button.style.left = `${(projected.x * 0.5 + 0.5) * bounds.width}px`
+          button.style.top = `${(-projected.y * 0.5 + 0.5) * bounds.height}px`
+        }
+      }
+      button.hidden = !visible
+    })
+  }
+
+  // STOPS, once the model is in: the street, the entrance, the gallery door, then each
+  // artist's wall; floor circles at those and at points around the street and the room.
+  const buildStops = () => {
+    const addStop = (stop) => {
+      stops.push(stop)
+      return stop
+    }
+
+    // street
+    const streetY = camera.position.y
+    const start = camera.position.clone()
+    const corner = start.clone().addScaledVector(routeForward, streetTurnDistance)
+    // the entrance: across the street from the gallery, with its whole front in view
+    let entrance = corner.clone().addScaledVector(routeLeft, moveSpeed * 0.65)
+    let entranceLook = entrance.clone().add(routeLeft)
+    let doorStep = entrance.clone().addScaledVector(routeLeft, moveSpeed * 0.35)
+    if (galleryShellBounds) {
+      const front = galleryShellBounds.max.x
+      const middle = (galleryShellBounds.min.z + galleryShellBounds.max.z) / 2
+      entrance = new THREE.Vector3(front + 3.6, streetY, middle + 1.0)
+      entranceLook = new THREE.Vector3(front - 0.7, streetY, middle)
+      doorStep = new THREE.Vector3(front + 0.3, streetY, middle)
+    }
+    const street = addStop({ label: 'Street', zone: 'street', position: start, yaw: yawToward(start, corner), pitch: 0 })
+    const entranceStop = addStop({
+      label: 'Entrance',
+      zone: 'street',
+      position: entrance,
+      yaw: yawToward(entrance, entranceLook),
+      pitch: galleryShellBounds ? -0.04 : 0,
+    })
+    addSection(street)
+    addSection(entranceStop)
+    // steps along the street, facing on down it, then across to the gallery
+    streetPath.push(street)
+    ;[0.5, 1].forEach((t) => {
+      const position = start.clone().addScaledVector(routeForward, streetTurnDistance * t)
+      position.y = streetY
+      streetPath.push(addStop({ zone: 'street', position, yaw: street.yaw, pitch: 0 }))
+    })
+    streetPath.push(entranceStop)
+
+    if (!galleryRoute || !galleryEntryPosition) return
+
+    // the gallery
+    const { minX, maxX, minZ, maxZ } = galleryRoute
+    const eyeY = galleryEntryPosition.y
+    const roomCenter = new THREE.Vector3((minX + maxX) / 2, eyeY, (minZ + maxZ) / 2)
+    const lookTarget = galleryArtworkTarget ?? roomCenter
+    const entryPosition = galleryEntryPosition.clone()
+    const entry = addStop({
+      label: 'Gallery',
+      zone: 'inside',
+      position: entryPosition,
+      yaw: galleryArtworkTarget ? yawToward(entryPosition, lookTarget) : galleryEntryYaw,
+      pitch: galleryArtworkTarget ? pitchToward(entryPosition, lookTarget) : 0,
+    })
+    addSection(entry)
+    // from the entrance the arrow points at the door and takes you inside
+    streetPath.push(entry)
+    streetPath.doorStep = doorStep
+
+    // the way a work faces: across its thin side, towards the middle of the room
+    const room = galleryShellBounds ?? new THREE.Box3(new THREE.Vector3(minX, 0, minZ), new THREE.Vector3(maxX, 0, maxZ))
+    const roomMiddle = room.getCenter(new THREE.Vector3())
+    const facing = (box) => {
+      const size = box.getSize(new THREE.Vector3())
+      const center = box.getCenter(new THREE.Vector3())
+      return size.x < size.z
+        ? new THREE.Vector3(Math.sign(roomMiddle.x - center.x) || 1, 0, 0)
+        : new THREE.Vector3(0, 0, Math.sign(roomMiddle.z - center.z) || 1)
+    }
+
+    const groups = new Map()
+    artworkMeshes.forEach((mesh) => {
+      const details = artworkDetails[mesh.name.replace(/[^a-z0-9]/gi, '')]
+      const key = details.artist || details.title.replace(/\s*\d+$/, '')
+      if (!groups.has(key)) groups.set(key, { label: key, box: new THREE.Box3() })
+      const box = new THREE.Box3().setFromObject(mesh)
+      groups.get(key).box.union(box)
+      addArtworkTag(mesh, facing(box))
+    })
+
+    // where you can stand: the room, kept back from its walls
+    const inset = Math.min(room.max.x - room.min.x, room.max.z - room.min.z) * 0.1
+    const standMinX = room.min.x + inset
+    const standMaxX = room.max.x - inset
+    const standMinZ = room.min.z + inset
+    const standMaxZ = room.max.z - inset
+
+    // stand back far enough to take in the whole group
+    const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2
+    const halfHorizontalFov = Math.atan(Math.tan(halfFov) * Math.max(camera.aspect, 1.3))
+    // never nearer than about one and a half times eye height, measured at the door
+    const nearest = (eyeY - floorAt(entryPosition.x, entryPosition.z, eyeY)) * 1.4
+    const artistStops = [...groups.values()].map(({ label, box }) => {
+      const center = box.getCenter(new THREE.Vector3())
+      const size = box.getSize(new THREE.Vector3())
+      const normal = facing(box)
+      const width = Math.abs(normal.x) > 0 ? size.z : size.x
+      const distance = Math.max((width / 2) / Math.tan(halfHorizontalFov) * 1.3, nearest)
+      const position = center.clone().addScaledVector(normal, distance)
+      position.x = THREE.MathUtils.clamp(position.x, standMinX, standMaxX)
+      position.z = THREE.MathUtils.clamp(position.z, standMinZ, standMaxZ)
+      position.y = eyeY
+      return { label, zone: 'inside', position, yaw: yawToward(position, center), pitch: pitchToward(position, center) }
+    })
+
+    // a walk through the room: from the door, always on to the nearest wall not yet seen
+    const remaining = [...artistStops]
+    let from = entryPosition
+    while (remaining.length) {
+      remaining.sort((a, b) => a.position.distanceTo(from) - b.position.distanceTo(from))
+      const stop = remaining.shift()
+      addStop(stop)
+      addSection(stop)
+      from = stop.position
+    }
+
+    // circles at every section and on a grid around the room, without doubling up
+    const spacing = Math.min(maxX - minX, maxZ - minZ) * 0.22
+    const placed = []
+    const placeCircle = (position, stop) => {
+      if (placed.some((other) => Math.hypot(other.x - position.x, other.z - position.z) < spacing)) return
+      placed.push(position)
+      addHotspot(position, 'inside', stop)
+    }
+    placeCircle(entryPosition, entry)
+    artistStops.forEach((stop) => placeCircle(stop.position, stop))
+    ;[minX, (minX + maxX) / 2, maxX].forEach((x) => {
+      ;[minZ, (minZ + maxZ) / 2, maxZ].forEach((z) => {
+        const position = new THREE.Vector3(x, eyeY, z)
+        placeCircle(position, addStop({ zone: 'inside', position }))
+      })
+    })
+  }
 
   const loader = new GLTFLoader()
   loader.setMeshoptDecoder(MeshoptDecoder)
@@ -660,6 +982,7 @@ if (viewport && walkthrough) {
         const shellBounds = galleryShell
           ? new THREE.Box3().setFromObject(galleryShell)
           : new THREE.Box3().setFromObject(model)
+        galleryShellBounds = shellBounds.clone()
         galleryArtworkTarget = backWallArtworkBounds.getCenter(new THREE.Vector3())
         galleryEntryPosition = new THREE.Vector3(
           backWallArtworkBounds.max.x + 0.8,
@@ -687,11 +1010,10 @@ if (viewport && walkthrough) {
       camera.position.set(0, eyeHeight, normalizedDepth * 0.42)
       camera.rotation.order = 'YXZ'
       camera.rotation.set(pitch, yaw, 0)
-      routeStart.copy(camera.position)
       routeForward.set(-Math.sin(yaw), 0, -Math.cos(yaw)).normalize()
       routeLeft.set(routeForward.z, 0, -routeForward.x).normalize()
       streetTurnDistance = moveSpeed * 1.25
-
+      buildStops()
       modelLoaded = true
       setStatus('Exhibition ready')
       if (enterButton) {
@@ -709,47 +1031,6 @@ if (viewport && walkthrough) {
     },
   )
 
-  const blocked = (stepX, stepZ) => {
-    const distance = Math.hypot(stepX, stepZ)
-    if (distance === 0) return false
-    const origin = new THREE.Vector3(camera.position.x, eyeHeight * 0.55, camera.position.z)
-    raycaster.set(origin, new THREE.Vector3(stepX, 0, stepZ).normalize())
-    raycaster.far = distance + 0.2
-    return raycaster.intersectObjects(walkableMeshes, false).length > 0
-  }
-
-  const floorHeightAt = (x, z) => {
-    floorRaycaster.set(
-      new THREE.Vector3(x, camera.position.y + 10, z),
-      new THREE.Vector3(0, -1, 0),
-    )
-    floorRaycaster.far = 40
-    const floorHit = floorRaycaster
-      .intersectObjects(walkableMeshes, false)
-      .find((hit) => hit.point.y <= camera.position.y + 0.15)
-    return floorHit ? floorHit.point.y + 0.08 : 0.08
-  }
-
-  const projectFloorArrow = (target, mark, x, z, angle) => {
-    const position = new THREE.Vector3(x, floorHeightAt(x, z), z)
-    camera.updateMatrixWorld()
-    const projected = position.project(camera)
-    const bounds = viewport.getBoundingClientRect()
-    const screenX = (projected.x * 0.5 + 0.5) * bounds.width
-    const screenY = (-projected.y * 0.5 + 0.5) * bounds.height
-    const onScreen = projected.z >= -1
-      && projected.z <= 1
-      && screenX >= 0
-      && screenX <= bounds.width
-      && screenY >= 0
-      && screenY <= bounds.height
-
-    target.hidden = movementProgress !== 1 || !onScreen || isTransitioning
-    target.style.left = `${screenX}px`
-    target.style.top = `${screenY}px`
-    mark.style.transform = `translate(-50%, -50%) perspective(360px) rotateX(56deg) rotate(${angle}rad)`
-  }
-
   const animate = () => {
     requestAnimationFrame(animate)
     const currentTime = performance.now()
@@ -764,64 +1045,25 @@ if (viewport && walkthrough) {
         movementProgress = Math.min(movementProgress + delta / movementDuration, 1)
         const easedProgress = movementProgress * movementProgress * (3 - 2 * movementProgress)
         camera.position.lerpVectors(movementStart, movementEnd, easedProgress)
-        if (turningDuringMovement) {
-          yaw = turnStartYaw + turnDeltaYaw * easedProgress
-          if (movementProgress === 1) {
-            turningDuringMovement = false
-            if (pendingGalleryProgress !== null && galleryRoute) {
-              galleryRoute.progress = pendingGalleryProgress
-              pendingGalleryProgress = null
-            }
-          }
-        }
+        yaw = turnStartYaw + turnDeltaYaw * easedProgress
+        pitch = pitchStart + pitchDelta * easedProgress
+        if (movementProgress === 1) arrive()
       }
       camera.rotation.set(pitch, yaw, 0)
+      camera.updateMatrixWorld()
 
-      let shouldCheckEntrance = true
-      if (routeStage === 'inside' && galleryRoute && justEnteredGallery) {
-        shouldCheckEntrance = false
-        justEnteredGallery = false
-      }
-      
-      if (shouldCheckEntrance && routeStage === 'inside' && galleryRoute) {
-        const entranceThreshold = 0.5
-        const atEntrance = galleryRoute.progress < entranceThreshold || galleryRoute.progress > galleryRoute.perimeter - entranceThreshold
-        if (atEntrance) {
-          routeStage = 'entrance'
-          if (artworkHint) artworkHint.hidden = true
-        }
-      }
+      // floor circles in this zone, in reach, and not underfoot; none while moving
+      const showHotspots = movementProgress === 1 && !isTransitioning
+      hotspots.forEach((spot) => {
+        const { zone, near, far } = spot.userData
+        const distance = Math.hypot(spot.position.x - camera.position.x, spot.position.z - camera.position.z)
+        spot.visible = showHotspots && zone === routeStage && distance > near && distance < far
+      })
+      placeStreetArrow(showHotspots)
+      if (hoveredHotspot && !hoveredHotspot.visible) setHoveredHotspot(null)
 
-      if (routeStage === 'inside') {
-        if (artworkHint) artworkHint.hidden = false
-        arrowTarget.classList.remove('walkthrough-arrow-target--outside')
-        const forwardX = -Math.sin(yaw)
-        const forwardZ = -Math.cos(yaw)
-        const forwardDistance = 0.7
-
-        projectFloorArrow(
-          arrowTarget,
-          arrowMark,
-          camera.position.x + forwardX * forwardDistance,
-          camera.position.z + forwardZ * forwardDistance,
-          0,
-        )
-        leftArrowTarget.hidden = true
-        rightArrowTarget.hidden = true
-      } else {
-        arrowTarget.classList.add('walkthrough-arrow-target--outside')
-        leftArrowTarget.hidden = true
-        rightArrowTarget.hidden = true
-        if (artworkHint) artworkHint.hidden = true
-        const step = getNavigationStep()
-        projectFloorArrow(
-          arrowTarget,
-          arrowMark,
-          camera.position.x + step.markerX,
-          camera.position.z + step.markerZ,
-          step.screenAngle,
-        )
-      }
+      if (artworkHint) artworkHint.hidden = routeStage !== 'inside'
+      updateArtworkTags()
     }
 
     renderer.render(scene, camera)

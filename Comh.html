@@ -288,59 +288,185 @@
       outline: none;
     }
 
-    .walkthrough-arrow-target {
+    /* tour controls: play and hide, above the strip of sections */
+    .walkthrough-nav {
       position: absolute;
       z-index: 3;
-      width: 124px;
-      height: 124px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-      touch-action: none;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 16px 14px;
+      pointer-events: none;
     }
 
-    .walkthrough-arrow-target[hidden] {
+    .walkthrough-nav[hidden] {
       display: none;
     }
 
-    .walkthrough-arrow-target:not(.walkthrough-arrow-target--outside) {
-      border-radius: 0;
-      width: auto;
-      height: auto;
-      transform: translate(-50%, -50%);
+    .walkthrough-controls {
+      display: flex;
+      gap: 8px;
     }
 
-    .walkthrough-arrow-target:not(.walkthrough-arrow-target--outside) .walkthrough-arrow-mark {
-      width: 60px;
-      height: 60px;
-    }
-
-    .walkthrough-arrow-target--outside::before {
-      content: "";
-      position: absolute;
-      inset: 20px;
-      border: 1px solid rgba(255, 255, 255, .56);
+    .walkthrough-control {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, .35);
       border-radius: 50%;
-      background: rgba(248, 248, 245, .4);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
-      transform: perspective(360px) rotateX(56deg);
-      pointer-events: none;
+      background: rgba(20, 20, 18, .55);
+      color: #fff;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
     }
 
-    .walkthrough-arrow-mark {
+    .walkthrough-control:hover,
+    .walkthrough-control:focus-visible {
+      background: rgba(20, 20, 18, .8);
+    }
+
+    .walkthrough-control svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .walkthrough-play .icon-pause,
+    .walkthrough-play[aria-pressed="true"] .icon-play {
+      display: none;
+    }
+
+    .walkthrough-play[aria-pressed="true"] .icon-pause {
+      display: inline;
+    }
+
+    .walkthrough-strip-toggle svg {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .25s ease;
+    }
+
+    .walkthrough-nav.is-collapsed .walkthrough-strip-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .walkthrough-strip {
+      display: flex;
+      gap: 8px;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-radius: 4px;
+      background: rgba(20, 20, 18, .55);
+      backdrop-filter: blur(8px);
+      pointer-events: auto;
+    }
+
+    .walkthrough-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .walkthrough-nav.is-collapsed .walkthrough-strip {
+      display: none;
+    }
+
+    .walkthrough-section {
+      position: relative;
+      flex: none;
+      width: 136px;
+      aspect-ratio: 16 / 10;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #2a2925;
+      color: #fff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .walkthrough-section img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .78;
+      transition: opacity .2s ease;
+    }
+
+    .walkthrough-section span {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 54px;
-      height: 60px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 8px 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .7));
+      font-size: .64rem;
+      letter-spacing: .08em;
+      text-align: left;
+      text-transform: uppercase;
+    }
+
+    .walkthrough-section:hover img,
+    .walkthrough-section:focus-visible img,
+    .walkthrough-section.is-current img {
+      opacity: 1;
+    }
+
+    .walkthrough-section.is-current {
+      border-color: #fff;
+    }
+
+    /* the marker beside each work that opens its details */
+    .walkthrough-tag {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      background: rgba(24, 24, 22, .72);
+      color: #fff;
+      font: italic 600 .8rem/1 Georgia, serif;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
       transform: translate(-50%, -50%);
-      background: rgba(112, 116, 117, .72);
-      clip-path: polygon(0 42%, 50% 0, 100% 42%, 100% 70%, 50% 30%, 0 70%);
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .18));
-      pointer-events: none;
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .walkthrough-tag[hidden] {
+      display: none;
+    }
+
+    .walkthrough-tag:hover,
+    .walkthrough-tag:focus-visible {
+      background: #fff;
+      color: #222;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    /* while touring, the footer gives way to the strip and the hint moves to the top */
+    .walkthrough.is-walking .walkthrough-footer {
+      display: none;
+    }
+
+    .walkthrough.is-walking .walkthrough-artwork-hint {
+      top: 24px;
+      bottom: auto;
     }
 
     .walkthrough-transition {
@@ -595,6 +721,8 @@
 
       .walkthrough-topline { top: 16px; }
       .walkthrough-footer { bottom: 16px; }
+      .walkthrough-nav { padding: 0 10px 10px; }
+      .walkthrough-section { width: 104px; }
 
       .artwork-dialog[open] {
         grid-template-columns: 1fr;
@@ -761,36 +889,15 @@ window.addEventListener("load", () => {
 </nav>
 
   <h1 class="page-title">Experiences</h1>
-  <section class="section art-section" id="art">
-    <p class="art-intro">Selected works spanning painting and printmaking.</p>
-    <div class="art-gallery">
-      <figure>
-        <img src="./dissonance.jpg" alt="Dissonance" loading="lazy">
-        <figcaption><span class="art-gallery__title">Dissonance</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
-      </figure>
-      <figure>
-        <img src="./jude.jpg" alt="Jude" loading="lazy">
-        <figcaption><span class="art-gallery__title">Jude</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
-      </figure>
-      <figure>
-        <img src="./dividends.jpg" alt="Dividends" loading="lazy">
-        <figcaption><span class="art-gallery__title">Dividends</span><span class="art-gallery__medium">Monoprint on paper</span></figcaption>
-      </figure>
-      <figure>
-        <model-viewer src="./horse-teeth.glb" alt="Straight From The Horses Mouth sculpture" camera-controls auto-rotate loading="lazy" shadow-intensity="2" exposure="0.8"></model-viewer>
-        <figcaption><span class="art-gallery__title">Straight From The Horses Mouth</span><span class="art-gallery__medium">3D printed sculpture</span></figcaption>
-      </figure>
-    </div>
-  </section>
 
-  <section class="walkthrough" aria-label="Interactive Comh exhibition walkthrough">
+  <section class="walkthrough" id="exhibition" aria-label="Interactive Comh exhibition walkthrough">
     <div id="walkthrough-canvas"></div>
     <div class="walkthrough-topline">
       <span id="walkthrough-status" role="status" aria-live="polite">Loading exhibition</span>
     </div>
     <div class="walkthrough-intro" id="walkthrough-intro">
       <h2>Step inside Comh</h2>
-      <p>Click the floor arrows to move between viewpoints. Drag to look around.</p>
+      <p>Click the arrow on the road to walk to the gallery, then the circles on the floor inside, or pick a section below. Drag to look around; press play for a guided tour.</p>
       <button id="walkthrough-enter" type="button" disabled>Loading exhibition...</button>
     </div>
     <div class="walkthrough-footer">
@@ -902,6 +1009,28 @@ window.addEventListener("load", () => {
     </div>
 
   </div>
+
+  <section class="section art-section" id="art">
+    <p class="art-intro">Selected works spanning painting and printmaking.</p>
+    <div class="art-gallery">
+      <figure>
+        <img src="./dissonance.jpg" alt="Dissonance" loading="lazy">
+        <figcaption><span class="art-gallery__title">Dissonance</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
+      </figure>
+      <figure>
+        <img src="./jude.jpg" alt="Jude" loading="lazy">
+        <figcaption><span class="art-gallery__title">Jude</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
+      </figure>
+      <figure>
+        <img src="./dividends.jpg" alt="Dividends" loading="lazy">
+        <figcaption><span class="art-gallery__title">Dividends</span><span class="art-gallery__medium">Monoprint on paper</span></figcaption>
+      </figure>
+      <figure>
+        <model-viewer src="./horse-teeth.glb" alt="Straight From The Horses Mouth sculpture" camera-controls auto-rotate loading="lazy" shadow-intensity="2" exposure="0.8"></model-viewer>
+        <figcaption><span class="art-gallery__title">Straight From The Horses Mouth</span><span class="art-gallery__medium">3D printed sculpture</span></figcaption>
+      </figure>
+    </div>
+  </section>
   <script>
 
 const records =
