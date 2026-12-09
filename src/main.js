@@ -556,8 +556,11 @@ let archiveLoop = null
 let emrldClicked = false
 let comhClicked = false
 let comhClickedAt = 0
-// the Comh zoom: the bag settles face-on while the camera moves in towards the keychain
+// the charm zoom: the bag settles face-on while the camera moves in, towards the Comh keychain
+// when it was clicked, or towards all the charms together when Work was
 const COMH_ZOOM_TIME = 1700
+// how long Work rests on the charms, swaying, before the Comh page opens
+const WORK_HOLD = 1600
 const comhZoom = { bagFrom: 0, bagTo: 0, charmLocal: new THREE.Vector3(), distance: 2 }
 const comhRestPosition = new THREE.Vector3(0, -0.8, 4)
 const comhRestLook = new THREE.Vector3(0, -1.5, 0)
@@ -565,18 +568,22 @@ const comhCharm = new THREE.Vector3()
 const comhCamera = new THREE.Vector3()
 const comhLook = new THREE.Vector3()
 
-function startComhZoom() {
+function startComhZoom({ allCharms = false } = {}) {
   comhClicked = true
   comhClickedAt = performance.now()
   controls.autoRotate = false
-  const pivot = charmPivots.get('keychain')
-  if (!bagModel || !pivot) return
+  if (!bagModel) return
   bagModel.updateMatrixWorld(true)
-  const box = new THREE.Box3().setFromObject(pivot)
+  const box = new THREE.Box3()
+  const targets = allCharms
+    ? [...charmPivots.values(), leisureCharm, ...carabinerParts]
+    : [charmPivots.get('keychain')]
+  targets.forEach((object) => { if (object) box.expandByObject(object) })
+  if (box.isEmpty()) return
   const centre = box.getCenter(new THREE.Vector3())
   const size = box.getSize(new THREE.Vector3())
-  // a gentle push in, about halfway: the charm comes forward with the bag still in view
-  comhZoom.distance = Math.max(comhRestPosition.distanceTo(centre) * 0.55, size.length() * 3)
+  // a gentle push in, about halfway, keeping the whole group in view
+  comhZoom.distance = Math.max(comhRestPosition.distanceTo(centre) * 0.55, size.length() * (allCharms ? 1.1 : 3))
   // the bag settles face-on, where the keychain hangs at the front
   comhZoom.bagFrom = bagModel.rotation.y
   comhZoom.bagTo = 0
@@ -627,6 +634,11 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
 function swayCharm(name, duration = charmSwayDuration) {
   charmSways.set(name, { started: performance.now(), duration })
+}
+
+// a slow, gentle sway that starts after a delay, each charm a little out of step with the others
+function driftCharm(name, delay, duration, phase) {
+  charmSways.set(name, { started: performance.now() + delay, duration, gentle: true, phase })
 }
 
 function addCharmPivot(name, object) {
@@ -771,7 +783,7 @@ contactToggle.addEventListener('click', (event) => {
   bagStory.showDetail('contact', event.detail === 0 ? contactToggle : null)
 })
 
-// WORK: the camera zooms into the Comh charm (the same zoom as clicking it), then the Comh
+// WORK: the camera moves in on the charms, which are the projects, then the Comh
 // page opens at its virtual exhibition. A plain link when the zoom can't play.
 const workLink = nameTag.querySelector('.name-work')
 workLink.addEventListener('click', (event) => {
@@ -780,20 +792,15 @@ workLink.addEventListener('click', (event) => {
   event.preventDefault()
   if (comhClicked) return
   clearCharmHover()
-  startComhZoom()
-  // the charm answers the link: it swings and its label shows, as when you hover it
-  swayCharm('keychain')
-  if (charmLabelReady) {
-    if (promptResetTimer !== null) {
-      window.clearTimeout(promptResetTimer)
-      promptResetTimer = null
-    }
-    promptLine2.textContent = 'Experiences'
-    promptLine2.classList.add('is-hovering')
-  }
+  // Work is all the charms: the camera moves in on them together,
+  // then a pause on the charms while they sway gently, before the page changes
+  startComhZoom({ allCharms: true })
+  charmNames.forEach((name, i) => {
+    if (name !== 'archive') driftCharm(name, COMH_ZOOM_TIME, WORK_HOLD / 1000 + 1, i * 1.3)
+  })
   setTimeout(() => {
     window.location.href = workLink.href
-  }, 2200)
+  }, COMH_ZOOM_TIME + WORK_HOLD)
 })
 
 window.addEventListener('pageshow', (event) => {
@@ -1691,8 +1698,10 @@ function animate() {
   charmNames.forEach((name) => {
     const animation = charmSways.get(name)
     const elapsed = animation === undefined ? Infinity : (swayNow - animation.started) / 1000
-    const sway = !designMode && designProgress <= 0.001 && animation && elapsed < animation.duration
-      ? Math.sin(elapsed * 8) * Math.exp(-elapsed * 1.3)
+    const sway = !designMode && designProgress <= 0.001 && animation && elapsed >= 0 && elapsed < animation.duration
+      ? animation.gentle
+        ? Math.sin(elapsed * 3.2 + animation.phase) * (1 - Math.exp(-elapsed * 2.5)) * 0.7
+        : Math.sin(elapsed * 8) * Math.exp(-elapsed * 1.3)
       : 0
     const pivot = charmPivots.get(name)
     const angle = sway * (name === 'keychain' ? 0.08 : name === 'sunglasses' ? 0.06 : 0.035)
