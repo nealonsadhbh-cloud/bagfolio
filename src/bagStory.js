@@ -252,6 +252,11 @@ export function createBagStory({ camera, renderer, onOpenStart }) {
     },
     open,
     close,
+    // One of the About page's notes (e.g. the business card) over whatever is showing,
+    // without going into the bag.
+    showDetail(key, opener) {
+      aboutPage.openDetail(key, opener)
+    },
     // Straight back to the outside of the bag, with no animation.
     resetToTop() {
       if (location.pathname === ABOUT_PATH) history.replaceState({}, '', '/')

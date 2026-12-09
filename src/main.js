@@ -55,12 +55,15 @@ const nameTag = document.createElement('div')
 nameTag.className = 'name-tag'
 
 nameTag.innerHTML = `
-  <div class="name-title">Sadhbh Nealon</div>
+  <div class="name-title">Sadhbh Nealon<span class="name-role"><span class="name-role__dot" aria-hidden="true"> · </span>Creative Technologist</span></div>
 
-  <button class="name-subtitle name-about" type="button" aria-label="Designer • Creative Technologist: about me">
-    <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 1v7.5h13"/><path d="M12.5 5 16 8.5 12.5 12"/></svg>
-    <span>Designer • Creative Technologist</span>
-  </button>
+  <nav class="name-subtitle name-links" aria-label="Main">
+    <button class="name-link name-about" type="button">About</button>
+    <span class="name-links__dot" aria-hidden="true">·</span>
+    <a class="name-link name-work" href="/comh#exhibition">Work</a>
+    <span class="name-links__dot" aria-hidden="true">·</span>
+    <button class="name-link name-contact" type="button">Contact</button>
+  </nav>
 `
 
 document.body.appendChild(nameTag)
@@ -381,11 +384,11 @@ promptStyle.innerHTML = `
   position:relative;
   display:inline-block;
   font-family:Georgia, serif;
-  font-size:1.35rem;
+  font-size:clamp(1.7rem, 2.6vw, 2.5rem);
   font-style:italic;
   font-weight:400;
   letter-spacing:-0.02em;
-  color:#222;
+  color:#1a1a1a;
   opacity:1;
 }
 
@@ -398,7 +401,7 @@ promptStyle.innerHTML = `
   display:inline-block;
   padding:0 .08em;
   white-space:nowrap;
-  opacity:.7;
+  opacity:1;
   clip-path:inset(0 100% 0 0);
 }
 
@@ -406,8 +409,8 @@ promptStyle.innerHTML = `
   position:absolute;
   top:50%;
   left:0;
-  width:38px;
-  height:44px;
+  width:56px;
+  height:64px;
   opacity:0;
   transform:translate(-50%,-50%) scale(.4);
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
@@ -435,12 +438,13 @@ promptStyle.innerHTML = `
 }
 
 .prompt-line2{
-  margin-top:5px;
-  font-size:0.72rem;
+  margin-top:8px;
+  font-size:clamp(0.9rem, 1.15vw, 1.1rem);
+  font-weight:500;
   line-height:1.2;
   min-height:1.2em;
-  letter-spacing:0.12em;
-  color:#222;
+  letter-spacing:0.1em;
+  color:#1a1a1a;
   opacity:0;
 }
 
@@ -449,8 +453,12 @@ promptStyle.innerHTML = `
   transition:opacity 1.5s ease;
 }
 
+.charm-prompt .show{
+  opacity:1;
+}
+
 .prompt-line2.is-hovering{
-  opacity:0.7;
+  opacity:1;
   transition:opacity .15s ease;
 }
 
@@ -474,7 +482,6 @@ let charmLabelReady = false
 function showCharmPrompt() {
   promptStarted = true
   promptLine1.classList.add('show')
-  playCharmTinkle()
   setTimeout(() => {
     promptLine2.classList.add('show')
     setTimeout(() => {
@@ -693,16 +700,6 @@ function separateArchiveLoop(mesh) {
   archiveLoop.attach(loop)
 }
 
-const charmAudio = new Audio('/glitter-sound.mp3')
-charmAudio.preload = 'auto'
-charmAudio.volume = 0.35
-
-function playCharmTinkle() {
-  charmAudio.play().catch((error) => {
-    console.warn('Could not play the Charmed sound:', error)
-  })
-}
-
 const designAnchors = {
   leisure: null,
   ar: null,
@@ -744,10 +741,34 @@ designToggle.innerHTML = `
 document.body.appendChild(designToggle)
 
 // ABOUT ME: unzips the bag and goes inside, to the About page (/about).
-// the line under the name, with its bent arrow, is the way in
+// the About link under the name is the way in
 const aboutToggle = nameTag.querySelector('.name-about')
 // focus only comes back to the button for keyboard users (a mouse click has detail > 0)
 aboutToggle.addEventListener('click', (event) => bagStory.open({ opener: event.detail === 0 ? aboutToggle : null }))
+
+// CONTACT: the business card straight away, over the bag, with no trip inside
+const contactToggle = nameTag.querySelector('.name-contact')
+contactToggle.addEventListener('click', (event) => {
+  bagStory.showDetail('contact', event.detail === 0 ? contactToggle : null)
+})
+
+// WORK: the camera zooms into the Comh charm (the same zoom as clicking it), then the Comh
+// page opens at its virtual exhibition. A plain link when the zoom can't play.
+const workLink = nameTag.querySelector('.name-work')
+workLink.addEventListener('click', (event) => {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  if (!bagModel || designMode || designProgress > 0.001 || bagStory.active) return
+  event.preventDefault()
+  if (comhClicked) return
+  clearCharmHover()
+  comhClicked = true
+  comhClickedAt = performance.now()
+  controls.autoRotate = false
+  swayCharm('keychain')
+  setTimeout(() => {
+    window.location.href = workLink.href
+  }, 2200)
+})
 
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) designToggle.hidden = false
