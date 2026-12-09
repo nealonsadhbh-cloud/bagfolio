@@ -135,8 +135,19 @@ export function createAbout({ onBack } = {}) {
       <div class="bag-floor__labels" role="list" aria-label="Things in my bag"></div>
     </div>
 
-    <div class="bag-now-playing" hidden>
-      <div class="bag-now-playing__player"></div>
+    <div class="bag-now-playing" hidden role="group" aria-label="Blood Orange, Vivid Light">
+      <div class="bag-now-playing__player" aria-hidden="true"></div>
+      <div class="bag-now-playing__controls">
+        <button class="bag-now-playing__btn" type="button" data-song="restart" aria-label="Back to the start"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9 12z"/></svg></button>
+        <button class="bag-now-playing__play" type="button" data-song="toggle" aria-label="Play"><span></span></button>
+        <button class="bag-now-playing__btn" type="button" aria-label="Next" disabled><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l10-7z"/></svg></button>
+        <button class="bag-now-playing__btn bag-now-playing__repeat" type="button" data-song="repeat" aria-label="Repeat" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
+      </div>
+      <div class="bag-now-playing__progress">
+        <span class="bag-now-playing__time" data-time="now">0:00</span>
+        <div class="bag-now-playing__bar" data-song="seek" role="slider" aria-label="Song position" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <span class="bag-now-playing__time" data-time="total">0:00</span>
+      </div>
       <button class="bag-now-playing__close" type="button" aria-label="Close the player">×</button>
     </div>
 
@@ -170,9 +181,9 @@ export function createAbout({ onBack } = {}) {
   const lineFor = {}
   let lastOpener = null
 
-  // MUSIC: the earbuds open a small YouTube player for the song (the label's own upload, so
-  // nothing is hosted here). Closing it removes the player, which stops the song.
-  const SONG = 'https://www.youtube-nocookie.com/embed/ggN4SRDDOr4?autoplay=1&rel=0&modestbranding=1'
+  // MUSIC: the earbuds open a small player bar. The sound comes from the label's YouTube upload
+  // (nothing is hosted here); its video stays out of sight and the bar drives it.
+  const SONG_ID = 'ggN4SRDDOr4'
   const nowPlaying = section.querySelector('.bag-now-playing')
   document.body.append(nowPlaying)
   // Pinned to the screen corner, so outside the transformed section like the note layer.
@@ -196,21 +207,100 @@ export function createAbout({ onBack } = {}) {
     }, 350)
   }
 
+  let yt = null
+  let ytLoading = null
+  let repeat = false
+  let ticker = 0
+  const clock = (sec) => {
+    const t = Math.max(0, Math.floor(sec || 0))
+    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`
+  }
+  const playButton = nowPlaying.querySelector('[data-song="toggle"]')
+  const bar = nowPlaying.querySelector('.bag-now-playing__bar')
+  const showTime = () => {
+    if (!yt?.getDuration) return
+    const total = yt.getDuration() || 0
+    const now = yt.getCurrentTime() || 0
+    const pct = total ? (now / total) * 100 : 0
+    bar.firstElementChild.style.width = `${pct}%`
+    bar.setAttribute('aria-valuenow', Math.round(pct))
+    nowPlaying.querySelector('[data-time="now"]').textContent = clock(now)
+    nowPlaying.querySelector('[data-time="total"]').textContent = clock(total)
+  }
+  const showState = (playing) => {
+    playButton.classList.toggle('is-playing', playing)
+    playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play')
+    clearInterval(ticker)
+    if (playing) ticker = setInterval(showTime, 250)
+    showTime()
+  }
+  const loadYouTube = () => {
+    ytLoading ??= new Promise((resolve) => {
+      const holder = document.createElement('div')
+      nowPlaying.querySelector('.bag-now-playing__player').append(holder)
+      const make = () => {
+        const player = new window.YT.Player(holder, {
+          videoId: SONG_ID,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0 },
+          events: {
+            onReady: () => {
+              yt = player
+              resolve(player)
+            },
+            onStateChange: (event) => {
+              const { PLAYING, ENDED } = window.YT.PlayerState
+              if (event.data === ENDED && repeat) {
+                player.seekTo(0, true)
+                player.playVideo()
+                return
+              }
+              showState(event.data === PLAYING)
+            },
+          },
+        })
+      }
+      if (window.YT?.Player) return make()
+      window.onYouTubeIframeAPIReady = make
+      const script = document.createElement('script')
+      script.src = 'https://www.youtube.com/iframe_api'
+      document.head.append(script)
+    })
+    return ytLoading
+  }
   const toggleSong = () => {
-    const holder = nowPlaying.querySelector('.bag-now-playing__player')
     if (!nowPlaying.hidden) {
-      holder.replaceChildren()
+      yt?.pauseVideo()
       nowPlaying.hidden = true
       return
     }
-    const frame = document.createElement('iframe')
-    frame.src = SONG
-    frame.title = 'Blood Orange · Vivid Light'
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture'
-    frame.referrerPolicy = 'strict-origin-when-cross-origin'
-    holder.replaceChildren(frame)
     nowPlaying.hidden = false
+    loadYouTube().then((player) => player.playVideo())
   }
+  nowPlaying.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-song]')
+    if (!control || !yt) return
+    const action = control.dataset.song
+    if (action === 'toggle') {
+      if (yt.getPlayerState() === window.YT.PlayerState.PLAYING) yt.pauseVideo()
+      else yt.playVideo()
+    } else if (action === 'restart') {
+      yt.seekTo(0, true)
+      showTime()
+    } else if (action === 'repeat') {
+      repeat = !repeat
+      control.setAttribute('aria-pressed', String(repeat))
+    } else if (action === 'seek') {
+      const box = bar.getBoundingClientRect()
+      yt.seekTo(((event.clientX - box.left) / box.width) * yt.getDuration(), true)
+      showTime()
+    }
+  })
+  bar.addEventListener('keydown', (event) => {
+    if (!yt || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    yt.seekTo(yt.getCurrentTime() + (event.key === 'ArrowRight' ? 5 : -5), true)
+    showTime()
+  })
   nowPlaying.querySelector('.bag-now-playing__close').addEventListener('click', toggleSong)
 
   function openDetail(key, opener) {
