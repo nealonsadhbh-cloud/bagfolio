@@ -563,6 +563,32 @@ let archiveLoop = null
 let emrldClicked = false
 let comhClicked = false
 let comhClickedAt = 0
+// the Comh zoom: the bag settles face-on while the camera moves in towards the keychain
+const COMH_ZOOM_TIME = 1700
+const comhZoom = { bagFrom: 0, bagTo: 0, charmLocal: new THREE.Vector3(), distance: 2 }
+const comhRestPosition = new THREE.Vector3(0, -0.8, 4)
+const comhRestLook = new THREE.Vector3(0, -1.5, 0)
+const comhCharm = new THREE.Vector3()
+const comhCamera = new THREE.Vector3()
+const comhLook = new THREE.Vector3()
+
+function startComhZoom() {
+  comhClicked = true
+  comhClickedAt = performance.now()
+  controls.autoRotate = false
+  const pivot = charmPivots.get('keychain')
+  if (!bagModel || !pivot) return
+  bagModel.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(pivot)
+  const centre = box.getCenter(new THREE.Vector3())
+  const size = box.getSize(new THREE.Vector3())
+  // a gentle push in, about halfway: the charm comes forward with the bag still in view
+  comhZoom.distance = Math.max(comhRestPosition.distanceTo(centre) * 0.55, size.length() * 3)
+  // the bag settles face-on, where the keychain hangs at the front
+  comhZoom.bagFrom = bagModel.rotation.y
+  comhZoom.bagTo = 0
+  comhZoom.charmLocal.copy(bagModel.worldToLocal(centre.clone()))
+}
 let subzeroClicked = false
 
 let archiveTimer = 0
@@ -761,10 +787,17 @@ workLink.addEventListener('click', (event) => {
   event.preventDefault()
   if (comhClicked) return
   clearCharmHover()
-  comhClicked = true
-  comhClickedAt = performance.now()
-  controls.autoRotate = false
+  startComhZoom()
+  // the charm answers the link: it swings and its label shows, as when you hover it
   swayCharm('keychain')
+  if (charmLabelReady) {
+    if (promptResetTimer !== null) {
+      window.clearTimeout(promptResetTimer)
+      promptResetTimer = null
+    }
+    promptLine2.textContent = 'Experiences'
+    promptLine2.classList.add('is-hovering')
+  }
   setTimeout(() => {
     window.location.href = workLink.href
   }, 2200)
@@ -1529,10 +1562,7 @@ window.addEventListener(
       }
 
       if (isKeychainMesh(object.name)) {
-        console.log('COMH CLICKED - KEYCHAIN')
-        comhClicked = true
-        comhClickedAt = performance.now()
-        controls.autoRotate = false
+        startComhZoom()
 
         setTimeout(() => {
           window.location.href = '/Comh.html'
@@ -1589,9 +1619,7 @@ window.addEventListener(
         object.name.startsWith('Mesh005')
       ) {
 
-        console.log('COMH CLICKED')
-        comhClicked = true
-        controls.autoRotate = false
+        startComhZoom()
 
         setTimeout(
           () => {
@@ -1692,7 +1720,7 @@ if (bagModel && (!promptStarted || hoveredCharm !== 'archive') && !archiveClicke
   }
 }
 
-if (bagModel && designProgress <= 0.001) {
+if (bagModel && designProgress <= 0.001 && !comhClicked) {
   bagModel.rotation.y =
     Math.sin(idleTime) *
     (Math.PI * 0.25)
@@ -1779,24 +1807,19 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
       0.0005
   }
 
-  // COMH
-
-  if (
-    comhClicked
-  ) {
-
-    const elapsed = (performance.now() - comhClickedAt) / 2200
-    const progress = Math.min(1, elapsed)
-    const easeProgress = progress < 0.7 ? progress / 0.7 : 1
-
-    camera.position.z -=
-      0.15 * easeProgress
-
-    camera.position.x -=
-      0.04 * easeProgress
-
-    camera.position.y +=
-      0.02 * easeProgress
+  // COMH: settle the bag face-on and move in towards the keychain
+  if (comhClicked && bagModel) {
+    const t = Math.min(1, (performance.now() - comhClickedAt) / COMH_ZOOM_TIME)
+    const turn = THREE.MathUtils.smootherstep(t, 0, 0.55)
+    const fly = THREE.MathUtils.smootherstep(t, 0.1, 1)
+    bagModel.rotation.y = THREE.MathUtils.lerp(comhZoom.bagFrom, comhZoom.bagTo, turn)
+    bagModel.updateMatrixWorld(true)
+    comhCharm.copy(comhZoom.charmLocal)
+    bagModel.localToWorld(comhCharm)
+    comhCamera.copy(comhRestPosition).sub(comhCharm).normalize().multiplyScalar(comhZoom.distance).add(comhCharm)
+    camera.position.lerpVectors(comhRestPosition, comhCamera, fly)
+    comhLook.lerpVectors(comhRestLook, comhCharm, fly)
+    camera.lookAt(comhLook)
   }
 
   // SUBZERO
