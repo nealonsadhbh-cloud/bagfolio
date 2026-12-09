@@ -6,51 +6,6 @@
 <title>Archive</title>
 
 <style>
-    /* COVERFLOW */
-    .archive-lens{
-    width:min(60vw,380px);
-    margin:0 auto 40px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    position:relative;
-}
-
-.archive-lens img,
-.archive-lens canvas{
-    width:80%;
-    display:block;
-}
-
-.archive-lens canvas{
-    display:none;
-}
-
-.archive-lens.is-animated img{
-    position:absolute;
-    width:1px;
-    height:1px;
-    overflow:hidden;
-    clip-path:inset(50%);
-}
-
-.archive-lens.is-animated canvas{
-    display:block;
-}
-
-@media (prefers-reduced-motion:no-preference){
-    .archive-lens.is-animated canvas{
-        animation:archiveHandheld 3s steps(8) infinite;
-    }
-}
-
-@keyframes archiveHandheld{
-    0%,100%{ transform:translate(0,0) rotate(0); }
-    25%{ transform:translate(1px,-1px) rotate(.3deg); }
-    50%{ transform:translate(-1px,1px) rotate(-.3deg); }
-    75%{ transform:translate(1px,1px) rotate(.2deg); }
-}
-
 *{
     margin:0;
     padding:0;
@@ -176,32 +131,19 @@ body{
 }
 
 /* PAGE */
-.cover-card img{
-    width:100%;
-    height:260px;
-
-    object-fit:contain;
-
-    display:block;
-
-    border-radius:16px;
-}
-
-
-
 .container{
     width:min(1400px,92vw);
     margin:auto;
-    padding-top:160px;
+    padding-top:112px;
     padding-bottom:300px;
 }
 
 .archive-title{
-    font-size:5rem;
-    font-weight:300;
+    font-size:1.4rem;
+    font-weight:500;
     text-align:center;
     margin-bottom:25px;
-    color:#999;
+    color:#222;
 }
 
 .description{
@@ -217,11 +159,7 @@ body{
 .coverflow-wrapper{
     position:relative;
     width:100%;
-    height: 320px;
-
-    display:flex;
-    justify-content:center;
-    align-items:center;
+    height:calc(min(300px, 57vw) * 1.3 + 30px);
 }
 
 .coverflow{
@@ -235,109 +173,126 @@ body{
 .cover-card{
     position:absolute;
     left:50%;
-    top:50%;
-
+    top:12px;
+    width:min(300px,57vw);
+    height:calc(min(300px, 57vw) * 1.3);
+    padding:0;
+    border:1px solid rgba(255,255,255,.55);
+    border-radius:20px;
+    background:rgba(99,96,98,.78);
+    box-shadow:0 16px 35px rgba(0,0,0,.2);
+    color:white;
     cursor:pointer;
-
+    overflow:hidden;
     transform-style:preserve-3d;
-
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
     transition:
-        transform .55s ease,
-        opacity .55s ease;
+        transform .6s cubic-bezier(.22,1,.36,1),
+        opacity .6s ease;
 }
 
-.cover-card{
-    width:260px;
-    height:220px;
-    filter:
-        drop-shadow(
-            0 8px 20px rgba(0,0,0,.08)
-        );
+.cover-art{
+    display:block;
+    width:calc(100% - 12px);
+    aspect-ratio:1;
+    margin:6px;
+    overflow:hidden;
+    border-radius:14px;
+    background:#fff;
 }
 
-.cover-card.active{
-    z-index:100;
-    filter:
-        drop-shadow(
-            0 25px 40px rgba(0,0,0,.18)
-        );
+.cover-card img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    display:block;
 }
 
-/* ARROWS */
+.cover-title,
+.cover-caption{
+    display:block;
+    overflow:hidden;
+    padding:0 10px;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    text-align:center;
+}
+
+.cover-title{
+    margin-top:8px;
+    font:500 clamp(.9rem, 1.6vw, 1.2rem)/1.2 Arial,sans-serif;
+}
+
+.cover-caption{
+    margin-top:4px;
+    color:rgba(255,255,255,.7);
+    font:400 clamp(.65rem, 1vw, .78rem)/1.2 Arial,sans-serif;
+}
+
+.cover-card:focus-visible,
+.flow-arrow:focus-visible{
+    outline:2px solid #555;
+    outline-offset:4px;
+}
+
+.flow-controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:16px;
+    width:max-content;
+    margin:0 auto;
+    padding:5px 10px;
+    border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;
+    background:rgba(78,75,77,.76);
+    box-shadow:0 8px 20px rgba(0,0,0,.12);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+}
 
 .flow-arrow{
-    position:absolute;
-    top:50%;
-
-    transform:translateY(-50%);
-
-    background:none;
-    border:none;
-
+    width:42px;
+    height:42px;
+    border:0;
+    border-radius:50%;
+    background:transparent;
     color:#fff;
-
-    font-size:4rem;
-    font-weight:300;
-
-   
-
+    font-size:1.75rem;
+    line-height:1;
     cursor:pointer;
-    z-index:9999;
+    transition:background .2s ease;
 }
 
-.flow-arrow.left{
-    left:50%;
-    margin-left:-200px;
+.flow-arrow:hover{
+    background:rgba(255,255,255,.18);
 }
 
-.flow-arrow.right{
-    left:50%;
-    margin-left:160px;
+.flow-count{
+    min-width:48px;
+    color:rgba(255,255,255,.9);
+    font-size:.8rem;
+    letter-spacing:.08em;
+    text-align:center;
 }
 
 /* INFO */
 
 .project-info{
-    width:260px;
-
-    margin:20px auto 0;
-
-    text-align:center;
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    margin:-1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+    border:0;
 }
 
-.project-info h2{
-    font-size:1.75rem;
-    font-weight:500;
-    color:#555;
-    margin-bottom:4px;
-}
-
-.project-info p{
-    color:#7a7a7a;
-    font-size:.8rem;
-    line-height:1.5;
-}
-
-@media (max-width:900px){
-
-    .archive-title{
-        font-size:3rem;
-    }
-
-    .cover-card.active{
-        width:280px;
-    }
-
-    .flow-arrow.left{
-    left:50%;
-    margin-left:-420px;
-}
-
-.flow-arrow.right{
-    left:50%;
-    margin-left:360px;
-}
-
+@media (prefers-reduced-motion:reduce){
+    .cover-card, .flow-arrow{ transition:none; }
 }
 .motion-showcase{
     width:100%;
@@ -357,7 +312,7 @@ body{
     box-shadow:
         0 25px 60px rgba(0,0,0,.12);
 }.motion-showcase{
-    margin-top:120px;
+    margin:0 0 120px;
     display:flex;
     justify-content:center;
 }
@@ -393,49 +348,23 @@ body{
   <span class="nav-bubble"></span>
 
   <a href="/index.html">Home</a>
-  <a href="/Comh.html">Exhibition</a>
+  <a href="/Comh.html">Experiences</a>
   <a href="/ARGlasses.html">Product</a>
   <a href="/Commercial.html">Commercial</a>
   <a href="/Archive.html"class="active">Archive</a>
-  <a href="/Art.html">Art</a>
 
 </nav>
 
 
 <div class="container">
 
-    <div class="archive-lens">
-    <img src="./archive-lens.png" alt="Archive">
-    <canvas aria-hidden="true"></canvas>
-</div>
+    <h1 class="archive-title">Archive</h1>
 
 <p class="description">
     A collection of experimental projects exploring
     logo design, motion graphics, creative coding
     and interactive digital experiences.
 </p>
-
-    <div class="coverflow-wrapper">
-
-        <button id="prevBtn" class="flow-arrow left">
-            ‹
-        </button>
-
-        <div id="coverflow" class="coverflow"></div>
-
-        <button id="nextBtn" class="flow-arrow right">
-            ›
-        </button>
-
-    </div>
-
-    <div class="project-info">
-
-    <h2 id="projectTitle"></h2>
-
-    <p id="projectDescription"></p>
-
-</div>
 
 <section class="motion-showcase">
 
@@ -454,6 +383,26 @@ body{
 
 </section>
 
+    <section aria-label="Archive graphics carousel">
+    <div class="coverflow-wrapper">
+        <div id="coverflow" class="coverflow"></div>
+    </div>
+
+    <div class="flow-controls">
+        <button id="prevBtn" class="flow-arrow" type="button" aria-label="Previous project">‹</button>
+        <span id="flowCount" class="flow-count" aria-hidden="true"></span>
+        <button id="nextBtn" class="flow-arrow" type="button" aria-label="Next project">›</button>
+    </div>
+
+    <div class="project-info" aria-live="polite" aria-atomic="true">
+
+    <h2 id="projectTitle"></h2>
+
+    <p id="projectDescription"></p>
+
+</div>
+    </section>
+
 </div>
 
 <div class="footer">
@@ -461,85 +410,6 @@ body{
 </div>
 
 <script>
-
-const archiveLens = document.querySelector(".archive-lens");
-const archiveImage = archiveLens.querySelector("img");
-const archiveCanvas = archiveLens.querySelector("canvas");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-function setupArchiveLens(){
-    const context = archiveCanvas.getContext("2d");
-    if(!context){
-        console.error("Could not initialise the archive lens animation.");
-        return;
-    }
-
-    archiveCanvas.width = Math.min(archiveImage.naturalWidth, 800);
-    archiveCanvas.height = Math.round(
-        archiveImage.naturalHeight * archiveCanvas.width / archiveImage.naturalWidth
-    );
-
-    let frame;
-    let visible = false;
-    let lastDraw = 0;
-    const slices = 120;
-    const width = archiveCanvas.width;
-    const height = archiveCanvas.height;
-
-    function draw(time){
-        frame = requestAnimationFrame(draw);
-        if(time - lastDraw < 33) return;
-        lastDraw = time;
-
-        const strength = .07 + .05 * Math.sin(time / 1600);
-        const lensX = .5 + .1 * Math.sin(time / 2400);
-        const mapX = x => {
-            const distance = x - lensX;
-            return x + strength * distance * Math.sin(Math.PI * x);
-        };
-
-        context.clearRect(0, 0, width, height);
-        for(let i = 0; i < slices; i++){
-            const start = i / slices;
-            const end = (i + 1) / slices;
-            const distance = ((start + end) / 2 - lensX) / .6;
-            const bulge = 1 + strength * Math.max(0, 1 - distance * distance);
-            const x = mapX(start) * width;
-            const sliceWidth = (mapX(end) - mapX(start)) * width;
-
-            context.drawImage(
-                archiveImage,
-                start * archiveImage.naturalWidth, 0,
-                archiveImage.naturalWidth / slices, archiveImage.naturalHeight,
-                x, (height - height * bulge) / 2,
-                sliceWidth + .5, height * bulge
-            );
-        }
-        archiveLens.classList.add("is-animated");
-    }
-
-    function updateAnimation(){
-        cancelAnimationFrame(frame);
-        if(visible && !reducedMotion.matches){
-            frame = requestAnimationFrame(draw);
-        }else{
-            archiveLens.classList.remove("is-animated");
-        }
-    }
-
-    const observer = new IntersectionObserver(entries => {
-        visible = entries[0].isIntersecting;
-        updateAnimation();
-    });
-    observer.observe(archiveLens);
-    reducedMotion.addEventListener("change", updateAnimation);
-}
-
-if(archiveImage.complete && archiveImage.naturalWidth){
-    setupArchiveLens();
-}else{
-    archiveImage.addEventListener("load", setupArchiveLens, {once:true});
-}
 
 const projects = [
 
@@ -664,110 +534,59 @@ window.addEventListener("load", () => {
 
 /* COVERFLOW */
 
+const cards = projects.map((project, index) => {
+    const card = document.createElement("button");
+    const artwork = document.createElement("span");
+    const image = document.createElement("img");
+    const cardTitle = document.createElement("span");
+    const caption = document.createElement("span");
+    card.type = "button";
+    card.className = "cover-card";
+    card.setAttribute("aria-label", `Show ${project.title}`);
+    artwork.className = "cover-art";
+    image.src = project.image;
+    image.alt = "";
+    artwork.appendChild(image);
+    cardTitle.className = "cover-title";
+    cardTitle.textContent = project.title;
+    caption.className = "cover-caption";
+    caption.textContent = project.description;
+    card.append(artwork, cardTitle, caption);
+    card.addEventListener("click", () => {
+        current = index;
+        renderFlow();
+    });
+    flow.appendChild(card);
+    return card;
+});
+
 function renderFlow(){
+    cards.forEach((card, index) => {
+        let offset = index - current;
+        if(offset > projects.length / 2) offset -= projects.length;
+        if(offset < -projects.length / 2) offset += projects.length;
 
-    flow.innerHTML = "";
-
-    projects.forEach((project,index)=>{
-
-        const card =
-        document.createElement("div");
-
-        card.className =
-        "cover-card";
-
-        let offset =
-        index - current;
-
-        const total =
-        projects.length;
-
-        if(offset > total / 2){
-            offset -= total;
-        }
-
-        if(offset < -total / 2){
-            offset += total;
-        }
-
-        const abs =
-        Math.abs(offset);
-
-        card.innerHTML =
-        `<img src="${project.image}" alt="${project.title}">`;
-
-        if(index === current){
-
-            card.classList.add("active");
-
-            card.style.transform =
-`
-translate(-50%,-50%)
-rotateY(0deg)
-scale(1.05)
-`;
-
-            card.style.opacity = 1;
-
-            card.style.zIndex = 100;
-
-        }else{
-
-            const x =
-            offset * 220;
-
-            const rotate =
-offset < 0 ? 28 : -28;
-
-            card.style.transform =
-            `
-            translate(calc(-50% + ${x}px),-50%)
-            rotateY(${rotate}deg)
-            scale(.78)
-            `;
-
-            card.style.opacity =
-            Math.max(.45,1-abs*.15);
-
-            card.style.zIndex =
-            50 - abs;
-
-        }
-
-        card.onclick = ()=>{
-
-            current = index;
-
-            renderFlow();
-
-        };
-
-        flow.appendChild(card);
-
+        const active = offset === 0;
+        card.classList.toggle("active", active);
+        card.setAttribute("aria-current", active ? "true" : "false");
+        card.style.transform = `translateX(calc(-50% + ${offset} * clamp(90px, 18vw, 165px))) rotateY(${Math.sign(offset) * -22}deg) scale(${active ? 1 : Math.abs(offset) === 1 ? .94 : .86})`;
+        card.style.opacity = active ? "1" : Math.abs(offset) === 1 ? ".95" : ".85";
+        card.style.zIndex = String(3 - Math.abs(offset));
     });
 
-    title.textContent =
-    projects[current].title;
-
-    description.textContent =
-    projects[current].description;
+    title.textContent = projects[current].title;
+    description.textContent = projects[current].description;
+    document.getElementById("flowCount").textContent = `${current + 1} / ${projects.length}`;
 }
 
-document
-.getElementById("nextBtn")
-.addEventListener("click",()=>{
-
-    current++;
-
-    if(current >
-       projects.length - 1){
-
-        current = 0;
-
-    }
-
+document.getElementById("prevBtn").addEventListener("click", () => {
+    current = (current - 1 + projects.length) % projects.length;
     renderFlow();
+});
 
+document.getElementById("nextBtn").addEventListener("click", () => {
+    current = (current + 1) % projects.length;
+    renderFlow();
 });
 
 renderFlow();

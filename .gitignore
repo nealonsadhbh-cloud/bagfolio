@@ -24,3 +24,10 @@ dist-ssr
 *.sw?
 
 .vercel
+
+# Local Netlify folder
+.netlify
+
+# Local only: the song plays through Spotify on the live site
+public/audio/
+.claude/

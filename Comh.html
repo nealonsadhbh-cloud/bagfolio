@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Comh Exhibition | Virtual Walkthrough | Sadhbh Nealon</title>
+  <title>Experiences | Sadhbh Nealon</title>
   <meta name="description" content="Step inside Comh, an interactive virtual exhibition exploring portraiture and connection through painting and exhibition design. Featuring works by Sadhbh Nealon, Robert Coan, Orla Lynch, and Treasa Brownlee." />
   <meta name="keywords" content="Comh exhibition, virtual gallery, interactive exhibition, portraiture, Sadhbh Nealon, exhibition design, bagfolio" />
-  <meta property="og:title" content="Comh Exhibition | Virtual Walkthrough" />
+  <meta property="og:title" content="Experiences | Sadhbh Nealon" />
   <meta property="og:description" content="Explore the Comh exhibition - an interactive 3D gallery experience featuring contemporary art and portraiture." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://bag-folio.netlify.app/comh" />
@@ -214,8 +214,52 @@
         0 20px 40px rgba(0,0,0,0.15);
     }
 
-    .footer-space {
-      height: 100px;
+    .page-title {
+      margin: 112px auto 0;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 500;
+    }
+
+    .art-section {
+      width: min(1200px, 92vw);
+      margin: 70px auto 110px;
+      scroll-margin-top: 100px;
+    }
+
+    .art-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 60px 40px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .art-intro {
+      margin: 0 auto 50px;
+      text-align: center;
+      color: #777;
+      line-height: 1.5;
+    }
+
+    .art-gallery figure { margin: 0; }
+    .art-gallery img, .art-gallery model-viewer {
+      display: block;
+      width: 100%;
+      height: 380px;
+    }
+    .art-gallery img { object-fit: contain; }
+    .art-gallery model-viewer {
+      background: radial-gradient(ellipse at center, #d6d6d6 0%, #c9c9c9 55%, #b7b7b7 100%);
+      border-radius: 4px;
+    }
+    .art-gallery figcaption { margin-top: 30px; }
+    .art-gallery__title, .art-gallery__medium { display: block; }
+    .art-gallery__title { font-size: 1rem; color: #222; margin-bottom: 2px; }
+    .art-gallery__medium { font-size: .78rem; color: #777; }
+
+    @media (max-width: 900px) {
+      .art-gallery { grid-template-columns: 1fr; }
     }
 
     .walkthrough {
@@ -223,7 +267,7 @@
       width: min(1440px, 94vw);
       height: min(76vh, 840px);
       min-height: 560px;
-      margin: 112px auto 90px;
+      margin: 30px auto 90px;
       overflow: hidden;
       background: #e4e0d8;
       color: #24231f;
@@ -539,7 +583,7 @@
         width: 100%;
         height: 76svh;
         min-height: 480px;
-        margin: 104px auto 70px;
+        margin: 30px auto 70px;
       }
 
       .walkthrough-topline,
@@ -666,13 +710,35 @@ window.addEventListener("load", () => {
   <span class="nav-bubble"></span>
 
   <a href="/index.html">Home</a>
-  <a href="/Comh.html" class="active">Exhibition</a>
+  <a href="/Comh.html" class="active">Experiences</a>
   <a href="/ARGlasses.html">Product</a>
   <a href="/Commercial.html">Commercial</a>
   <a href="/Archive.html">Archive</a>
-  <a href="/Art.html">Art</a>
 
 </nav>
+
+  <h1 class="page-title">Experiences</h1>
+  <section class="section art-section" id="art">
+    <p class="art-intro">Selected works spanning painting and printmaking.</p>
+    <div class="art-gallery">
+      <figure>
+        <img src="./dissonance.jpg" alt="Dissonance" loading="lazy">
+        <figcaption><span class="art-gallery__title">Dissonance</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
+      </figure>
+      <figure>
+        <img src="./jude.jpg" alt="Jude" loading="lazy">
+        <figcaption><span class="art-gallery__title">Jude</span><span class="art-gallery__medium">Oil on canvas</span></figcaption>
+      </figure>
+      <figure>
+        <img src="./dividends.jpg" alt="Dividends" loading="lazy">
+        <figcaption><span class="art-gallery__title">Dividends</span><span class="art-gallery__medium">Monoprint on paper</span></figcaption>
+      </figure>
+      <figure>
+        <model-viewer src="./horse-teeth.glb" alt="Straight From The Horses Mouth sculpture" camera-controls auto-rotate loading="lazy" shadow-intensity="2" exposure="0.8"></model-viewer>
+        <figcaption><span class="art-gallery__title">Straight From The Horses Mouth</span><span class="art-gallery__medium">3D printed sculpture</span></figcaption>
+      </figure>
+    </div>
+  </section>
 
   <section class="walkthrough" aria-label="Interactive Comh exhibition walkthrough">
     <div id="walkthrough-canvas"></div>
@@ -792,8 +858,6 @@ window.addEventListener("load", () => {
 
     </div>
 
-    <div class="footer-space"></div>
-
   </div>
   <script>
 
@@ -823,6 +887,7 @@ records.forEach(record => {
     Website made using: Blender . ThreeJS . Vite
   </footer>
   <script type="module" src="/src/comh-loader.js"></script>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 
 </body>
 

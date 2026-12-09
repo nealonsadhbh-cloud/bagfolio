@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { createBagStory } from './bagStory.js'
 
 
 // SCENE
@@ -61,7 +62,7 @@ nameTag.innerHTML = `
   </div>
 
   <div class="name-subtitle">
-    Artist • Exhibition Designer • Spatial Experiences
+    Designer • Creative Technologist
   </div>
 `
 
@@ -71,10 +72,43 @@ const charmPrompt = document.createElement('div')
 
 charmPrompt.innerHTML = `
   <div class="prompt-line1">
-    Charmed?
+    <span class="prompt-word">Charmed?</span>
+    <svg class="prompt-sparkle" viewBox="-3 -3 54 62" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="prompt-chrome" cx="48%" cy="37%" r="67%">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".32" stop-color="#f9fbfb"/>
+          <stop offset=".5" stop-color="#dfe5e5"/>
+          <stop offset=".63" stop-color="#899698"/>
+          <stop offset=".72" stop-color="#f8faf9"/>
+          <stop offset=".83" stop-color="#a8b2b2"/>
+          <stop offset=".94" stop-color="#566365"/>
+          <stop offset="1" stop-color="#e4e9e9"/>
+        </radialGradient>
+        <linearGradient id="prompt-chrome-loop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ffffff"/>
+          <stop offset=".35" stop-color="#899597"/>
+          <stop offset=".55" stop-color="#ffffff"/>
+          <stop offset=".8" stop-color="#667375"/>
+          <stop offset="1" stop-color="#e6ebeb"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-23 24 28)">
+      <circle cx="32.5" cy="7" r="4.5" fill="none" stroke="#586365" stroke-width="3"/>
+      <circle cx="32.5" cy="7" r="4.5" fill="none" stroke="url(#prompt-chrome-loop)" stroke-width="1.8"/>
+      <path d="M29 12 C27 20 24 22 17 20 L7 17 C4 16 3 19 6 21
+        C13 26 15 29 13 35 L9 47 C8 51 10 52 13 49 L22 38
+        C26 34 31 34 39 36 C42 37 43 34 40 32 C32 26 29 21 29 12 Z"
+        fill="url(#prompt-chrome)" stroke="#667275" stroke-width="1" stroke-linejoin="round"/>
+      <path d="M7 18 C16 22 22 25 27 16 M10 47 C15 37 19 32 17 28"
+        fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
+      <path d="M13 46 C20 36 25 31 37 34"
+        fill="none" stroke="#657274" stroke-width=".8" stroke-linecap="round" opacity=".65"/>
+      </g>
+    </svg>
   </div>
   <div class="prompt-line2">
-    Click one
+    Click a bagcharm
   </div>
 `
 
@@ -340,25 +374,74 @@ promptStyle.innerHTML = `
 .charm-prompt{
   position:fixed;
   right:40px;
-  bottom:100px;
+  bottom:40px;
   text-align:right;
   z-index:1000;
   pointer-events:none;
 }
 
 .prompt-line1{
+  position:relative;
+  display:inline-block;
   font-family:Georgia, serif;
   font-size:1.35rem;
   font-style:italic;
   font-weight:400;
   letter-spacing:-0.02em;
   color:#222;
+  opacity:1;
+}
+
+.prompt-line1.show{
+  opacity:1;
+  transition:none;
+}
+
+.prompt-word{
+  display:inline-block;
+  padding:0 .08em;
+  white-space:nowrap;
+  opacity:.7;
+  clip-path:inset(0 100% 0 0);
+}
+
+.prompt-sparkle{
+  position:absolute;
+  top:50%;
+  left:0;
+  width:38px;
+  height:44px;
   opacity:0;
+  transform:translate(-50%,-50%) scale(.4);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
+  pointer-events:none;
+}
+
+.prompt-line1.show .prompt-word{
+  animation:charm-reveal 1.8s linear both;
+}
+
+.prompt-line1.show .prompt-sparkle{
+  animation:charm-swipe 1.8s linear both;
+}
+
+@keyframes charm-reveal{
+  from{clip-path:inset(0 100% 0 0);}
+  to{clip-path:inset(0 0 0 0);}
+}
+
+@keyframes charm-swipe{
+  0%{left:0; opacity:0; transform:translate(-50%,-50%) scale(.4);}
+  10%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  90%{opacity:1; transform:translate(-50%,-50%) scale(1);}
+  100%{left:100%; opacity:0; transform:translate(-50%,-50%) scale(.4);}
 }
 
 .prompt-line2{
   margin-top:5px;
   font-size:0.72rem;
+  line-height:1.2;
+  min-height:1.2em;
   letter-spacing:0.12em;
   color:#222;
   opacity:0;
@@ -367,6 +450,11 @@ promptStyle.innerHTML = `
 .show{
   opacity:0.7;
   transition:opacity 1.5s ease;
+}
+
+.prompt-line2.is-hovering{
+  opacity:0.7;
+  transition:opacity .15s ease;
 }
 
 .hide{
@@ -380,22 +468,22 @@ const promptLine1 =
 
 const promptLine2 =
   charmPrompt.querySelector('.prompt-line2')
+const defaultPromptText = 'Click a bagcharm'
 
-// show "Charmed?"
+let promptStarted = window.location.pathname !== '/' &&
+  window.location.pathname !== '/index.html'
+let charmLabelReady = false
 
-if (
-  window.location.pathname === '/' ||
-  window.location.pathname === '/index.html'
-) {
-
-  setTimeout(() => {
-    promptLine1.classList.add('show')
-  }, 3000)
-
+function showCharmPrompt() {
+  promptStarted = true
+  promptLine1.classList.add('show')
+  playCharmTinkle()
   setTimeout(() => {
     promptLine2.classList.add('show')
-  }, 5000)
-
+    setTimeout(() => {
+      charmLabelReady = true
+    }, 4500)
+  }, 2000)
 }
 
 
@@ -439,6 +527,8 @@ controls.enableDamping = true
 controls.autoRotate = true
 controls.autoRotateSpeed = 0.55
 
+const bagStory = createBagStory({ camera, renderer })
+
 
 // RAYCASTER
 
@@ -464,6 +554,8 @@ let leisureClicked = false
 let leisureClickedAt = 0
 let archiveClicked = false
 let archiveClickedAt = 0
+let archiveNavigationScheduled = false
+let archiveLoop = null
 let emrldClicked = false
 let comhClicked = false
 let comhClickedAt = 0
@@ -479,6 +571,20 @@ let carabinerParts = []
 
 
 const leisureSway = { value: 0 }
+const subzeroSway = { value: 0 }
+const tagRotation = { value: 0 }
+const sunglassesRotation = { value: 0 }
+const tagPivot = { value: new THREE.Vector3() }
+const sunglassesPivot = { value: new THREE.Vector3() }
+const rotateCharmShader = `
+  vec3 rotateCharm(vec3 position, vec3 pivot, float angle) {
+    vec2 offset = position.xy - pivot.xy;
+    float c = cos(angle);
+    float s = sin(angle);
+    position.xy = pivot.xy + vec2(c * offset.x - s * offset.y, s * offset.x + c * offset.y);
+    return position;
+  }
+`
 let sunglassesLens = null
 let sunglassesClicked = false
 let sunglassesClickedAt = 0
@@ -488,7 +594,528 @@ let triskeleCharm = null
 
 let lensPulse = 0
 let idleTime = 0
+let lastIdleUpdate = performance.now()
 
+const charmSways = new Map()
+const charmPivots = new Map()
+const charmNames = ['leisure', 'keychain', 'subzero', 'archive', 'sunglasses', 'trivet']
+const charmSwayDuration = 3
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function swayCharm(name, duration = charmSwayDuration) {
+  charmSways.set(name, { started: performance.now(), duration })
+}
+
+function addCharmPivot(name, object) {
+  const parent = object.parent
+  const bounds = new THREE.Box3().setFromObject(object)
+  const pivotPoint = new THREE.Vector3(
+    (bounds.min.x + bounds.max.x) / 2,
+    bounds.max.y,
+    (bounds.min.z + bounds.max.z) / 2
+  )
+  parent.worldToLocal(pivotPoint)
+  const pivot = new THREE.Group()
+  pivot.position.copy(pivotPoint)
+  parent.add(pivot)
+  pivot.attach(object)
+  charmPivots.set(name, pivot)
+}
+
+function separateArchiveLoop(mesh) {
+  const geometry = mesh.geometry
+  const positions = geometry.attributes.position
+  const index = geometry.index
+  if (!index) {
+    console.error('Cannot separate the archive loop: model geometry is not indexed')
+    return
+  }
+
+  // The optimized model merges the shackle with other parts and splits vertices at seams.
+  const parents = Int32Array.from({ length: positions.count }, (_, i) => i)
+  const vertices = new Map()
+  function find(i) {
+    while (parents[i] !== i) {
+      parents[i] = parents[parents[i]]
+      i = parents[i]
+    }
+    return i
+  }
+  function join(a, b) {
+    parents[find(b)] = find(a)
+  }
+
+  for (let i = 0; i < positions.count; i++) {
+    const key = [positions.getX(i), positions.getY(i), positions.getZ(i)]
+      .map(value => value.toFixed(5)).join(',')
+    if (vertices.has(key)) join(i, vertices.get(key))
+    else vertices.set(key, i)
+  }
+  for (let i = 0; i < index.count; i += 3) {
+    join(index.getX(i), index.getX(i + 1))
+    join(index.getX(i), index.getX(i + 2))
+  }
+
+  const candidates = new Set()
+  const point = new THREE.Vector3()
+  for (let i = 0; i < positions.count; i++) {
+    point.fromBufferAttribute(positions, i).applyMatrix4(mesh.matrix)
+    if (point.x > 0.09 && point.x < 0.115 &&
+        point.y > 0.179 && point.y < 0.187 &&
+        point.z > 0.034 && point.z < 0.06) {
+      candidates.add(find(i))
+    }
+  }
+  if (candidates.size !== 1) {
+    console.error('Cannot identify the archive loop in the model')
+    return
+  }
+
+  const loopRoot = candidates.values().next().value
+  const loopIndices = []
+  const remainingIndices = []
+  for (let i = 0; i < index.count; i += 3) {
+    const target = find(index.getX(i)) === loopRoot ? loopIndices : remainingIndices
+    target.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
+  }
+
+  const loopGeometry = geometry.clone()
+  loopGeometry.setIndex(loopIndices)
+  mesh.geometry = geometry.clone()
+  mesh.geometry.setIndex(remainingIndices)
+  const loop = new THREE.Mesh(loopGeometry, mesh.material)
+  loop.name = mesh.name
+  loop.position.copy(mesh.position)
+  loop.quaternion.copy(mesh.quaternion)
+  loop.scale.copy(mesh.scale)
+  mesh.parent.add(loop)
+
+  archiveLoop = new THREE.Group()
+  archiveLoop.position.set(0.105, 0.171, 0.056)
+  mesh.parent.add(archiveLoop)
+  archiveLoop.attach(loop)
+}
+
+const charmAudio = new Audio('/glitter-sound.mp3')
+charmAudio.preload = 'auto'
+charmAudio.volume = 0.35
+
+function playCharmTinkle() {
+  charmAudio.play().catch((error) => {
+    console.warn('Could not play the Charmed sound:', error)
+  })
+}
+
+const designAnchors = {
+  leisure: null,
+  ar: null,
+  archive: null
+}
+
+const designWireMaterial = new THREE.MeshBasicMaterial({
+  color: 0x7ce0ff,
+  wireframe: true,
+  transparent: true,
+  opacity: 0,
+  depthTest: false,
+  depthWrite: false,
+  toneMapped: false
+})
+
+const designMeshRecords = []
+const galleryBackground = new THREE.Color(0xf3f0ea)
+const blueprintBackground = new THREE.Color(0x061b35)
+const designTransitionDuration = 2800
+let designMode = false
+let designProgress = 0
+let designTransitionFrom = 0
+let designTransitionTo = 0
+let designTransitionStarted = performance.now()
+let appliedDesignProgress = 0
+let previousAutoRotate = controls.autoRotate
+let blueprintMeshesPrepared = false
+
+const designToggle = document.createElement('button')
+designToggle.type = 'button'
+designToggle.className = 'design-toggle'
+designToggle.setAttribute('aria-controls', 'design-panel')
+designToggle.setAttribute('aria-expanded', 'false')
+designToggle.innerHTML = `
+  <span class="design-toggle__icon" aria-hidden="true">◎</span>
+  <span>Behind the Design</span>
+`
+document.body.appendChild(designToggle)
+
+// ABOUT ME: unzips the bag and goes inside, to the About page (/about).
+const aboutToggle = document.createElement('button')
+aboutToggle.type = 'button'
+aboutToggle.className = 'design-toggle about-toggle'
+aboutToggle.innerHTML = '<span>About</span>'
+document.body.appendChild(aboutToggle)
+// focus only comes back to the button for keyboard users (a mouse click has detail > 0)
+aboutToggle.addEventListener('click', (event) => bagStory.open({ opener: event.detail === 0 ? aboutToggle : null }))
+// sits just left of Behind the Design, whatever size that is
+const placeAboutToggle = () => {
+  const right = parseFloat(getComputedStyle(designToggle).right) || 0
+  aboutToggle.style.right = `${right + designToggle.offsetWidth + 10}px`
+}
+window.addEventListener('resize', placeAboutToggle)
+requestAnimationFrame(placeAboutToggle)
+document.fonts?.ready.then(placeAboutToggle)
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) designToggle.hidden = false
+})
+
+const designLayer = document.createElement('div')
+designLayer.className = 'design-layer'
+designLayer.innerHTML = `
+  <svg class="design-connectors" aria-hidden="true">
+    <line data-connector="leisure"></line>
+    <line data-connector="ar"></line>
+    <line data-connector="archive"></line>
+    <circle data-node="leisure" r="3"></circle>
+    <circle data-node="ar" r="3"></circle>
+    <circle data-node="archive" r="3"></circle>
+  </svg>
+  <div class="design-phase" aria-live="polite">01 / SYSTEM REVEAL</div>
+  <div class="design-annotation" data-anchor="leisure">
+    <div class="design-annotation__inner">
+      <div class="design-annotation__front">
+    <div class="design-annotation__title">
+      <span class="design-annotation__icon design-annotation__icon--leisure" aria-hidden="true"></span>
+      <span>Leisure Charm</span>
+    </div>
+    <p class="design-annotation__subtitle">Commercial Work<br>Project Discovery</p>
+      </div>
+      <div class="design-annotation__back" aria-hidden="true">
+        <img class="design-annotation__image" src="/leisure-card-back.png" alt="Blender view of the Leisure charm on the bag">
+      </div>
+    </div>
+    <button class="design-annotation__trigger" type="button" aria-label="Flip Leisure Charm card" aria-pressed="false" disabled></button>
+  </div>
+  <div class="design-annotation" data-anchor="ar">
+    <div class="design-annotation__inner">
+      <div class="design-annotation__front">
+    <div class="design-annotation__title">
+      <svg class="design-annotation__icon" viewBox="0 0 40 40" aria-hidden="true">
+        <g transform="rotate(-12 20 20)" fill="currentColor">
+          <path d="M15 2c-3.5.6-5.3 3.1-5.3 6.8 0 5 1.6 8.7 5.2 9.4 3.4.7 8.7-.1 10-2.5 1-2 .5-7.3-.9-10.1C22.5 2.9 18.5 1.4 15 2z"/>
+          <path d="M15.1 21.8c-3.4.7-5 4.4-4.8 8.5.2 3.9 2.4 6.6 5.9 7.3 3.7.7 7.5-1 8.8-4.2 1.1-2.8 1-7.4-.3-9.4-1.4-2.2-6.3-2.9-9.6-2.2z"/>
+          <path d="M21 16h3.5v8H21c.6-2.8.6-5.2 0-8zM15 3 10.2.3l-1 1.5L13 5zm5.2-.5L17.6 0h-2.4l3.2 3.7z"/>
+        </g>
+      </svg>
+      <span>AR Glasses</span>
+    </div>
+    <p class="design-annotation__subtitle">Spatial Computing &amp; Exploration</p>
+      </div>
+      <div class="design-annotation__back design-annotation__back--pair" aria-hidden="true">
+        <img class="design-annotation__image" src="/ar-card-solidworks.png" alt="SolidWorks view of the AR glasses frame">
+        <img class="design-annotation__image" src="/ar-card-blender.png" alt="Blender side view of the AR glasses">
+      </div>
+    </div>
+    <button class="design-annotation__trigger" type="button" aria-label="Flip AR Glasses card" aria-pressed="false" disabled></button>
+  </div>
+  <div class="design-annotation" data-anchor="archive">
+    <div class="design-annotation__inner">
+      <div class="design-annotation__front">
+    <div class="design-annotation__title">
+      <svg class="design-annotation__icon" viewBox="0 0 40 40" aria-hidden="true">
+        <g transform="rotate(-18 20 20)" fill="currentColor">
+          <path d="M11 16V11a9 9 0 0 1 18 0v5h-3v-5a6 6 0 0 0-12 0v5z"/>
+          <path d="M9 15h22v18H9z"/>
+        </g>
+      </svg>
+      <span>Archive Lock</span>
+    </div>
+    <p class="design-annotation__subtitle">Archive Access<br>Hidden Work Revealed</p>
+      </div>
+      <div class="design-annotation__back" aria-hidden="true">
+        <img class="design-annotation__image" src="/archive-card-back.png" alt="SolidWorks view of the Archive lock">
+      </div>
+    </div>
+    <button class="design-annotation__trigger" type="button" aria-label="Flip Archive Lock card" aria-pressed="false" disabled></button>
+  </div>
+  <div class="design-system-map" aria-label="Portfolio interaction system">
+    <div class="design-system-map__eyebrow">Interaction system / 01</div>
+    <div class="design-system-map__steps">
+      <span class="design-system-map__step">User</span>
+      <span class="design-system-map__arrow" aria-hidden="true">↓</span>
+      <span class="design-system-map__step">Charm</span>
+      <span class="design-system-map__arrow" aria-hidden="true">↓</span>
+      <span class="design-system-map__step">Selection</span>
+      <span class="design-system-map__arrow" aria-hidden="true">↓</span>
+      <span class="design-system-map__step">Journey</span>
+      <span class="design-system-map__arrow" aria-hidden="true">↓</span>
+      <span class="design-system-map__step">Project</span>
+    </div>
+  </div>
+  <aside class="design-panel" id="design-panel" aria-labelledby="design-panel-title" aria-hidden="true" inert>
+    <button class="design-panel__close" type="button" aria-label="Close Behind the Design panel">×</button>
+    <div class="design-panel__eyebrow">Portfolio / interaction system</div>
+    <h1 id="design-panel-title">Behind the Design</h1>
+    <p class="design-panel__question">Can a portfolio be explored rather than browsed?</p>
+    <p class="design-panel__intro">Traditional portfolios separate work into disciplines.<br>Bagfolio uses a collectable object as an alternative information architecture.</p>
+    <section class="design-panel__section">
+      <h2>Technical stack</h2>
+      <dl class="design-panel__stack">
+        <div><dt>SolidWorks</dt><dd>Object Design</dd></div>
+        <div><dt>Blender</dt><dd>Asset Pipeline</dd></div>
+        <div><dt>GLTF</dt><dd>Web Delivery</dd></div>
+        <div><dt>Three.js</dt><dd>Interaction Layer</dd></div>
+        <div><dt>Raycasting</dt><dd>Object Selection</dd></div>
+      </dl>
+    </section>
+  </aside>
+`
+document.body.appendChild(designLayer)
+
+const designPanel = designLayer.querySelector('.design-panel')
+const designCloseButton = designLayer.querySelector('.design-panel__close')
+const designPhaseLabel = designLayer.querySelector('.design-phase')
+
+const designAnnotationRecords = Array.from(
+  designLayer.querySelectorAll('.design-annotation')
+).map((card) => ({
+  card,
+  trigger: card.querySelector('.design-annotation__trigger'),
+  front: card.querySelector('.design-annotation__front'),
+  back: card.querySelector('.design-annotation__back'),
+  line: designLayer.querySelector(`[data-connector="${card.dataset.anchor}"]`),
+  node: designLayer.querySelector(`[data-node="${card.dataset.anchor}"]`),
+  offsetX: card.dataset.anchor === 'ar' ? 100 : -250,
+  offsetY: card.dataset.anchor === 'archive' ? 85 : -45
+}))
+
+designPanel.inert = true
+
+function setCharmCardFlipped(record, flipped) {
+  record.card.classList.toggle('is-flipped', flipped)
+  record.trigger.setAttribute('aria-pressed', String(flipped))
+  record.front.setAttribute('aria-hidden', String(flipped))
+  record.back.setAttribute('aria-hidden', String(!flipped))
+}
+
+designAnnotationRecords.forEach((record) => {
+  record.trigger.addEventListener('click', () => {
+    setCharmCardFlipped(record, !record.card.classList.contains('is-flipped'))
+  })
+  record.card.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') setCharmCardFlipped(record, false)
+  })
+})
+
+function setDesignMode(enabled) {
+  if (enabled === designMode) return
+
+  designMode = enabled
+  designTransitionFrom = designProgress
+  designTransitionTo = enabled ? 1 : 0
+  designTransitionStarted = performance.now()
+
+  designAnnotationRecords.forEach((record) => {
+    record.trigger.disabled = !enabled
+    if (!enabled) setCharmCardFlipped(record, false)
+  })
+
+  if (enabled) {
+    bagStory.resetToTop()
+    clearCharmHover()
+    previousAutoRotate = controls.autoRotate
+    controls.autoRotate = false
+    designLayer.classList.add('is-active')
+    document.body.classList.add('design-mode')
+    designPanel.inert = false
+    designPanel.setAttribute('aria-hidden', 'false')
+    designToggle.setAttribute('aria-expanded', 'true')
+    designToggle.innerHTML = `
+      <span class="design-toggle__icon" aria-hidden="true">◎</span>
+      <span>Close design view</span>
+    `
+  } else {
+    controls.autoRotate = previousAutoRotate
+    designLayer.classList.remove('is-active')
+    designPanel.inert = true
+    designPanel.setAttribute('aria-hidden', 'true')
+    designToggle.setAttribute('aria-expanded', 'false')
+    designToggle.innerHTML = `
+      <span class="design-toggle__icon" aria-hidden="true">◎</span>
+      <span>Behind the Design</span>
+    `
+  }
+}
+
+function prepareBlueprintMeshes() {
+  if (!bagModel || blueprintMeshesPrepared) return
+
+  const meshes = []
+  bagModel.traverse((child) => {
+    if (child.isMesh && child.material && !child.userData.skipBlueprint) meshes.push(child)
+  })
+
+  meshes.forEach((mesh) => {
+    const sourceMaterials = Array.isArray(mesh.material)
+      ? mesh.material
+      : [mesh.material]
+    const overlayMesh = mesh.clone(false)
+
+    overlayMesh.name = `Blueprint ${mesh.name}`
+    overlayMesh.material = designWireMaterial
+    overlayMesh.renderOrder = 10
+    overlayMesh.raycast = () => {}
+    overlayMesh.userData.isBlueprintOverlay = true
+    overlayMesh.visible = false
+    mesh.parent.add(overlayMesh)
+
+    designMeshRecords.push({
+      mesh,
+      overlayMesh,
+      materials: sourceMaterials.map((material) => ({
+        material,
+        opacity: material.opacity,
+        transparent: material.transparent,
+        depthWrite: material.depthWrite
+      }))
+    })
+  })
+
+  blueprintMeshesPrepared = true
+}
+
+function updateDesignReveal(now) {
+  if (
+    !designMode &&
+    designTransitionTo === 0 &&
+    designProgress === 0 &&
+    !document.body.classList.contains('design-mode')
+  ) return
+
+  const elapsed = Math.min(1, (now - designTransitionStarted) / designTransitionDuration)
+  const eased = elapsed * elapsed * (3 - 2 * elapsed)
+  designProgress = THREE.MathUtils.lerp(
+    designTransitionFrom,
+    designTransitionTo,
+    eased
+  )
+
+  if (designProgress !== appliedDesignProgress) {
+    scene.background.copy(galleryBackground).lerp(blueprintBackground, designProgress)
+    ambient.intensity = THREE.MathUtils.lerp(2, 0.65, designProgress)
+    keyLight.intensity = THREE.MathUtils.lerp(4, 0.8, designProgress)
+    designWireMaterial.opacity = designProgress * 0.82
+    designWireMaterial.visible = designProgress > 0.001
+
+    designMeshRecords.forEach((record) => {
+      record.overlayMesh.visible = designProgress > 0.001
+      record.materials.forEach((state) => {
+        const transparent = designProgress > 0.001 || state.transparent
+        const depthWrite = designProgress > 0.001 ? false : state.depthWrite
+
+        if (
+          state.material.transparent !== transparent ||
+          state.material.depthWrite !== depthWrite
+        ) {
+          state.material.transparent = transparent
+          state.material.depthWrite = depthWrite
+          state.material.needsUpdate = true
+        }
+
+        state.material.opacity = state.opacity * (1 - designProgress)
+      })
+    })
+    appliedDesignProgress = designProgress
+  }
+
+  if (designMode) {
+    const phase = designProgress < 0.34
+      ? '01 / SYSTEM REVEAL'
+      : designProgress < 0.68
+        ? '02 / ARCHITECTURE OVERLAY'
+        : designProgress < 0.94
+          ? '03 / SYSTEM MAPPING'
+          : '04 / DESIGN NOTES'
+    designPhaseLabel.textContent = phase
+  }
+
+  if (!designMode && designProgress <= 0.001 && elapsed >= 1) {
+    designLayer.classList.remove('is-active')
+    document.body.classList.remove('design-mode')
+  }
+}
+
+function updateDesignAnnotations() {
+  if (!bagModel || designProgress <= 0.001) return
+
+  const width = window.innerWidth
+  const height = window.innerHeight
+  const compact = width <= 1150
+  const point = new THREE.Vector3()
+
+  designAnnotationRecords.forEach((record, index) => {
+    const anchor = designAnchors[record.card.dataset.anchor] || bagModel
+    anchor.getWorldPosition(point)
+    point.project(camera)
+
+    const visible =
+      point.z > -1 &&
+      point.z < 1 &&
+      Math.abs(point.x) < 1.15 &&
+      Math.abs(point.y) < 1.15
+
+    record.card.style.visibility = visible ? 'visible' : 'hidden'
+    if (!visible) {
+      record.line.setAttribute('opacity', '0')
+      record.node.setAttribute('opacity', '0')
+      return
+    }
+
+    const anchorX = (point.x * 0.5 + 0.5) * width
+    const anchorY = (-point.y * 0.5 + 0.5) * height
+    const cardWidth = compact
+      ? Math.min(230, (width - 32 - 12) / 3)
+      : (record.card.offsetWidth || 230)
+    if (compact) record.card.style.width = `${cardWidth}px`
+    const cardHeight = record.card.offsetHeight || 120
+    const cardX = compact
+      ? 16 + index * (cardWidth + 6)
+      : 16 + index * (cardWidth + 16)
+    const maxY = compact
+      ? Math.max(175, Math.min(height - cardHeight - 24, height * 0.42 - cardHeight))
+      : Math.max(82, height - cardHeight - 230)
+    const cardY = compact
+      ? Math.max(145, Math.min(175, height * 0.22))
+      : THREE.MathUtils.clamp(anchorY + record.offsetY, 82, maxY)
+    const lineEndX = compact
+      ? cardX + cardWidth / 2
+      : cardX + cardWidth / 2
+    const lineEndY = compact
+      ? anchorY > cardY + cardHeight ? cardY + cardHeight : cardY
+      : THREE.MathUtils.clamp(anchorY, cardY + 10, cardY + cardHeight - 10)
+
+    record.card.style.left = `${cardX}px`
+    record.card.style.top = `${cardY}px`
+    record.line.setAttribute('x1', `${anchorX}`)
+    record.line.setAttribute('y1', `${anchorY}`)
+    record.line.setAttribute('x2', `${lineEndX}`)
+    record.line.setAttribute('y2', `${lineEndY}`)
+    record.line.setAttribute('opacity', `${designProgress}`)
+    record.node.setAttribute('cx', `${anchorX}`)
+    record.node.setAttribute('cy', `${anchorY}`)
+    record.node.setAttribute('opacity', `${designProgress}`)
+  })
+}
+
+designToggle.addEventListener('click', () => {
+  setDesignMode(!designMode)
+})
+
+designCloseButton.addEventListener('click', () => {
+  setDesignMode(false)
+})
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && designMode) setDesignMode(false)
+})
 
 
 // LOAD MODEL
@@ -556,20 +1183,33 @@ loader.load(
 
     if (child.name === 'Torus009' && child.isMesh) {
       leisureCharm = child
+      designAnchors.leisure = child
       child.material = child.material.clone()
       child.material.onBeforeCompile = (shader) => {
         shader.uniforms.leisureSway = leisureSway
         shader.uniforms.leisureTransform = { value: child.matrix.clone() }
-        // The Leisure logo shares a mesh with other bag details.
+        shader.uniforms.leisureTransformInverse = { value: child.matrix.clone().invert() }
+        shader.uniforms.tagRotation = tagRotation
+        shader.uniforms.tagPivot = tagPivot
+        // The Leisure logo and colored tags share a mesh with other bag details.
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', `#include <common>
             uniform float leisureSway;
-            uniform mat4 leisureTransform;`)
+            uniform mat4 leisureTransform;
+            uniform mat4 leisureTransformInverse;
+            uniform float tagRotation;
+            uniform vec3 tagPivot;
+            ${rotateCharmShader}`)
           .replace('#include <begin_vertex>', `#include <begin_vertex>
             vec3 leisurePosition = (leisureTransform * vec4(transformed, 1.0)).xyz;
             if (leisurePosition.x > 0.085 && leisurePosition.x < 0.135 &&
                 leisurePosition.y > 0.12 && leisurePosition.y < 0.162) {
               transformed.x += leisureSway;
+            } else if (leisurePosition.x > -0.085 && leisurePosition.x < -0.056 &&
+                       leisurePosition.y > 0.143 && leisurePosition.y < 0.170 &&
+                       leisurePosition.z > 0.041 && leisurePosition.z < 0.056) {
+              transformed = (leisureTransformInverse * vec4(
+                rotateCharm(leisurePosition, tagPivot, tagRotation), 1.0)).xyz;
             }`)
       }
     }
@@ -578,7 +1218,41 @@ loader.load(
   child.name === 'Тело1-1'
 ) {
   lockShackle = child
+  designAnchors.archive = child
+  child.material = child.material.clone()
+  child.material.onBeforeCompile = (shader) => {
+    shader.uniforms.subzeroSway = subzeroSway
+    shader.uniforms.charmTransform = { value: child.matrix.clone() }
+    shader.uniforms.charmTransformInverse = { value: child.matrix.clone().invert() }
+    shader.uniforms.sunglassesRotation = sunglassesRotation
+    shader.uniforms.sunglassesPivot = sunglassesPivot
+    // The carabiner and sunglasses frame share this mesh with other bag details.
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        uniform float subzeroSway;
+        uniform mat4 charmTransform;
+        uniform mat4 charmTransformInverse;
+        uniform float sunglassesRotation;
+        uniform vec3 sunglassesPivot;
+        ${rotateCharmShader}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 charmPosition = (charmTransform * vec4(transformed, 1.0)).xyz;
+        if (charmPosition.x > -0.1122 && charmPosition.x < -0.0763 &&
+            charmPosition.y > 0.1372 && charmPosition.y < 0.1801 &&
+            charmPosition.z > 0.0353 && charmPosition.z < 0.0659) {
+          transformed.x += subzeroSway * clamp((0.1801 - charmPosition.y) / 0.04, 0.0, 1.0);
+        } else if (charmPosition.x > -0.1055 && charmPosition.x < -0.055 &&
+                   charmPosition.y > 0.032 && charmPosition.y < 0.161 &&
+                   charmPosition.z > 0.04 && charmPosition.z < 0.076) {
+          transformed = (charmTransformInverse * vec4(
+            rotateCharm(charmPosition, sunglassesPivot, sunglassesRotation), 1.0)).xyz;
+        }`)
+  }
+  separateArchiveLoop(child)
 }
+    if (child.name === 'Lock_Body' && !designAnchors.archive) {
+      designAnchors.archive = child
+    }
     if (
       child.name === 'Torus009' ||
       child.name === 'BézierCurve004'
@@ -608,9 +1282,34 @@ loader.load(
   }
 )
 
+    const wordmark = bagModel.getObjectByName('Wordmark_Sadhbh')
+    if (wordmark) {
+      wordmark.removeFromParent()
+    } else {
+      console.warn('Bag wordmark not found in model')
+    }
+
     scene.add(
       bagModel
     )
+
+    bagModel.updateMatrixWorld(true)
+    ;[
+      ['keychain', 'Plastic001'],
+      ['archive', 'Lock_Body'],
+      ['sunglasses', 'Sunglasses_leg-1001'],
+      ['trivet', 'Triskele_2']
+    ].forEach(([name, objectName]) => {
+      const object = bagModel.getObjectByName(objectName)
+      if (object) addCharmPivot(name, object)
+    })
+    if (charmPivots.has('keychain')) tagPivot.value.copy(charmPivots.get('keychain').position)
+    if (charmPivots.has('sunglasses')) sunglassesPivot.value.copy(charmPivots.get('sunglasses').position)
+    if (!designAnchors.leisure) designAnchors.leisure = bagModel
+    if (!designAnchors.ar) designAnchors.ar = sunglassesLens || bagModel
+    if (!designAnchors.archive) designAnchors.archive = lockShackle || bagModel
+    bagStory.attachModel(bagModel)
+    prepareBlueprintMeshes()
 
   },
 
@@ -628,67 +1327,143 @@ loader.load(
 )
 // HOVER
 
-window.addEventListener(
-  'mousemove',
-  (event) => {
+function isLeisureHit(hit) {
+  if (!bagModel || hit.object !== leisureCharm) return false
+  const position = bagModel.worldToLocal(hit.point.clone())
+  return position.x > 0.085 && position.x < 0.135 &&
+    position.y > 0.12 && position.y < 0.162
+}
 
-    mouse.x =
-      (event.clientX /
-        window.innerWidth) *
-      2 - 1
+function isSubzeroHit(hit) {
+  const name = hit.object.name
+  if (name.includes('Carabiner') || name.includes('Latch')) return true
+  if (!bagModel || name !== 'Тело1-1') return false
+  // The optimised model combines the carabiner and lock into one mesh.
+  const position = bagModel.worldToLocal(hit.point.clone())
+  return position.x > -0.1122 && position.x < -0.0763 &&
+    position.y > 0.1372 && position.y < 0.1801 &&
+    position.z > 0.0353 && position.z < 0.0659
+}
 
-    mouse.y =
-      -(event.clientY /
-        window.innerHeight) *
-      2 + 1
+function isSunglassesHit(hit) {
+  if (hit.object.name.startsWith('Sunglasses')) return true
+  if (!bagModel || hit.object.name !== 'Тело1-1' || isSubzeroHit(hit)) return false
+  const position = bagModel.worldToLocal(hit.point.clone())
+  return position.x > -0.1055 && position.x < -0.055 &&
+    position.y > 0.032 && position.y < 0.161 &&
+    position.z > 0.04 && position.z < 0.076
+}
 
-    raycaster.setFromCamera(
-      mouse,
-      camera
-    )
+function getCharmDestination(hit) {
+  if (isLeisureHit(hit)) return 'Commercial'
+  const name = hit.object.name
+  if (isKeychainMesh(name)) return 'Experiences'
+  if (name === 'BézierCurve004') return 'Product'
+  if (isSubzeroHit(hit)) return 'Commercial'
+  if (isSunglassesHit(hit)) return 'Product'
+  if (name === 'Lock_Body' || name === 'Тело1-1') return 'Archive'
+  if (name === 'Triskele_2' || name === 'Тело3-1') return 'Product'
+  return null
+}
 
-    const intersects =
-      raycaster.intersectObjects(
-        scene.children,
-        true
-      )
+function getCharmName(hit) {
+  if (isLeisureHit(hit)) return 'leisure'
+  const name = hit.object.name
+  if (isKeychainMesh(name)) return 'keychain'
+  if (isSubzeroHit(hit)) return 'subzero'
+  if (isSunglassesHit(hit)) return 'sunglasses'
+  if (name === 'Lock_Body' || name === 'Тело1-1') return 'archive'
+  if (name === 'Triskele_2' || name === 'Тело3-1') return 'trivet'
+  if (name === 'BézierCurve004') return 'leisure'
+  return null
+}
 
-    renderer.domElement.style.cursor =
-      'default'
+let hoverPointer = null
+let lastHoverCheck = 0
+let hoveredCharm = null
+let promptResetTimer = null
 
-    if (
-      intersects.length > 0
-    ) {
+function resetCharmPrompt() {
+  if (promptResetTimer !== null || !promptLine2.classList.contains('is-hovering')) return
+  promptResetTimer = window.setTimeout(() => {
+    promptLine2.textContent = ''
+    promptLine2.classList.remove('is-hovering')
+    promptResetTimer = window.setTimeout(() => {
+      promptLine2.textContent = defaultPromptText
+      promptResetTimer = null
+    }, 3000)
+  }, 500)
+}
 
-      const object =
-        intersects[0].object
-      console.log(object.name)
+function clearCharmHover() {
+  hoverPointer = null
+  hoveredCharm = null
+  resetCharmPrompt()
+  renderer.domElement.style.cursor = 'default'
+}
 
-      if (
-        isKeychainMesh(object.name) ||
-        object.name.startsWith('Sunglasses') ||
-        object.name === 'Triskele_2' ||
-        object.name === 'Тело3-1' ||
-        object.name === 'BézierCurve004' ||
-        object.name === 'Lock_Body' ||
-        object.name === 'Тело1-1'
-      ) {
-
-        renderer.domElement.style.cursor =
-          'pointer'
-
-      }
-
-    }
-
+function updateCharmHover() {
+  if (!hoverPointer || designMode || designProgress > 0.001 || bagStory.active ||
+      leisureClicked || archiveClicked || emrldClicked || comhClicked ||
+      subzeroClicked || sunglassesClicked || trivetClicked) {
+    clearCharmHover()
+    return
   }
-)
+  mouse.set(
+    hoverPointer.x / window.innerWidth * 2 - 1,
+    -hoverPointer.y / window.innerHeight * 2 + 1
+  )
+  raycaster.setFromCamera(mouse, camera)
+  const hit = raycaster.intersectObjects(scene.children, true)[0]
+  const destination = hit ? getCharmDestination(hit) : null
+  renderer.domElement.style.cursor = destination === 'Archive'
+    ? 'url("/key-cursor.svg") 26 26, pointer'
+    : destination ? 'pointer' : 'default'
+  if (!destination) {
+    hoveredCharm = null
+    resetCharmPrompt()
+    return
+  }
+
+  const charm = getCharmName(hit)
+  if (charm !== hoveredCharm) {
+    hoveredCharm = charm
+    if (charm && charm !== 'archive') {
+      swayCharm(charm)
+    }
+  }
+
+  if (!charmLabelReady) return
+
+  if (promptResetTimer !== null) {
+    window.clearTimeout(promptResetTimer)
+    promptResetTimer = null
+  }
+  promptLine2.textContent = destination
+  promptLine2.classList.add('is-hovering')
+}
+
+window.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch' || event.target !== renderer.domElement) {
+    clearCharmHover()
+    return
+  }
+  hoverPointer = { x: event.clientX, y: event.clientY }
+  updateCharmHover()
+  lastHoverCheck = performance.now()
+})
+
+renderer.domElement.addEventListener('pointerleave', clearCharmHover)
+window.addEventListener('blur', clearCharmHover)
 
 // CLICK
 
 window.addEventListener(
   'click',
   (event) => {
+
+    if (designMode || designProgress > 0.001 || archiveClicked || bagStory.active) return
+    if (event.target !== renderer.domElement) return
 
     mouse.x =
       (event.clientX /
@@ -727,12 +1502,14 @@ window.addEventListener(
 
       if (leisureClicked) return
 
-      const hitPosition = bagModel.worldToLocal(intersects[0].point.clone())
-      if (
-        object === leisureCharm &&
-        hitPosition.x > 0.085 && hitPosition.x < 0.135 &&
-        hitPosition.y > 0.12 && hitPosition.y < 0.162
-      ) {
+      if (getCharmDestination(intersects[0])) {
+        clearCharmHover()
+        window.clearTimeout(promptResetTimer)
+        promptResetTimer = null
+        promptLine2.textContent = ''
+        promptLine2.classList.remove('is-hovering')
+      }
+      if (isLeisureHit(intersects[0])) {
         leisureClicked = true
         leisureClickedAt = performance.now()
         controls.autoRotate = false
@@ -767,8 +1544,19 @@ window.addEventListener(
         emrldClicked = true
         controls.autoRotate = false
 
-        window.location.href =
-          '/ARGlasses.html#emrld'
+        window.location.href = '/ARGlasses.html#emrld'
+
+        return
+      }
+
+      // SUBZERO
+      if (isSubzeroHit(intersects[0])) {
+        subzeroClicked = true
+        controls.autoRotate = false
+
+        setTimeout(() => {
+          window.location.href = '/SubZero.html'
+        }, 1800)
 
         return
       }
@@ -777,21 +1565,13 @@ window.addEventListener(
 
       if (
   object.name === 'Lock_Body' ||
-  object.name === 'Тело1-1'
+  object.name === 'Тело1-1' && !isSunglassesHit(intersects[0])
 ) {
 
         console.log('ARCHIVE CLICKED')
         archiveClicked = true
         archiveClickedAt = performance.now()
         controls.autoRotate = false
-
-        setTimeout(
-          () => {
-            window.location.href =
-              '/Archive.html'
-          },
-          1200
-        )
 
         return
       }
@@ -817,36 +1597,19 @@ window.addEventListener(
         return
       }
 
-      // SUBZERO
-      if (
-        object.name.includes('Carabiner') ||
-        object.name.includes('Latch')
-      ) {
-
-        subzeroClicked = true
-        controls.autoRotate = false
-
-        setTimeout(() => {
-
-          window.location.href =
-            '/SubZero.html'
-
-        }, 1800)
-
-        return
-      }
       // SUNGLASSES
 
       if (archiveClicked) return
 
       if (
-  object.name.startsWith('Sunglasses')
+  isSunglassesHit(intersects[0])
 ) {
 
   console.log('SUNGLASSES/ARGlasses CLICKED')
 
   sunglassesClicked = true
   sunglassesClickedAt = performance.now()
+  designToggle.hidden = true
 
   controls.autoRotate = false
 
@@ -894,12 +1657,35 @@ function animate() {
     animate
   )
 
+  const swayNow = performance.now()
+  const idleElapsed = Math.min((swayNow - lastIdleUpdate) / 1000, 0.05)
+  lastIdleUpdate = swayNow
+  charmNames.forEach((name) => {
+    const animation = charmSways.get(name)
+    const elapsed = animation === undefined ? Infinity : (swayNow - animation.started) / 1000
+    const sway = !designMode && designProgress <= 0.001 && animation && elapsed < animation.duration
+      ? Math.sin(elapsed * 8) * Math.exp(-elapsed * 1.3)
+      : 0
+    const pivot = charmPivots.get(name)
+    const angle = sway * (name === 'keychain' ? 0.08 : name === 'sunglasses' ? 0.06 : 0.035)
+    if (pivot) pivot.rotation.z = angle
+    if (name === 'keychain') tagRotation.value = angle
+    if (name === 'sunglasses') sunglassesRotation.value = angle
+    if (name === 'leisure' && !leisureClicked) leisureSway.value = sway * 0.012
+    if (name === 'subzero') subzeroSway.value = sway * 0.012
+  })
   controls.update()
 controls.enabled = false
 
-idleTime += 0.003
+if (bagModel && (!promptStarted || hoveredCharm !== 'archive') && !archiveClicked &&
+    (promptStarted || !designMode && designProgress <= 0.001)) {
+  idleTime += idleElapsed * 0.18
+  if (!promptStarted && idleTime >= Math.PI / 4) {
+    showCharmPrompt()
+  }
+}
 
-if (bagModel) {
+if (bagModel && designProgress <= 0.001) {
   bagModel.rotation.y =
     Math.sin(idleTime) *
     (Math.PI * 0.25)
@@ -920,6 +1706,9 @@ if (bagModel) {
   )
 
 }
+
+// SCROLL STORY: top view, unzip, dive inside to the About page
+if (designProgress <= 0.001) bagStory.update(bagModel)
 
 
 
@@ -960,6 +1749,21 @@ if (bagModel) {
   if (
     archiveClicked
   ) {
+    const elapsed = (performance.now() - archiveClickedAt) / 1000
+    const progress = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(elapsed, 0, 0.9)
+    if (archiveLoop) {
+      archiveLoop.position.set(
+        0.105 + 0.0035 * progress,
+        0.171 + 0.0055 * progress,
+        0.056 - 0.0015 * progress
+      )
+    }
+    if (progress === 1 && !archiveNavigationScheduled) {
+      archiveNavigationScheduled = true
+      setTimeout(() => {
+        window.location.href = '/Archive.html'
+      }, 450)
+    }
 
     camera.position.z -=
       0.005
@@ -1032,10 +1836,33 @@ if (bagModel) {
 
   }
 
+  updateDesignReveal(performance.now())
+
+  if (bagModel && designProgress > 0.001) {
+    camera.position.set(
+      0,
+      -0.8 + 0.52 * designProgress,
+      4 + 0.12 * designProgress
+    )
+    camera.lookAt(
+      0,
+      -1.5 + 0.34 * designProgress,
+      0
+    )
+  }
+
+  updateDesignAnnotations()
+
   renderer.render(
     scene,
     camera
   )
+
+  const now = performance.now()
+  if (hoverPointer && now - lastHoverCheck >= 150) {
+    updateCharmHover()
+    lastHoverCheck = now
+  }
 
 }
 

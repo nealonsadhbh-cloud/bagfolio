@@ -1,0 +1,684 @@
+/* ABOUT: the floor of the bag, looked down on through the opening. */
+
+.bag-about{
+  position:fixed;
+  inset:0;
+  z-index:6;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:clamp(28px, 5vh, 56px) 0 48px;
+  color:var(--thread);
+  font-family:'DM Sans', system-ui, sans-serif;
+  opacity:var(--about-in, 0);
+  transform:translateY(calc((1 - var(--about-in, 0)) * 36px));
+  pointer-events:none;
+}
+
+.bag-about.is-open{
+  pointer-events:auto;
+}
+
+/* Light falling in through the open zip, and a soft shadow round the walls. */
+.bag-about::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(60% 46% at 50% 42%, rgba(255,214,186,.13), transparent 70%),
+    radial-gradient(130% 110% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%);
+}
+
+.bag-floor__header{
+  width:min(1200px, 92vw);
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+}
+
+/* Set like the name on the landing page: plain Arial, a little letter-spaced, with a faded
+   line under it. */
+.bag-floor__eyebrow{
+  order:2;
+  flex-basis:100%;
+  margin:4px 0 0;
+  font-family:Arial, sans-serif;
+  font-size:.75rem;
+  font-weight:400;
+  letter-spacing:normal;
+  color:var(--thread);
+  opacity:.5;
+}
+
+.bag-floor__title{
+  order:1;
+  margin:0;
+  font-family:Arial, sans-serif;
+  font-weight:400;
+  font-size:1rem;
+  line-height:1.2;
+  letter-spacing:.08em;
+}
+
+.bag-floor__hint{
+  margin:0;
+  font-family:'Caveat', cursive;
+  font-size:clamp(1.25rem, 1.8vw, 1.6rem);
+  color:#e9c9b4;
+  transform:rotate(-2deg);
+}
+
+/* THE FLOOR: a 3D scene, with handwritten notes laid over it. */
+
+.bag-floor{
+  position:relative;
+  width:min(1280px, 96vw);
+  height:max(560px, calc(100svh - 170px));
+  margin:clamp(8px, 2vh, 18px) auto 0;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:inset 0 0 80px rgba(0,0,0,.6);
+}
+
+.bag-floor__canvas{
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+/* darken toward the walls of the bag */
+.bag-floor::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  border-radius:inherit;
+  box-shadow:inset 0 0 90px 30px rgba(10,6,4,.75);
+}
+
+.bag-floor__lines,
+.bag-floor__labels{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  opacity:0;
+  transition:opacity .5s ease;
+}
+
+.bag-floor.is-settled .bag-floor__lines,
+.bag-floor.is-settled .bag-floor__labels{
+  opacity:1;
+}
+
+.bag-floor__labels{
+  pointer-events:none;
+}
+
+.bag-floor__lines{
+  display:none;
+}
+
+.bag-floor__lines path{
+  fill:none;
+  stroke:rgba(244,231,220,.55);
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-dasharray:1 4;
+  transition:stroke .2s ease;
+}
+
+.bag-floor__lines path.is-lit{
+  stroke:#ffd9b8;
+  stroke-dasharray:none;
+}
+
+/* Hidden until focused from the keyboard. */
+.bag-label:not(:focus-visible){
+  opacity:0;
+  pointer-events:none;
+}
+
+.bag-label{
+  position:absolute;
+  left:0;
+  top:0;
+  padding:.1em .45em;
+  border:0;
+  border-radius:6px;
+  background:none;
+  color:#f4e7dc;
+  font-family:'Caveat', cursive;
+  font-size:clamp(1.05rem, 1.45vw, 1.45rem);
+  font-weight:700;
+  line-height:1.05;
+  white-space:nowrap;
+  text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 12px rgba(0,0,0,.55);
+  cursor:pointer;
+  pointer-events:auto;
+  transition:color .2s ease, background .2s ease;
+}
+
+.bag-label:hover,
+.bag-label.is-lit,
+.bag-label:focus-visible{
+  color:#ffd9b8;
+  background:rgba(20,12,8,.45);
+}
+
+.bag-label:focus-visible{
+  outline:2px solid #ffd9b8;
+  outline-offset:2px;
+}
+
+/* Now playing, while the earbuds are playing */
+
+/* bottom left, the free corner: the prompt has the bottom right */
+.bag-now-playing{
+  position:fixed;
+  left:32px;
+  bottom:32px;
+  z-index:30;
+  width:min(340px, calc(100vw - 32px));
+  padding:6px;
+  border:1px solid rgba(244,231,220,.3);
+  border-radius:18px;
+  background:rgba(20,12,8,.82);
+  backdrop-filter:blur(6px);
+}
+
+.bag-now-playing[hidden],
+body:not(.bag-story-inside) .bag-now-playing{
+  display:none;
+}
+
+.bag-now-playing__player{
+  min-height:80px;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.bag-now-playing__player iframe{
+  display:block;
+  border:0;
+}
+
+.bag-now-playing__close{
+  position:absolute;
+  top:-10px;
+  right:-10px;
+  width:26px;
+  height:26px;
+  border:1px solid rgba(244,231,220,.35);
+  border-radius:50%;
+  background:#1a110c;
+  color:#f4e7dc;
+  font:400 1rem/1 Arial, sans-serif;
+  cursor:pointer;
+}
+
+/* Back out */
+
+/* BACK: a round arrow beside the title. */
+.bag-about__back{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:2.5rem;
+  height:2.5rem;
+  padding:0;
+  border:1px solid rgba(244,231,220,.35);
+  border-radius:50%;
+  background:rgba(255,255,255,.06);
+  color:#f4e7dc;
+  font:400 1.15rem/1 Arial, sans-serif;
+  cursor:pointer;
+  transition:background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.bag-about__back:hover{
+  transform:translateX(-2px);
+  background:rgba(255,255,255,.12);
+  border-color:rgba(244,231,220,.6);
+}
+
+.bag-rummage__line2[hidden],
+.bag-rummage[hidden]{
+  display:none;
+}
+
+/* RUMMAGE: the same kind of prompt as "Charmed? Click a bagcharm" on the landing page. */
+.bag-rummage{
+  position:fixed;
+  right:40px;
+  bottom:40px;
+  z-index:20;
+  margin:0;
+  text-align:right;
+  pointer-events:none;
+  max-width:22rem;
+  color:#f4e7dc;
+  text-shadow:0 1px 8px rgba(0,0,0,.6);
+  transition:opacity .35s ease, transform .35s ease;
+}
+
+.bag-rummage.is-changing{
+  opacity:0;
+  transform:translateY(6px);
+}
+
+.bag-rummage.is-adapted .bag-rummage__line2{
+  line-height:1.5;
+  opacity:.85;
+}
+
+.bag-rummage__line1{
+  display:block;
+  font-family:Georgia, serif;
+  font-size:1.35rem;
+  font-style:italic;
+  letter-spacing:-.02em;
+}
+
+.bag-rummage__line2{
+  display:block;
+  margin-top:5px;
+  font-family:Arial, sans-serif;
+  font-size:.72rem;
+  letter-spacing:.12em;
+  opacity:.7;
+}
+
+@media (max-width:760px){
+  .bag-rummage{
+    right:16px;
+    bottom:16px;
+  }
+
+  /* on a phone the corners are too close: the song sits above the prompt */
+  .bag-now-playing{
+    left:auto;
+    right:16px;
+    bottom:84px;
+  }
+}
+
+/* DETAIL NOTE: a paper note with whatever was picked up. */
+
+.bag-note-layer{
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:rgba(12,7,5,.55);
+  backdrop-filter:blur(3px);
+  opacity:0;
+  transition:opacity .2s ease;
+}
+
+.bag-note-layer[hidden]{
+  display:none;
+}
+
+.bag-note-layer.is-open{
+  opacity:1;
+}
+
+.bag-note{
+  position:relative;
+  width:min(30rem, 100%);
+  max-height:calc(100vh - 40px);
+  overflow:auto;
+  padding:2rem 2rem 1.75rem;
+  box-sizing:border-box;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 1.7rem, rgba(110,150,190,.18) 1.7rem calc(1.7rem + 1px)),
+    #f8f1e6;
+  color:#2d241e;
+  font-family:'DM Sans', system-ui, sans-serif;
+  line-height:1.6;
+  box-shadow:0 1.5rem 3rem rgba(0,0,0,.45);
+  transform:rotate(-1.2deg) translateY(12px) scale(.97);
+  transition:transform .25s cubic-bezier(.2, 1.2, .4, 1);
+  outline:none;
+}
+
+.bag-note-layer.is-open .bag-note{
+  transform:rotate(-1.2deg);
+}
+
+.bag-note__kicker[hidden]{
+  display:none;
+}
+
+.bag-note__close{
+  position:absolute;
+  top:.6rem;
+  right:.7rem;
+  width:2.2rem;
+  height:2.2rem;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#5a463b;
+  font-size:1.6rem;
+  line-height:1;
+  cursor:pointer;
+}
+
+.bag-note__close:hover,
+.bag-note__close:focus-visible{
+  background:rgba(0,0,0,.07);
+}
+
+.bag-note__kicker{
+  margin:0;
+  font-family:'Caveat', cursive;
+  font-size:1.4rem;
+  font-weight:700;
+  color:#b0665c;
+}
+
+.bag-note__title{
+  margin:.1rem 2rem 0 0;
+  font-family:'Bricolage Grotesque', 'DM Sans', sans-serif;
+  font-weight:800;
+  font-size:1.65rem;
+  line-height:1.1;
+  letter-spacing:-.01em;
+}
+
+.bag-note__sub{
+  margin:.4rem 0 0;
+  font-size:.9rem;
+  font-weight:600;
+  color:#7b6255;
+}
+
+.bag-note__body{
+  margin-top:.9rem;
+  font-size:.98rem;
+}
+
+.bag-note__body p,
+.bag-note__body ul{
+  margin:0 0 .8rem;
+}
+
+.bag-note__body ul{
+  padding-left:1.2rem;
+}
+
+.bag-note__groups{
+  margin:0;
+}
+
+.bag-note__groups div + div{
+  margin-top:.7rem;
+}
+
+.bag-note__groups dt{
+  font-weight:700;
+}
+
+.bag-note__groups dd{
+  margin:0;
+  color:#5a463b;
+}
+
+.bag-note__meta{
+  font-size:.88rem;
+  color:#7b6255;
+}
+
+.bag-note__link{
+  color:#9a4f45;
+  font-weight:700;
+  text-decoration-thickness:.08em;
+  text-underline-offset:.2em;
+}
+
+/* MATERIALS: each note is made of the main material of the thing it came from. */
+
+.bag-note{
+  --ink:#2d241e;
+  --muted:#5a463b;
+  --accent:#9a4f45;
+}
+
+.bag-note[data-material]:not([data-material='']){
+  color:var(--ink);
+}
+
+.bag-note[data-material]:not([data-material='']) .bag-note__kicker,
+.bag-note[data-material]:not([data-material='']) .bag-note__link{ color:var(--accent); }
+
+.bag-note[data-material]:not([data-material='']) .bag-note__sub,
+.bag-note[data-material]:not([data-material='']) .bag-note__groups dd,
+.bag-note[data-material]:not([data-material='']) .bag-note__meta,
+.bag-note[data-material]:not([data-material='']) .bag-note__close{ color:var(--muted); }
+
+/* notebook: blue book cloth */
+.bag-note[data-material='cloth']{
+  --ink:#f6f1e4; --muted:#d3e2f3; --accent:#f3e3b8;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 30% 20%, #3381d0, #2a73c2 55%, #1f5d9f);
+}
+
+/* cap: olive ripstop with its yellow grid */
+.bag-note[data-material='ripstop']{
+  --ink:#fbf8df; --muted:#e8ebbf; --accent:#f1e66a;
+  background:
+    linear-gradient(90deg, rgba(222,214,74,.16) 0 1px, transparent 1px) 0 0 / 26px 26px,
+    linear-gradient(0deg, rgba(222,214,74,.16) 0 1px, transparent 1px) 0 0 / 26px 26px,
+    repeating-linear-gradient(0deg, rgba(40,50,10,.08) 0 1px, transparent 1px 3px),
+    radial-gradient(80% 60% at 25% 30%, rgba(255,255,255,.07), transparent 70%),
+    radial-gradient(70% 60% at 80% 75%, rgba(0,0,0,.12), transparent 70%),
+    #56622a;
+  text-shadow:0 1px 2px rgba(20,24,4,.6);
+}
+
+/* the cap's title is embroidered on it, like the script on a Pellador cap */
+.bag-note[data-material='ripstop'] .bag-note__title{
+  margin-top:.2rem;
+  padding:.1em .1em .15em 0;
+  font-family:'Yellowtail', cursive;
+  font-weight:400;
+  font-size:2.6rem;
+  line-height:1.15;
+  letter-spacing:0;
+  color:transparent;
+  background:repeating-linear-gradient(118deg, #f3e24c 0 1.4px, #d8c42c 1.4px 2.8px);
+  -webkit-background-clip:text;
+  background-clip:text;
+  text-shadow:none;
+  filter:drop-shadow(0 1px 0 rgba(110,92,8,.95)) drop-shadow(0 2px 3px rgba(20,24,4,.45));
+}
+
+/* laptop: brushed aluminium */
+.bag-note[data-material='aluminium']{
+  --ink:#24272b; --muted:#4c5158; --accent:#2f5f9a;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 1px, rgba(0,0,0,.03) 1px 2px, transparent 2px 3px),
+    linear-gradient(135deg, #e4e6e9, #c9ccd1 45%, #dfe1e4 70%, #bfc3c8);
+  border-radius:14px;
+}
+
+/* perfume: its box, blush board with light serif type and gold print */
+.bag-note[data-material='box']{
+  --ink:#2a211d; --muted:#7d6a60; --accent:#b8924a;
+  width:min(26rem, 100%);
+  min-height:min(32rem, calc(100vh - 40px));
+  padding:3rem 2.2rem 2.4rem;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  background:
+    radial-gradient(120% 80% at 30% 15%, rgba(255,255,255,.35), transparent 60%),
+    linear-gradient(170deg, #f6e8de, #efdccf);
+  border-radius:3px;
+}
+
+.bag-note[data-material='box'] .bag-note__title{
+  margin:auto 0 0;
+  font-family:Georgia, 'Times New Roman', serif;
+  font-weight:400;
+  font-size:4.2rem;
+  letter-spacing:.02em;
+  line-height:1;
+}
+
+.bag-note[data-material='box'] .bag-note__body{
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  font-family:Georgia, 'Times New Roman', serif;
+}
+
+.bag-box__tag{
+  margin:1.2rem 0 0 !important;
+  color:var(--accent);
+  font-size:1.05rem;
+}
+
+.bag-box__notes{
+  margin:auto 0 1.4rem !important;
+  padding-top:2.4rem;
+  color:var(--muted);
+  font-size:.7rem;
+  line-height:1.9;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+
+.bag-box__maker{
+  margin:0 !important;
+  font-size:1.35rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+
+/* card holder: the business card inside it */
+.bag-note[data-material='business']{
+  --ink:#1f1f1f; --muted:#555; --accent:#1f1f1f;
+  width:min(32rem, 100%);
+  aspect-ratio:1.72;
+  height:auto;
+  padding:2.2rem 2.4rem;
+  background:linear-gradient(160deg, #ffffff, #f4f3ef);
+  border-radius:4px;
+  text-align:center;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.bag-note[data-material='business'][data-material] .bag-note__kicker{
+  display:none;
+}
+
+.bag-note[data-material='business'] .bag-note__title{
+  margin:0;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-weight:500;
+  font-size:1.15rem;
+  letter-spacing:.42em;
+  text-transform:uppercase;
+}
+
+.bag-note__contact{
+  display:grid;
+  gap:.9rem;
+  margin:1.6rem 0 1rem !important;
+  padding:0 !important;
+  list-style:none;
+  text-align:left;
+  font-family:Georgia, 'Times New Roman', serif;
+  font-size:1.02rem;
+}
+
+.bag-note__contact li{
+  display:flex;
+  align-items:center;
+  gap:.9rem;
+}
+
+.bag-note__contact svg{
+  flex:none;
+  width:1.5rem;
+  height:1.5rem;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.bag-note__contact a{
+  color:inherit;
+  text-decoration:underline;
+  text-decoration-thickness:1px;
+  text-underline-offset:.2em;
+  overflow-wrap:anywhere;
+}
+
+/* student cards: the printed card, with its school's colour band */
+.bag-note[data-material='card']{
+  --school:#2f6a55;
+  --ink:#2d241e; --muted:#5a463b; --accent:var(--school);
+  padding-top:1.05rem;
+  background:
+    linear-gradient(180deg, var(--school) 0 3.1rem, transparent 3.1rem),
+    linear-gradient(160deg, #f8f6f1, #efebe4);
+  border-radius:16px;
+}
+
+.bag-note[data-material='card'][data-material] .bag-note__kicker{
+  margin-bottom:1.3rem;
+  color:#fff;
+}
+
+.bag-note[data-material='card'][data-material] .bag-note__close{
+  color:rgba(255,255,255,.85);
+}
+
+.bag-note[data-material='card'][data-material] .bag-note__sub{
+  color:var(--school);
+}
+
+/* SMALL SCREENS: a taller floor, with the things laid out down it. */
+
+@media (max-width: 760px){
+  .bag-floor{
+    width:100vw;
+    height:min(200vw, 1300px);
+    border-radius:0;
+  }
+
+  .bag-label{
+    font-size:1.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .bag-note,
+  .bag-note-layer{
+    transition:none;
+  }
+}
+
+
+.bag-floor__title:focus{
+  outline:none;
+}
