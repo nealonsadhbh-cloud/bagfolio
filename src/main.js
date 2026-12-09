@@ -55,11 +55,7 @@ const nameTag = document.createElement('div')
 nameTag.className = 'name-tag'
 
 nameTag.innerHTML = `
-  <div class="name-title" style="cursor: pointer;">
-    <a href="https://www.linkedin.com/in/sadhbh-nealon-7a9035161" target="_blank" style="text-decoration: none; color: inherit;">
-      Sadhbh Nealon
-    </a>
-  </div>
+  <div class="name-title">Sadhbh Nealon</div>
 
   <button class="name-subtitle name-about" type="button" aria-label="Designer • Creative Technologist: about me">
     <svg viewBox="0 0 20 16" aria-hidden="true"><path d="M3 1v7.5h13"/><path d="M12.5 5 16 8.5 12.5 12"/></svg>
