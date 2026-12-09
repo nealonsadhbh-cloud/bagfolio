@@ -157,7 +157,7 @@ export function createAbout({ onBack } = {}) {
 
 
     <p class="bag-rummage" hidden>
-      <span class="bag-rummage__line1">Pack it your way?</span>
+      <span class="bag-rummage__line1">Perfect fit</span>
       <span class="bag-rummage__line2">Rearrange objects &amp; click to inspect</span>
     </p>
   `
