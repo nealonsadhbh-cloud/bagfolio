@@ -369,6 +369,12 @@ promptStyle.innerHTML = `
   text-align:right;
   z-index:1000;
   pointer-events:none;
+  transition:opacity .4s ease;
+}
+
+/* Work has already taken them to the charms, so the invitation steps aside */
+.charm-prompt.is-away{
+  opacity:0;
 }
 
 .prompt-line1{
@@ -636,9 +642,21 @@ function swayCharm(name, duration = charmSwayDuration) {
   charmSways.set(name, { started: performance.now(), duration })
 }
 
-// a slow, gentle sway that starts after a delay, each charm a little out of step with the others
-function driftCharm(name, delay, duration, phase) {
-  charmSways.set(name, { started: performance.now() + delay, duration, gentle: true, phase })
+// A hanging charm is a pendulum: it swings because the bag moved, the first swing carries on the
+// way the bag was turning, each swing is a little smaller than the last, and a shorter charm swings
+// faster than a longer one. Calmer than true physics (a few centimetres would swing about twice a
+// second), so it reads as gentle rather than jittery.
+// swings a second, by how long each charm hangs (the model's pivots only cover part of some charms,
+// so these are set by eye): the long keychain slowest, the small ring charm fastest
+const CHARM_SWING_HZ = { keychain: 1.0, sunglasses: 1.1, subzero: 1.25, trivet: 1.35, leisure: 1.45 }
+const CHARM_SWING_DAMPING = 0.8 // about a sixth of the first swing is left after 2.4 seconds
+const charmSwingHz = (name) => CHARM_SWING_HZ[name] ?? 1.25
+
+function swingCharm(name, delay, duration, direction, strength) {
+  charmSways.set(name, {
+    started: performance.now() + delay, duration, gentle: true,
+    hz: charmSwingHz(name), direction, strength
+  })
 }
 
 function addCharmPivot(name, object) {
@@ -792,11 +810,19 @@ workLink.addEventListener('click', (event) => {
   event.preventDefault()
   if (comhClicked) return
   clearCharmHover()
+  charmPrompt.classList.add('is-away')
   // Work is all the charms: the camera moves in on them together,
   // then a pause on the charms while they sway gently, before the page changes
   startComhZoom({ allCharms: true })
-  charmNames.forEach((name, i) => {
-    if (name !== 'archive') driftCharm(name, COMH_ZOOM_TIME, WORK_HOLD / 1000 + 1, i * 1.3)
+  // the charms swing as the bag slows to a stop, harder the further it turned, and are close to
+  // still by the time the page fades
+  const turned = comhZoom.bagTo - comhZoom.bagFrom
+  const swingFrom = COMH_ZOOM_TIME * 0.42
+  const strength = 0.6 + 0.4 * Math.min(1, Math.abs(turned) / 0.6)
+  charmNames.forEach((name) => {
+    if (name !== 'archive') {
+      swingCharm(name, swingFrom, (COMH_ZOOM_TIME + WORK_HOLD - swingFrom) / 1000 + 0.5, Math.sign(turned) || 1, strength)
+    }
   })
   // the last moments of the sway fade into the Comh page's own background, which fades in to meet it
   setTimeout(() => pageFade.classList.add('is-on'), COMH_ZOOM_TIME + WORK_HOLD - PAGE_FADE_TIME)
@@ -1712,12 +1738,22 @@ function animate() {
     const elapsed = animation === undefined ? Infinity : (swayNow - animation.started) / 1000
     const sway = !designMode && designProgress <= 0.001 && animation && elapsed >= 0 && elapsed < animation.duration
       ? animation.gentle
-        ? Math.sin(elapsed * 3.2 + animation.phase) * (1 - Math.exp(-elapsed * 2.5)) * 0.7
+        ? animation.direction * animation.strength * Math.exp(-elapsed * CHARM_SWING_DAMPING) *
+          Math.sin(elapsed * Math.PI * 2 * animation.hz)
         : Math.sin(elapsed * 8) * Math.exp(-elapsed * 1.3)
       : 0
+    // a charm on a ring also turns a little as it swings, slightly out of step
+    const twist = sway && animation.gentle
+      ? animation.strength * 0.35 * Math.exp(-elapsed * CHARM_SWING_DAMPING) *
+        Math.sin(elapsed * Math.PI * 2 * animation.hz * 0.83 + 0.6)
+      : 0
     const pivot = charmPivots.get(name)
-    const angle = sway * (name === 'keychain' ? 0.08 : name === 'sunglasses' ? 0.06 : 0.035)
-    if (pivot) pivot.rotation.z = angle
+    const reach = name === 'keychain' ? 0.08 : name === 'sunglasses' ? 0.06 : 0.035
+    const angle = sway * reach
+    if (pivot) {
+      pivot.rotation.z = angle
+      pivot.rotation.x = twist * reach
+    }
     if (name === 'keychain') tagRotation.value = angle
     if (name === 'sunglasses') sunglassesRotation.value = angle
     if (name === 'leisure' && !leisureClicked) leisureSway.value = sway * 0.012
