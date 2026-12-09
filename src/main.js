@@ -55,7 +55,8 @@ const nameTag = document.createElement('div')
 nameTag.className = 'name-tag'
 
 nameTag.innerHTML = `
-  <div class="name-title">Sadhbh Nealon<span class="name-role"><span class="name-role__dot" aria-hidden="true"> · </span>Creative Technologist</span></div>
+  <div class="name-title">Sadhbh Nealon</div>
+  <div class="name-role">Creative Technologist</div>
 
   <nav class="name-subtitle name-links" aria-label="Main">
     <button class="name-link name-about" type="button">About</button>
@@ -359,17 +360,7 @@ promptStyle.innerHTML = `
   pointer-events:none;
 }
 
-.name-title{
-  font-size:1rem;
-  letter-spacing:0.08em;
-  color:#222;
-}
-
-.name-subtitle{
-  font-size:0.75rem;
-  opacity:0.5;
-  margin-top:4px;
-}
+/* the name block's type lives in style.css */
 
 .charm-prompt{
   position:fixed;
@@ -383,11 +374,11 @@ promptStyle.innerHTML = `
 .prompt-line1{
   position:relative;
   display:inline-block;
-  font-family:Georgia, serif;
-  font-size:clamp(1.7rem, 2.6vw, 2.5rem);
+  font-family:'Instrument Serif', Georgia, serif;
+  font-size:clamp(1.6rem, 2.2vw, 2.1rem);
   font-style:italic;
   font-weight:400;
-  letter-spacing:-0.02em;
+  letter-spacing:0;
   color:#1a1a1a;
   opacity:1;
 }
@@ -438,13 +429,15 @@ promptStyle.innerHTML = `
 }
 
 .prompt-line2{
-  margin-top:8px;
-  font-size:clamp(0.9rem, 1.15vw, 1.1rem);
+  margin-top:6px;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:0.72rem;
   font-weight:500;
   line-height:1.2;
   min-height:1.2em;
-  letter-spacing:0.1em;
-  color:#1a1a1a;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:#6b6760;
   opacity:0;
 }
 

@@ -25,27 +25,45 @@ canvas {
   pointer-events: auto;
 }
 
+/* TYPE: one serif for the name (and the charm prompt), DM Sans for everything else.
+   Name, then role in small capitals, then the links. */
 .name-title {
-  font-size: 1rem;
-  letter-spacing: 0.08em;
-  color: #222;
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: #1a1a1a;
 }
 
-/* the role sits beside the name, quieter; on phones it drops to its own line */
 .name-role {
-  letter-spacing: 0.04em;
-  opacity: 0.55;
+  margin-top: 8px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6b6760;
 }
 
+/* on phones the bag fills the screen: the name block sits tighter so the links clear the handle */
 @media (max-width: 640px) {
-  .name-role {
-    display: block;
-    margin-top: 3px;
-    font-size: 0.8rem;
+  body .name-tag { /* body: wins over the position set in main.js */
+    top: 20px;
+    left: 22px;
   }
 
-  .name-role__dot {
-    display: none;
+  .name-title {
+    font-size: 1.6rem;
+  }
+
+  .name-role {
+    margin-top: 6px;
+  }
+
+  .name-subtitle.name-links {
+    margin-top: 10px;
+    gap: 16px;
   }
 }
 
@@ -75,9 +93,11 @@ canvas {
   z-index: 1001;
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 5px;
-  font-size: 0.8rem;
+  gap: 20px;
+  margin-top: 18px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 0.85rem;
+  color: #1a1a1a;
   opacity: 1;
 }
 
@@ -101,8 +121,9 @@ canvas {
   text-decoration: underline;
 }
 
+/* the links are spaced apart, so the dots between them aren't needed */
 .name-links__dot {
-  opacity: 0.35;
+  display: none;
 }
 
 /* in Behind the Design it's just a line again */
@@ -118,30 +139,21 @@ body.design-mode .name-link {
   display:flex;
   align-items:center;
   gap:9px;
-  min-height:47px;
-  padding:12px 18px;
-  border:1px solid rgba(255,255,255,.65);
+  min-height:40px;
+  padding:10px 16px;
+  border:1px solid rgba(26,26,26,.18);
   border-radius:999px;
-  background:rgba(185,185,185,.45);
-  box-shadow:0 2px 6px rgba(0,0,0,.08),0 10px 20px rgba(255,255,255,.15),inset 0 1px 1px rgba(255,255,255,.95);
-  color:#111;
-  font:400 .8rem/1 Arial,sans-serif;
+  background:transparent;
+  box-shadow:none;
+  color:#1a1a1a;
+  font:500 .8rem/1 'DM Sans',system-ui,sans-serif;
   cursor:pointer;
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
   transition:color .35s ease,background .35s ease,border-color .35s ease,box-shadow .35s ease,transform .35s ease;
 }
 
+/* a plain outlined button: the old glossy highlight is gone */
 .design-toggle::before{
-  content:"";
-  position:absolute;
-  top:2px;
-  left:8px;
-  width:70%;
-  height:45%;
-  border-radius:999px;
-  background:linear-gradient(to bottom,rgba(255,255,255,.75),rgba(255,255,255,0));
-  pointer-events:none;
+  content:none;
 }
 
 .design-toggle > span{
@@ -149,9 +161,8 @@ body.design-mode .name-link {
 }
 
 .design-toggle:hover{
-  transform:translateY(-2px);
-  background:rgba(255,255,255,.86);
-  box-shadow:0 6px 16px rgba(35,48,58,.2);
+  border-color:rgba(26,26,26,.5);
+  background:rgba(255,255,255,.6);
 }
 
 .design-toggle[hidden]{
@@ -570,6 +581,7 @@ body.design-mode .design-toggle::before{
 }
 
 body.design-mode .name-title,
+body.design-mode .name-role,
 body.design-mode .name-subtitle{
   color:#d9f4ff;
 }
