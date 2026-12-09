@@ -150,8 +150,8 @@ export function createAbout({ onBack } = {}) {
 
 
     <p class="bag-rummage" hidden>
-      <span class="bag-rummage__line1">Perfect fit</span>
-      <span class="bag-rummage__line2">Rearrange objects &amp; click to inspect</span>
+      <span class="bag-rummage__line1">Perfect fit?</span>
+      <span class="bag-rummage__line2">Move &amp; click to inspect</span>
     </p>
   `
 
@@ -186,8 +186,8 @@ export function createAbout({ onBack } = {}) {
   // Pinned to the screen corner, so outside the transformed section like the note layer.
   const rummage = section.querySelector('.bag-rummage')
   document.body.append(rummage)
-  // ADAPTABILITY: rearranging the bag is the point. Once a few things have been moved, the
-  // prompt names it: adaptable.
+  // FIT: rearranging the bag is the point. Once a few things have been moved, the prompt
+  // answers its own question: fits in, stands out.
   const ADAPT_AFTER = 3
   const movedThings = new Set()
   let adapted = false
@@ -197,8 +197,10 @@ export function createAbout({ onBack } = {}) {
     adapted = true
     rummage.classList.add('is-changing')
     setTimeout(() => {
-      // one word: the visitor has just shown it, so it only needs naming (the hint stays under it)
-      rummage.querySelector('.bag-rummage__line1').textContent = 'Adaptable.'
+      // the visitor has just made the bag their own, so it only needs naming. The type plays it
+      // out: "Fits in." quiet and upright, "Stands out." in italic. The line under it stays.
+      rummage.querySelector('.bag-rummage__line1').innerHTML =
+        '<span class="bag-rummage__fit">Fits in.</span> <span class="bag-rummage__out">Stands out.</span>'
       rummage.classList.remove('is-changing')
       rummage.classList.add('is-adapted')
     }, 350)

@@ -39,28 +39,29 @@
   gap:.9rem;
 }
 
-/* Set like the name on the landing page: plain Arial, a little letter-spaced, with a faded
-   line under it. */
+/* Set like the name on the landing page: the title in the serif, with a line of small
+   capitals under it. */
 .bag-floor__eyebrow{
   order:2;
   flex-basis:100%;
-  margin:4px 0 0;
-  font-family:Arial, sans-serif;
-  font-size:.75rem;
-  font-weight:400;
-  letter-spacing:normal;
+  margin:8px 0 0;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:.68rem;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
   color:var(--thread);
-  opacity:.5;
+  opacity:.6;
 }
 
 .bag-floor__title{
   order:1;
   margin:0;
-  font-family:Arial, sans-serif;
+  font-family:'Instrument Serif', Georgia, serif;
   font-weight:400;
-  font-size:1rem;
-  line-height:1.2;
-  letter-spacing:.08em;
+  font-size:2rem;
+  line-height:1;
+  letter-spacing:0;
 }
 
 .bag-floor__hint{
@@ -375,26 +376,32 @@ body:not(.bag-story-inside) .bag-now-playing{
   transform:translateY(6px);
 }
 
-.bag-rummage.is-adapted .bag-rummage__line2{
-  line-height:1.5;
-  opacity:.85;
+.bag-rummage__fit{
+  font-style:normal;
+  opacity:.55;
+}
+
+.bag-rummage__out{
+  font-style:italic;
 }
 
 .bag-rummage__line1{
   display:block;
-  font-family:Georgia, serif;
-  font-size:1.35rem;
+  font-family:'Instrument Serif', Georgia, serif;
+  font-size:clamp(1.6rem, 2.2vw, 2.1rem);
   font-style:italic;
-  letter-spacing:-.02em;
+  letter-spacing:0;
 }
 
 .bag-rummage__line2{
   display:block;
-  margin-top:5px;
-  font-family:Arial, sans-serif;
-  font-size:.72rem;
-  letter-spacing:.12em;
-  opacity:.7;
+  margin-top:6px;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:.68rem;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  opacity:.75;
 }
 
 @media (max-width:760px){
@@ -705,11 +712,11 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 .bag-note[data-material='business'] .bag-note__title{
   margin:0;
-  font-family:'Bricolage Grotesque', 'DM Sans', sans-serif;
-  font-weight:700;
-  font-size:1.6rem;
-  letter-spacing:-.01em;
-  line-height:1.1;
+  font-family:'Instrument Serif', Georgia, serif;
+  font-weight:400;
+  font-size:2.1rem;
+  letter-spacing:0;
+  line-height:1;
 }
 
 .bag-note[data-material='business'] .bag-note__sub{

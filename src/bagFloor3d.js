@@ -14,28 +14,28 @@ const LINING = '#5b4033'
 // LAYOUTS: where each thing lies, [x, z, turn], for wide and for tall screens.
 const LAYOUTS = {
   wide: {
-    bounds: [19.6, 11],
-    laptop: [-6.4, 0.3, 0.2],
-    notebook: [-1.6, -0.95, 0.16],
-    wallet: [6.8, -2.65, 0.08],
-    perfume: [0.35, 2.35, 0.45],
-    pens: [-2.2, 3.45, -0.08],
-    cards: [6.6, 3.0, 0.16],
-    lipstick: [1.7, 3.75, 1.15],
-    cap: [3.75, 0.75, -0.18],
-    earbuds: [2.7, -2.0, 0.5],
+    bounds: [21, 11.6],
+    laptop: [-6.9, 0.3, 0.2],
+    notebook: [-1.3, -0.95, 0.16],
+    wallet: [7.6, -2.9, 0.08],
+    perfume: [0.55, 2.5, 0.45],
+    pens: [-2.2, 3.6, -0.08],
+    cards: [7.5, 3.2, 0.16],
+    lipstick: [1.4, 4.3, 1.15],
+    cap: [4.1, 0.4, -0.18],
+    earbuds: [2.4, -2.6, 0.5],
   },
   tall: {
-    bounds: [10.4, 21],
-    laptop: [0, -7.1, 0.16],
+    bounds: [10.6, 22],
+    laptop: [0, -7.7, 0.16],
     notebook: [-1.95, -2.8, 0.12],
     wallet: [-2.15, 1.1, 0.1],
     perfume: [-2.2, 5.75, 0.4],
-    pens: [1.6, 5.85, -0.5],
-    cards: [-0.2, 7.75, 0.12],
-    lipstick: [2.75, 7.8, 1.1],
-    cap: [1.7, 3.3, -0.3],
-    earbuds: [1.6, -0.6, 0.4],
+    pens: [1.4, 7.0, -0.5],
+    cards: [-2.3, 8.6, 0.12],
+    lipstick: [0.4, 9.3, 1.1],
+    cap: [1.8, 2.9, -0.3],
+    earbuds: [2.0, -1.5, 0.4],
   }
 }
 
@@ -58,10 +58,18 @@ function canvasTexture(width, height, draw) {
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
-  draw(canvas.getContext('2d'), width, height)
+  const ctx = canvas.getContext('2d')
+  draw(ctx, width, height)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 8
+  // drawn again once the web fonts have loaded, if they were still loading the first time
+  if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => {
+    ctx.reset?.()
+    ctx.clearRect(0, 0, width, height)
+    draw(ctx, width, height)
+    texture.needsUpdate = true
+  })
   return texture
 }
 
@@ -329,48 +337,38 @@ function wallet() {
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), stitch)
   line.computeLineDistances()
   g.add(line)
-  // business card: GET IN CONTACT, with line icons and serif details
+  // business card: the same card as the Contact note, name and role above, details at the foot
   const card = canvasTexture(1240, 720, (ctx, w, h) => {
-    ctx.fillStyle = '#fbfbf8'
+    const left = 110
+    ctx.fillStyle = '#fdfdfb'
     ctx.fillRect(0, 0, w, h)
-    ctx.fillStyle = '#1d1d1d'
-    ctx.strokeStyle = '#1d1d1d'
-    ctx.textBaseline = 'middle'
-    ctx.font = '500 58px "DM Sans", sans-serif'
-    ctx.letterSpacing = '22px'
-    ctx.textAlign = 'center'
-    ctx.fillText('GET IN CONTACT', w / 2 + 11, 150)
+    ctx.textBaseline = 'alphabetic'
+    ctx.textAlign = 'start'
+    ctx.fillStyle = '#1b1b1b'
+    ctx.font = '400 104px "Instrument Serif", Georgia, serif'
+    ctx.fillText('Sadhbh Nealon', left, 190)
+    ctx.fillStyle = '#6b6b6b'
+    ctx.font = '500 30px "DM Sans", sans-serif'
+    ctx.letterSpacing = '5px'
+    ctx.fillText('CREATIVE TECHNOLOGIST', left, 250)
     ctx.letterSpacing = '0px'
-    ctx.textAlign = 'start'
-    ctx.lineWidth = 4
-    ctx.lineJoin = 'round'
-    // envelope
-    const ex = 230
-    const ey = 330
-    ctx.strokeRect(ex - 44, ey - 30, 88, 60)
-    ctx.beginPath()
-    ctx.moveTo(ex - 44, ey - 30)
-    ctx.lineTo(ex, ey + 6)
-    ctx.lineTo(ex + 44, ey - 30)
-    ctx.stroke()
-    // LinkedIn
-    const lx = 230
-    const ly = 480
-    ctx.beginPath()
-    ctx.roundRect(lx - 42, ly - 42, 84, 84, 14)
-    ctx.stroke()
-    ctx.font = '700 58px "DM Sans", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.fillText('in', lx + 2, ly + 2)
-    ctx.textAlign = 'start'
-    ctx.fillStyle = '#3a3a3a'
-    ctx.font = '42px Georgia, "Times New Roman", serif'
-    ctx.fillText('nealon.sadhbh@gmail.com', 330, ey)
-    const link = ['https://www.linkedin.com/', 'in/sadhbh-nealon-', '7a9035161']
-    link.forEach((line, i) => {
-      const y = ly - 30 + i * 54
-      ctx.fillText(line, 330, y)
-      ctx.fillRect(330, y + 22, ctx.measureText(line).width, 2.5)
+    ctx.font = '400 32px "DM Sans", sans-serif'
+    ctx.fillText('Ireland · Open to relocation', left, 302)
+    const rows = [
+      ['EMAIL', 'nealon.sadhbh@gmail.com'],
+      ['LINKEDIN', 'linkedin.com/in/sadhbh-nealon'],
+      ['CV', 'Download PDF ↓'],
+    ]
+    rows.forEach(([label, value], i) => {
+      const y = 500 + i * 68
+      ctx.fillStyle = '#6b6b6b'
+      ctx.font = '600 24px "DM Sans", sans-serif'
+      ctx.letterSpacing = '5px'
+      ctx.fillText(label, left, y)
+      ctx.letterSpacing = '0px'
+      ctx.fillStyle = '#1b1b1b'
+      ctx.font = '400 36px "DM Sans", sans-serif'
+      ctx.fillText(value, left + 230, y)
     })
   })
   const cardGroup = new THREE.Group()
@@ -384,7 +382,7 @@ function wallet() {
 
 // The cap: all the hats I wear. A scanned model (public/cap.glb), loaded in the background and
 // sized to sit where the cap goes, brim towards the front (+z).
-const CAP_LENGTH = 4.4
+const CAP_LENGTH = 6.0 // about 27 cm, brim to back
 const CAP_TURN = 0
 
 function cap() {
@@ -721,6 +719,8 @@ function laptop() {
     plane.rotation.y = turn
     g.add(plane)
   })
+  // a 13" laptop is about 30 × 21 cm (the student cards, 8.6 cm wide, set the scale)
+  g.scale.set(1.15, 1, 1.15)
   return tagged(g, 'tools', [0.6, 0.27, 1.85])
 }
 
