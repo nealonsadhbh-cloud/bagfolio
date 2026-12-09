@@ -81,25 +81,18 @@ const DETAILS = {
       Prototyping · CAD modelling · Rendering · Visual communication · User-centred design</p>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
   },
+  // a printed card: name and role at the top, the details set at the foot
   contact: {
     kicker: 'Business card',
-    title: 'Get in contact',
+    title: 'Sadhbh Nealon',
+    sub: 'Creative Technologist',
     body: `
-      <ul class="bag-note__contact">
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
-          <a href="mailto:${EMAIL}">${EMAIL}</a>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17M8 7.4v.1M11.5 17v-6.5M11.5 13.2c0-1.6 1-2.7 2.5-2.7s2.5 1 2.5 2.8V17"/></svg>
-          <a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/sadhbh-nealon</a>
-        </li>
-        <li>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 10.5v6.5M9.2 14.2 12 17l2.8-2.8"/></svg>
-          <a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf">Download CV (PDF)</a>
-        </li>
-      </ul>
-      <p class="bag-note__meta">Ireland · Open to relocation</p>`
+      <p class="bag-card__where">Ireland · Open to relocation</p>
+      <dl class="bag-card__details">
+        <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
+        <div><dt>LinkedIn</dt><dd><a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/sadhbh-nealon</a></dd></div>
+        <div><dt>CV</dt><dd><a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf">Download PDF ↓</a></dd></div>
+      </dl>`
   }
 }
 
