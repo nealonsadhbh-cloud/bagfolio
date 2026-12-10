@@ -1123,7 +1123,7 @@ designLayer.innerHTML = `
     <circle data-node="ar" r="3"></circle>
     <circle data-node="archive" r="3"></circle>
   </svg>
-  <div class="design-phase" aria-live="polite">01 / SYSTEM REVEAL</div>
+  <div class="design-phase" aria-live="polite">System reveal</div>
   <div class="design-annotation" data-anchor="leisure">
     <div class="design-annotation__inner">
       <div class="design-annotation__front">
@@ -1131,7 +1131,7 @@ designLayer.innerHTML = `
       <span class="design-annotation__icon design-annotation__icon--leisure" aria-hidden="true"></span>
       <span>Leisure Charm</span>
     </div>
-    <p class="design-annotation__subtitle">Commercial Work<br>Project Discovery</p>
+    <p class="design-annotation__subtitle">Commercial<br>Client work</p>
       </div>
       <div class="design-annotation__back" aria-hidden="true">
         <img class="design-annotation__image" src="/leisure-card-back.png" alt="Blender view of the Leisure charm on the bag">
@@ -1152,7 +1152,7 @@ designLayer.innerHTML = `
       </svg>
       <span>AR Glasses</span>
     </div>
-    <p class="design-annotation__subtitle">Spatial Computing &amp; Exploration</p>
+    <p class="design-annotation__subtitle">USK<br>AR glasses</p>
       </div>
       <div class="design-annotation__back design-annotation__back--pair" aria-hidden="true">
         <img class="design-annotation__image" src="/ar-card-solidworks.png" alt="SolidWorks view of the AR glasses frame">
@@ -1173,7 +1173,7 @@ designLayer.innerHTML = `
       </svg>
       <span>Archive Lock</span>
     </div>
-    <p class="design-annotation__subtitle">Archive Access<br>Hidden Work Revealed</p>
+    <p class="design-annotation__subtitle">Archive<br>Experiments</p>
       </div>
       <div class="design-annotation__back" aria-hidden="true">
         <img class="design-annotation__image" src="/archive-card-back.png" alt="SolidWorks view of the Archive lock">
@@ -1182,7 +1182,7 @@ designLayer.innerHTML = `
     <button class="design-annotation__trigger" type="button" aria-label="Flip Archive Lock card" aria-pressed="false" disabled></button>
   </div>
   <div class="design-system-map" aria-label="Portfolio interaction system">
-    <div class="design-system-map__eyebrow">Interaction system / 01</div>
+    <div class="design-system-map__eyebrow">Interaction system</div>
     <div class="design-system-map__steps">
       <span class="design-system-map__step">User</span>
       <span class="design-system-map__arrow" aria-hidden="true">↓</span>
@@ -1196,19 +1196,26 @@ designLayer.innerHTML = `
     </div>
   </div>
   <aside class="design-panel" id="design-panel" aria-labelledby="design-panel-title" aria-hidden="true" inert>
-    <button class="design-panel__close" type="button" aria-label="Close How I built this panel">×</button>
-    <div class="design-panel__eyebrow">Portfolio / interaction system</div>
+    <div class="design-panel__eyebrow">Portfolio · interaction system</div>
     <h1 id="design-panel-title">How I built this</h1>
     <p class="design-panel__question">Can a portfolio be explored rather than browsed?</p>
     <p class="design-panel__intro">Traditional portfolios separate work into disciplines.<br>Bagfolio uses a collectable object as an alternative information architecture.</p>
+    <section class="design-panel__section">
+      <h2>Decisions</h2>
+      <ol class="design-panel__decisions">
+        <li><strong>A bag, not a grid.</strong> Each project is a charm I'd actually carry, so the work is found by handling the object rather than scrolling a list.</li>
+        <li><strong>Charms that hang like charms.</strong> Each one swings as a damped pendulum with its own rhythm: bigger charms swing slower, and every charm swings harder the further the bag turns.</li>
+        <li><strong>The charms are the menu.</strong> Work turns them into labelled links, pinned to the 3D charms and kept clear of each other as the bag moves.</li>
+        <li><strong>Light enough for the web.</strong> The optimised model merges parts together, so the lock's shackle is found and split off in code at load, which is what lets it spring open.</li>
+      </ol>
+    </section>
     <section class="design-panel__section">
       <h2>Technical stack</h2>
       <dl class="design-panel__stack">
         <div><dt>SolidWorks</dt><dd>Object Design</dd></div>
         <div><dt>Blender</dt><dd>Asset Pipeline</dd></div>
         <div><dt>GLTF</dt><dd>Web Delivery</dd></div>
-        <div><dt>Three.js</dt><dd>Interaction Layer</dd></div>
-        <div><dt>Raycasting</dt><dd>Object Selection</dd></div>
+        <div><dt>Three.js</dt><dd>Interaction &amp; raycasting</dd></div>
       </dl>
     </section>
   </aside>
@@ -1216,7 +1223,6 @@ designLayer.innerHTML = `
 document.body.appendChild(designLayer)
 
 const designPanel = designLayer.querySelector('.design-panel')
-const designCloseButton = designLayer.querySelector('.design-panel__close')
 const designPhaseLabel = designLayer.querySelector('.design-phase')
 
 const designAnnotationRecords = Array.from(
@@ -1373,12 +1379,12 @@ function updateDesignReveal(now) {
 
   if (designMode) {
     const phase = designProgress < 0.34
-      ? '01 / SYSTEM REVEAL'
+      ? 'System reveal'
       : designProgress < 0.68
-        ? '02 / ARCHITECTURE OVERLAY'
+        ? 'Architecture overlay'
         : designProgress < 0.94
-          ? '03 / SYSTEM MAPPING'
-          : '04 / DESIGN NOTES'
+          ? 'System mapping'
+          : 'Design notes'
     designPhaseLabel.textContent = phase
   }
 
@@ -1452,10 +1458,6 @@ function updateDesignAnnotations() {
 
 designToggle.addEventListener('click', () => {
   setDesignMode(!designMode)
-})
-
-designCloseButton.addEventListener('click', () => {
-  setDesignMode(false)
 })
 
 window.addEventListener('keydown', (event) => {

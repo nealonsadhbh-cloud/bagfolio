@@ -658,9 +658,9 @@ body.design-mode .design-toggle{
 
 .design-system-map__steps{
   display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:2px;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px 7px;
 }
 
 .design-system-map__step{
@@ -671,10 +671,10 @@ body.design-mode .design-toggle{
 }
 
 .design-system-map__arrow{
-  margin-left:3px;
   color:#73d8ff;
   font-size:.72rem;
   line-height:1;
+  transform:rotate(-90deg);
 }
 
 .design-panel{
@@ -767,6 +767,25 @@ body.design-mode .design-toggle{
 
 .design-panel__stack{
   margin:12px 0 0;
+}
+
+.design-panel__decisions{
+  margin:12px 0 0;
+  padding:0;
+  list-style:none;
+  display:grid;
+  gap:11px;
+}
+
+.design-panel__decisions li{
+  color:rgba(230,244,251,.8);
+  font-size:.76rem;
+  line-height:1.6;
+}
+
+.design-panel__decisions strong{
+  color:#e6f6fd;
+  font-weight:600;
 }
 
 .design-panel__stack div{
