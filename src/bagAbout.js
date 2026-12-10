@@ -151,7 +151,7 @@ export function createAbout({ onBack } = {}) {
 
     <p class="bag-rummage" hidden>
       <span class="bag-rummage__line1">Perfect fit?</span>
-      <span class="bag-rummage__line2">Move &amp; click to inspect</span>
+      <span class="bag-rummage__line2"><span>Drag to rearrange</span><span>${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to inspect</span></span>
     </p>
   `
 

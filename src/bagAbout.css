@@ -393,6 +393,15 @@ body:not(.bag-story-inside) .bag-now-playing{
   letter-spacing:0;
 }
 
+/* two short lines, one per gesture: on a touch screen the second says "Tap" */
+.bag-rummage__line2 > span{
+  display:block;
+}
+
+.bag-rummage__line2 > span + span{
+  margin-top:4px;
+}
+
 .bag-rummage__line2{
   display:block;
   margin-top:6px;
