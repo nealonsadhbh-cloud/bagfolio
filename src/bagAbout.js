@@ -198,9 +198,11 @@ export function createAbout({ onBack } = {}) {
     rummage.classList.add('is-changing')
     setTimeout(() => {
       // the visitor has just made the bag their own, so it only needs naming. The type plays it
-      // out: "Fits in." quiet and upright, "Stands out." in italic. The line under it stays.
+      // out: "Fits in." quiet and upright, "Stands out." in italic. They've been dragging and
+      // clicking already, so the instructions under it go.
       rummage.querySelector('.bag-rummage__line1').innerHTML =
         '<span class="bag-rummage__fit">Fits in.</span> <span class="bag-rummage__out">Stands out.</span>'
+      rummage.querySelector('.bag-rummage__line2').hidden = true
       rummage.classList.remove('is-changing')
       rummage.classList.add('is-adapted')
     }, 350)
