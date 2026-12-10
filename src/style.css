@@ -231,6 +231,17 @@ body.design-mode .name-link {
   transition:opacity .2s ease, transform .2s ease;
 }
 
+.work-label.is-callout.is-up .work-label__kind{
+  top:auto;
+  bottom:100%;
+  transform:translate(-50%,-2px);
+}
+
+.work-label.is-callout.is-up.is-active .work-label__kind,
+.work-label.is-callout.is-up:focus-visible .work-label__kind{
+  transform:translate(-50%,-5px);
+}
+
 /* phones list the names under the bag; no hover there, so the name alone */
 .work-label.is-below .work-label__kind{
   display:none;

@@ -835,7 +835,7 @@ const WORK_CHARMS = [
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
   { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/ARGlasses.html#trivet' },
-  { id: 'archive', title: 'Archive', kind: 'Everything else', href: '/Archive.html' },
+  { id: 'archive', title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
 ]
 // which way each desktop tag sits from its charm (screen x, y; y down), chosen so neighbours don't
 // collide: the clip and keychain up and apart, the sunglasses out across the bag, and so on
@@ -1024,7 +1024,7 @@ function placeWorkLabels() {
       side.sort((a, b) => (left ? a.x - b.x : b.x - a.x))
       side.forEach(({ charm, x, y }, row) => {
         const labelTop = top + row * 46
-        charm.label.classList.remove('is-callout')
+        charm.label.classList.remove('is-callout', 'is-up')
         charm.label.classList.add('is-below')
         charm.label.classList.toggle('is-left', !left)
         charm.label.style.left = `${left ? margin : width - margin}px`
@@ -1072,6 +1072,8 @@ function placeWorkLabels() {
     placed.push(box)
     charm.label.classList.remove('is-below', 'is-left')
     charm.label.classList.add('is-callout')
+    // a tag sitting above its charm shows its description above too, so it never covers the charm
+    charm.label.classList.toggle('is-up', uy < -0.6)
     charm.label.style.left = `${box.cx}px`
     charm.label.style.top = `${box.cy}px`
     // the line stops where it meets the tag
