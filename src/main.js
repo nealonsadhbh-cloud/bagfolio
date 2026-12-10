@@ -803,7 +803,17 @@ document.body.appendChild(designToggle)
 // the About link under the name is the way in
 const aboutToggle = nameTag.querySelector('.name-about')
 // focus only comes back to the button for keyboard users (a mouse click has detail > 0)
-aboutToggle.addEventListener('click', (event) => bagStory.open({ opener: event.detail === 0 ? aboutToggle : null }))
+// from the Work view the camera first pulls back out to the whole bag, then About begins
+aboutToggle.addEventListener('click', (event) => {
+  const opener = event.detail === 0 ? aboutToggle : null
+  if (workView) {
+    if (workView.phase === 'leaving') return
+    afterWorkExit = () => bagStory.open({ opener })
+    leaveWorkView()
+    return
+  }
+  bagStory.open({ opener })
+})
 
 // CONTACT: the business card straight away, over the bag, with no trip inside
 const contactToggle = nameTag.querySelector('.name-contact')
@@ -824,6 +834,7 @@ workLink.addEventListener('click', (event) => {
     return
   }
   if (comhClicked) return
+  afterWorkExit = null
   enterWorkView()
 })
 
@@ -855,6 +866,7 @@ const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09, subz
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
+let afterWorkExit = null // what to do once the camera is back out, e.g. go on to About
 let workTimers = []
 
 const workLayer = document.createElement('div')
@@ -965,6 +977,9 @@ function finishWorkExit() {
   workLayer.hidden = true
   charmPrompt.classList.remove('is-away')
   designToggle.hidden = false
+  const next = afterWorkExit
+  afterWorkExit = null
+  next?.()
 }
 
 function chooseWorkCharm(id) {
@@ -1018,27 +1033,29 @@ function placeWorkLabels() {
   const middle = (bagLeft + bagRight) / 2
   const sides = [points.filter((p) => p.x < middle), points.filter((p) => p.x >= middle)]
 
-  // a phone has no room beside the bag, so the labels gather in the space under it, the left
-  // charms' labels on the left and the right charms' on the right, each line dropping to its label
+  // a phone has no room beside the bag, so the tags gather in rows under it, the left charms' on
+  // the left and the right charms' on the right. Each tag sits just inside its own line, the
+  // innermost charm's on the top row, so every line passes beside the tags above it, never through
   if (width < 600) {
-    const margin = 22
-    const top = Math.min(bagBottom + 26, height - 110 - 46 * Math.max(...sides.map((side) => side.length)))
+    const rowGap = 40
+    const rows = Math.max(...sides.map((side) => side.length))
+    const firstRow = Math.min(bagBottom + 34, height - 110 - rowGap * (rows - 1))
     sides.forEach((side, index) => {
       const left = index === 0
-      side.sort((a, b) => (left ? a.x - b.x : b.x - a.x))
+      side.sort((a, b) => (left ? b.x - a.x : a.x - b.x))
       side.forEach(({ charm, x, y }, row) => {
-        const labelTop = top + row * 46
+        const rowY = firstRow + row * rowGap
+        const endX = left ? x + 10 : x - 10
         charm.label.classList.remove('is-callout', 'is-up')
         charm.label.classList.add('is-below')
         charm.label.classList.toggle('is-left', !left)
-        charm.label.style.left = `${left ? margin : width - margin}px`
-        charm.label.style.top = `${labelTop}px`
-        const endX = left ? Math.min(Math.max(x, margin + 10), margin + 70) : Math.max(Math.min(x, width - margin - 10), width - margin - 70)
+        charm.label.style.left = `${endX}px`
+        charm.label.style.top = `${rowY}px`
         for (const line of [charm.halo, charm.line]) {
           line.setAttribute('x1', x)
           line.setAttribute('y1', y)
           line.setAttribute('x2', endX)
-          line.setAttribute('y2', labelTop)
+          line.setAttribute('y2', rowY)
         }
         charm.dot.setAttribute('cx', x)
         charm.dot.setAttribute('cy', y)

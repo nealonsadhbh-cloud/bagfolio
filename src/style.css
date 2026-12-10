@@ -213,7 +213,8 @@ body.design-mode .name-link {
 
 /* desktop: a tag centred where it sits beside its charm. The same solid cream with a fine dark
    outline whether it sits on the bag or the page, so the six read as one set */
-.work-label.is-callout{
+.work-label.is-callout,
+.work-label.is-below{
   align-items:center;
   transform:translate(-50%,-50%);
   padding:5px 10px 6px;
@@ -259,13 +260,13 @@ body.design-mode .name-link {
   display:none;
 }
 
-/* phones: the labels hang under the bag, from the top edge rather than the middle */
+/* phones: the same tags, in rows under the bag, each starting just beside the end of its line */
 .work-label.is-below{
-  transform:none;
+  transform:translateY(-50%);
 }
 
 .work-label.is-below.is-left{
-  transform:translateX(-100%);
+  transform:translate(-100%,-50%);
 }
 
 .work-label__title{
