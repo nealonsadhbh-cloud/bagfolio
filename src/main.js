@@ -818,6 +818,7 @@ workLink.addEventListener('click', (event) => {
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   if (!bagModel || designMode || designProgress > 0.001 || bagStory.active) return
   event.preventDefault()
+  if (event.detail > 0) workLink.blur()
   if (workView?.phase === 'open') {
     leaveWorkView()
     return
@@ -939,6 +940,7 @@ function enterWorkView() {
     if (name !== 'archive') swingCharm(name, swingFrom, 6, Math.sign(turned) || 1, strength)
   })
   workLayer.hidden = false
+  workLink.setAttribute('aria-current', 'page')
   workTimers = [
     setTimeout(() => {
       if (workView?.phase !== 'in') return
@@ -953,6 +955,7 @@ function leaveWorkView() {
   workTimers.forEach(clearTimeout)
   workView = { phase: 'out', at: performance.now() }
   workLayer.classList.remove('is-on')
+  workLink.removeAttribute('aria-current')
   highlightWorkCharm(null)
 }
 

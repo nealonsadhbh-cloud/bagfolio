@@ -116,9 +116,21 @@ canvas {
 }
 
 .name-link:hover,
-.name-link:focus-visible {
+.name-link:focus-visible,
+.name-link[aria-current="page"] {
   opacity: 1;
   text-decoration: underline;
+}
+
+/* keyboard focus gets a soft ring; a mouse click gets none */
+.name-link:focus {
+  outline: none;
+}
+
+.name-link:focus-visible {
+  outline: 1px solid rgba(34,32,28,.35);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 /* the links are spaced apart, so the dots between them aren't needed */
@@ -199,15 +211,15 @@ body.design-mode .name-link {
   transform:translate(-100%,-50%);
 }
 
-/* desktop: a tag centred where it sits beside its charm */
+/* desktop: a tag centred where it sits beside its charm. The same solid cream with a fine dark
+   outline whether it sits on the bag or the page, so the six read as one set */
 .work-label.is-callout{
   align-items:center;
   transform:translate(-50%,-50%);
   padding:5px 10px 6px;
-  background:rgba(243,240,234,.8);
-  -webkit-backdrop-filter:blur(6px);
-  backdrop-filter:blur(6px);
-  box-shadow:0 1px 4px rgba(0,0,0,.1);
+  border:1px solid rgba(34,32,28,.4);
+  background:#f3f0ea;
+  box-shadow:none;
 }
 
 /* just the name on the bag; what the project is appears under the tag on hover, without moving it */
