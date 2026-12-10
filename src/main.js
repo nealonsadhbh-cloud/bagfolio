@@ -1201,12 +1201,11 @@ designLayer.innerHTML = `
     <p class="design-panel__question">Can a portfolio be explored rather than browsed?</p>
     <p class="design-panel__intro">Traditional portfolios separate work into disciplines.<br>Bagfolio uses a collectable object as an alternative information architecture.</p>
     <section class="design-panel__section">
-      <h2>Decisions</h2>
+      <h2>Design principles</h2>
       <ol class="design-panel__decisions">
-        <li><strong>A bag, not a grid.</strong> Projects are charms, found by handling the bag.</li>
-        <li><strong>Charms that swing.</strong> Made to invite curiosity: every charm has its own micro-interaction, like the AR sunglasses' ski map before their page opens.</li>
-        <li><strong>Charms as the menu.</strong> Work zooms in on the charms and labels each one, for accessibility and quick scanning.</li>
-        <li><strong>About is in the bag.</strong> The view tilts to look down, the bag unzips, and the camera drops inside to the About page.</li>
+        <li><strong>Curiosity-led.</strong> Projects are charms; the bag invites you to explore rather than scroll a list.</li>
+        <li><strong>Surprise &amp; delight.</strong> Every charm has its own micro-interaction, like the AR sunglasses' ski map. About me unzips the bag to reveal things I really carry: rearrange them however you like, and click one for its story, like the cap that holds all the hats I've worn.</li>
+        <li><strong>Accessible navigation.</strong> Work zooms in on the charms and labels each one as a real link, so projects can be scanned at a glance, tabbed through or read aloud.</li>
       </ol>
     </section>
     <section class="design-panel__section">
