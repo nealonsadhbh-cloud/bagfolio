@@ -833,6 +833,19 @@ const WORK_CHARMS = [
   { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/ARGlasses.html#trivet' },
   { id: 'archive', title: 'Archive', kind: 'Everything else', href: '/Archive.html' },
 ]
+// which way each desktop tag sits from its charm (screen x, y; y down), chosen so neighbours don't
+// collide: the clip and keychain up and apart, the sunglasses out across the bag, and so on
+const WORK_CALLOUT_DIRECTION = {
+  subzero: [-1, -0.7],
+  keychain: [0.6, -1],
+  sunglasses: [1, 0.15],
+  archive: [-0.45, -1],
+  leisure: [-1, 0.45],
+  trivet: [1, 0.25],
+}
+const WORK_CALLOUT_GAP = 30
+// the bigger charms need their tag set further out, clear of the charm itself
+const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.035 }
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
@@ -1006,6 +1019,7 @@ function placeWorkLabels() {
       side.sort((a, b) => (left ? a.x - b.x : b.x - a.x))
       side.forEach(({ charm, x, y }, row) => {
         const labelTop = top + row * 46
+        charm.label.classList.remove('is-callout')
         charm.label.classList.add('is-below')
         charm.label.classList.toggle('is-left', !left)
         charm.label.style.left = `${left ? margin : width - margin}px`
@@ -1024,31 +1038,48 @@ function placeWorkLabels() {
     return
   }
 
-  const room = 150
-  const gap = 46
-  sides.forEach((side, index) => {
-    if (!side.length) return
-    const left = index === 0
-    const column = left ? Math.max(bagLeft - 28, room) : Math.min(bagRight + 28, width - room)
-    side.sort((a, b) => a.y - b.y)
-    let last = -Infinity
-    side.forEach((p) => { p.labelY = Math.max(p.y, last + gap); last = p.labelY })
-    const overflow = last - (height - 90)
-    if (overflow > 0) side.forEach((p) => { p.labelY -= overflow })
-    side.forEach(({ charm, x, y, labelY }) => {
-      charm.label.classList.remove('is-below')
-      charm.label.classList.toggle('is-left', left)
-      charm.label.style.left = `${column}px`
-      charm.label.style.top = `${labelY}px`
-      for (const line of [charm.halo, charm.line]) {
-        line.setAttribute('x1', x)
-        line.setAttribute('y1', y)
-        line.setAttribute('x2', column + (left ? 6 : -6))
-        line.setAttribute('y2', labelY)
-      }
-      charm.dot.setAttribute('cx', x)
-      charm.dot.setAttribute('cy', y)
-    })
+  // Desktop: each label is a small tag right beside its own charm, on a short line, set off in
+  // the direction that keeps it clear of the charms around it.
+  const placed = []
+  points.forEach(({ charm, x, y }) => {
+    const [dx, dy] = WORK_CALLOUT_DIRECTION[charm.id] ?? [x < middle ? -1 : 1, 0]
+    const length = Math.hypot(dx, dy)
+    const ux = dx / length
+    const uy = dy / length
+    charm.size ??= [charm.label.offsetWidth, charm.label.offsetHeight]
+    const [labelWidth, labelHeight] = charm.size
+    // from the charm to the edge of its tag, then on to the tag's middle
+    const extent = Math.min(
+      ux ? labelWidth / 2 / Math.abs(ux) : Infinity,
+      uy ? labelHeight / 2 / Math.abs(uy) : Infinity
+    )
+    let reach = WORK_CALLOUT_GAP + (WORK_CALLOUT_CLEAR[charm.id] ?? 0) * Math.min(width, height * 1.6)
+    let box
+    for (let tries = 0; tries < 12; tries++) {
+      const cx = THREE.MathUtils.clamp(x + ux * (reach + extent), labelWidth / 2 + 12, width - labelWidth / 2 - 12)
+      const cy = THREE.MathUtils.clamp(y + uy * (reach + extent), labelHeight / 2 + 12, height - labelHeight / 2 - 12)
+      box = { cx, cy, w: labelWidth, h: labelHeight }
+      const clash = placed.some((other) =>
+        Math.abs(other.cx - cx) < (other.w + labelWidth) / 2 + 6 && Math.abs(other.cy - cy) < (other.h + labelHeight) / 2 + 6)
+      if (!clash) break
+      reach += 14
+    }
+    placed.push(box)
+    charm.label.classList.remove('is-below', 'is-left')
+    charm.label.classList.add('is-callout')
+    charm.label.style.left = `${box.cx}px`
+    charm.label.style.top = `${box.cy}px`
+    // the line stops where it meets the tag
+    const endX = box.cx - ux * extent
+    const endY = box.cy - uy * extent
+    for (const line of [charm.halo, charm.line]) {
+      line.setAttribute('x1', x)
+      line.setAttribute('y1', y)
+      line.setAttribute('x2', endX)
+      line.setAttribute('y2', endY)
+    }
+    charm.dot.setAttribute('cx', x)
+    charm.dot.setAttribute('cy', y)
   })
 }
 
