@@ -826,7 +826,7 @@ workLink.addEventListener('click', (event) => {
 // one is labelled with its project and the view waits for the visitor to pick one (a charm or its
 // label) or step back out (Back, Escape, Work again, or a click away from the charms).
 const WORK_CHARMS = [
-  { id: 'keychain', title: 'Comh', kind: 'Exhibition', href: '/Comh.html' },
+  { id: 'keychain', title: 'Comh', kind: 'Exhibition &amp; selected artwork', href: '/Comh.html' },
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
