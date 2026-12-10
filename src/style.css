@@ -292,7 +292,7 @@ body.design-mode .name-link {
   color:#6b6760;
   cursor:pointer;
   pointer-events:auto;
-  transition:color .2s, transform .2s;
+  transition:color .2s;
 }
 
 .work-labels__back svg{
@@ -307,7 +307,6 @@ body.design-mode .name-link {
 .work-labels__back:hover,
 .work-labels__back:focus-visible{
   color:#22201c;
-  transform:rotate(90deg);
 }
 
 @media (max-width:600px){

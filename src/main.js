@@ -559,6 +559,9 @@ let archiveClicked = false
 let archiveClickedAt = 0
 let archiveNavigationScheduled = false
 let archiveLoop = null
+// in Work, the lock springs open while its tag or charm is hovered (0 shut, 1 open)
+let workLockOpen = 0
+let workLockTarget = 0
 let emrldClicked = false
 let comhClicked = false
 let comhClickedAt = 0
@@ -836,7 +839,7 @@ const WORK_CHARMS = [
 // which way each desktop tag sits from its charm (screen x, y; y down), chosen so neighbours don't
 // collide: the clip and keychain up and apart, the sunglasses out across the bag, and so on
 const WORK_CALLOUT_DIRECTION = {
-  subzero: [-1, -0.7],
+  subzero: [-1, -0.3],
   keychain: [0.6, -1],
   sunglasses: [1, 0.15],
   archive: [-0.45, -1],
@@ -845,7 +848,7 @@ const WORK_CALLOUT_DIRECTION = {
 }
 const WORK_CALLOUT_GAP = 30
 // the bigger charms need their tag set further out, clear of the charm itself
-const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09 }
+const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09, subzero: 0.04 }
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
@@ -900,7 +903,7 @@ function workAnchors() {
   return {
     keychain: centre(charmPivots.get('keychain')),
     sunglasses: new THREE.Vector3(-0.08, 0.096, 0.058),
-    subzero: new THREE.Vector3(-0.094, 0.158, 0.051),
+    subzero: new THREE.Vector3(-0.102, 0.169, 0.051),
     leisure: leisure && new THREE.Vector3(0.11, 0.141, leisure.z),
     trivet: centre(charmPivots.get('trivet')),
     archive: centre(charmPivots.get('archive')),
@@ -971,6 +974,7 @@ function chooseWorkCharm(id) {
 }
 
 function highlightWorkCharm(id) {
+  workLockTarget = id === 'archive' ? 1 : 0
   WORK_CHARMS.forEach((charm) => {
     const on = charm.id === id
     charm.label.classList.toggle('is-active', on)
@@ -2096,6 +2100,19 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   }
 
   // ARCHIVE
+
+  // Work view: the shackle lifts as Archive is hovered, the same move as the click on the bag
+  if (!archiveClicked && archiveLoop && (workLockOpen > 0 || workLockTarget > 0)) {
+    const ease = reducedMotion.matches ? 1 : 0.14
+    workLockOpen += (workLockTarget - workLockOpen) * ease
+    if (Math.abs(workLockTarget - workLockOpen) < 0.002) workLockOpen = workLockTarget
+    const open = THREE.MathUtils.smoothstep(workLockOpen, 0, 1)
+    archiveLoop.position.set(
+      0.105 + 0.0035 * open,
+      0.171 + 0.0055 * open,
+      0.056 - 0.0015 * open
+    )
+  }
 
   if (
     archiveClicked
