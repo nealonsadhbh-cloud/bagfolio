@@ -1204,9 +1204,9 @@ designLayer.innerHTML = `
       <h2>Decisions</h2>
       <ol class="design-panel__decisions">
         <li><strong>A bag, not a grid.</strong> Projects are charms, found by handling the bag.</li>
-        <li><strong>Charms that swing.</strong> Each hangs like a pendulum, with its own rhythm.</li>
-        <li><strong>Charms as the menu.</strong> In Work, the charms become the links.</li>
-        <li><strong>A lock that opens.</strong> The shackle is split from the model in code, so it can spring open.</li>
+        <li><strong>Charms that swing.</strong> Made to invite curiosity: every charm has its own micro-interaction, like the AR sunglasses' ski map before their page opens.</li>
+        <li><strong>Charms as the menu.</strong> Work zooms in on the charms and labels each one, for accessibility and quick scanning.</li>
+        <li><strong>About is in the bag.</strong> The view tilts to look down, the bag unzips, and the camera drops inside to the About page.</li>
       </ol>
     </section>
     <section class="design-panel__section">
