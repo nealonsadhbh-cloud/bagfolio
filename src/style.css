@@ -221,13 +221,14 @@ body.design-mode .name-link {
   background:rgba(243,240,234,.92);
   opacity:0;
   pointer-events:none;
-  transition:opacity .2s ease, transform .2s ease;
 }
 
+/* it fades in on hover but goes at once, so it never flashes up as the tags first appear */
 .work-label.is-callout.is-active .work-label__kind,
 .work-label.is-callout:focus-visible .work-label__kind{
   opacity:1;
   transform:translate(-50%,5px);
+  transition:opacity .2s ease, transform .2s ease;
 }
 
 /* phones list the names under the bag; no hover there, so the name alone */
