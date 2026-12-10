@@ -849,7 +849,8 @@ const WORK_CALLOUT_DIRECTION = {
 }
 const WORK_CALLOUT_GAP = 30
 // the bigger charms need their tag set further out, clear of the charm itself
-const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09, subzero: 0.04 }
+// Archive's tag sits higher, leaving room for its description to slot in under it, above the lock
+const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09, subzero: 0.04, archive: 0.03 }
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
@@ -1073,7 +1074,7 @@ function placeWorkLabels() {
     charm.label.classList.remove('is-below', 'is-left')
     charm.label.classList.add('is-callout')
     // a tag sitting above its charm shows its description above too, so it never covers the charm
-    charm.label.classList.toggle('is-up', uy < -0.6)
+    charm.label.classList.toggle('is-up', uy < -0.6 && charm.id !== 'archive')
     charm.label.style.left = `${box.cx}px`
     charm.label.style.top = `${box.cy}px`
     // the line stops where it meets the tag
