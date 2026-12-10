@@ -840,12 +840,12 @@ const WORK_CALLOUT_DIRECTION = {
   keychain: [0.6, -1],
   sunglasses: [1, 0.15],
   archive: [-0.45, -1],
-  leisure: [-1, 0.45],
+  leisure: [-1, 0.1],
   trivet: [1, 0.25],
 }
 const WORK_CALLOUT_GAP = 30
 // the bigger charms need their tag set further out, clear of the charm itself
-const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.035 }
+const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09 }
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
