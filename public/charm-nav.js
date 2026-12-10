@@ -4,15 +4,15 @@
 (function () {
   const ICONS = {
     // Experiences: the Comh keyring tag
-    '/Comh.html': '<rect x="5" y="9" width="14" height="10" rx="3"/><circle cx="12" cy="6" r="2.5"/><path d="M8.5 14h7"/>',
+    comh: '<rect x="5" y="9" width="14" height="10" rx="3"/><circle cx="12" cy="6" r="2.5"/><path d="M8.5 14h7"/>',
     // Product: the AR sunglasses
-    '/ARGlasses.html': '<path d="M3 10h18"/><path d="M4 10l.6 4.2A2.5 2.5 0 0 0 7.1 16.4H8a2.5 2.5 0 0 0 2.4-1.8L11 12.5"/><path d="M20 10l-.6 4.2a2.5 2.5 0 0 1-2.5 2.2H16a2.5 2.5 0 0 1-2.4-1.8L13 12.5"/>',
+    arglasses: '<path d="M3 10h18"/><path d="M4 10l.6 4.2A2.5 2.5 0 0 0 7.1 16.4H8a2.5 2.5 0 0 0 2.4-1.8L11 12.5"/><path d="M20 10l-.6 4.2a2.5 2.5 0 0 1-2.5 2.2H16a2.5 2.5 0 0 1-2.4-1.8L13 12.5"/>',
     // Commercial: the Leisure sun
-    '/Commercial.html': '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+    commercial: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
     // Archive: the lock
-    '/Archive.html': '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    archive: '<rect x="5.5" y="10.5" width="13" height="9.5" rx="1.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
     // About: the bag
-    '/about': '<path d="M4.5 10h15l-1.3 9.5H5.8z"/><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"/>',
+    about: '<path d="M4.5 10h15l-1.3 9.5H5.8z"/><path d="M8.5 10V8a3.5 3.5 0 0 1 7 0v2"/>',
   }
 
   const style = document.createElement('style')
@@ -34,7 +34,9 @@
   document.head.append(style)
 
   document.querySelectorAll('.project-nav a').forEach((link) => {
-    const icon = ICONS[link.getAttribute('href')]
+    // Netlify rewrites /Commercial.html to /commercial on the live site, so match either form
+    const page = (link.getAttribute('href') || '').toLowerCase().replace(/^\//, '').replace(/\.html$/, '')
+    const icon = ICONS[page]
     if (!icon || link.classList.contains('nav-home')) return
     link.classList.add('has-charm')
     link.insertAdjacentHTML('afterbegin',
