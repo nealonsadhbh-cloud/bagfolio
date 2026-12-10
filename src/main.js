@@ -1205,7 +1205,7 @@ designLayer.innerHTML = `
       <ol class="design-panel__decisions">
         <li><strong>Curiosity-led.</strong> Projects are charms; the bag invites you to explore rather than scroll a list.</li>
         <li><strong>Surprise &amp; delight.</strong> Every charm has its own micro-interaction, like the AR sunglasses' ski map. About me unzips the bag to reveal things I really carry: rearrange them however you like, and click one for its story, like the cap that holds all the hats I've worn.</li>
-        <li><strong>Accessible navigation.</strong> Work zooms in on the charms and labels each one as a real link, so projects can be scanned at a glance, tabbed through or read aloud.</li>
+        <li><strong>Accessible navigation.</strong> Work zooms in on the charms and labels each one as a real link, so projects can be scanned at a glance or viewed in depth.</li>
       </ol>
     </section>
     <section class="design-panel__section">
