@@ -381,7 +381,8 @@ promptStyle.innerHTML = `
   position:relative;
   display:inline-block;
   font-family:'Instrument Serif', Georgia, serif;
-  font-size:clamp(1.6rem, 2.2vw, 2.1rem);
+  /* a little above the "How I built this" pill, well below the name */
+  font-size:clamp(1.2rem, 1.45vw, 1.4rem);
   font-style:italic;
   font-weight:400;
   letter-spacing:0;
@@ -406,8 +407,8 @@ promptStyle.innerHTML = `
   position:absolute;
   top:50%;
   left:0;
-  width:56px;
-  height:64px;
+  width:40px;
+  height:46px;
   opacity:0;
   transform:translate(-50%,-50%) scale(.4);
   filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
@@ -435,9 +436,9 @@ promptStyle.innerHTML = `
 }
 
 .prompt-line2{
-  margin-top:6px;
+  margin-top:5px;
   font-family:'DM Sans', system-ui, sans-serif;
-  font-size:0.72rem;
+  font-size:0.64rem;
   font-weight:500;
   line-height:1.2;
   min-height:1.2em;
