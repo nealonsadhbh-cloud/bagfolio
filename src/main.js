@@ -791,7 +791,7 @@ designToggle.setAttribute('aria-controls', 'design-panel')
 designToggle.setAttribute('aria-expanded', 'false')
 designToggle.innerHTML = `
   <span class="design-toggle__icon" aria-hidden="true">◎</span>
-  <span>Behind the Design</span>
+  <span>How I built this</span>
 `
 document.body.appendChild(designToggle)
 
@@ -1185,9 +1185,9 @@ designLayer.innerHTML = `
     </div>
   </div>
   <aside class="design-panel" id="design-panel" aria-labelledby="design-panel-title" aria-hidden="true" inert>
-    <button class="design-panel__close" type="button" aria-label="Close Behind the Design panel">×</button>
+    <button class="design-panel__close" type="button" aria-label="Close How I built this panel">×</button>
     <div class="design-panel__eyebrow">Portfolio / interaction system</div>
-    <h1 id="design-panel-title">Behind the Design</h1>
+    <h1 id="design-panel-title">How I built this</h1>
     <p class="design-panel__question">Can a portfolio be explored rather than browsed?</p>
     <p class="design-panel__intro">Traditional portfolios separate work into disciplines.<br>Bagfolio uses a collectable object as an alternative information architecture.</p>
     <section class="design-panel__section">
@@ -1264,7 +1264,7 @@ function setDesignMode(enabled) {
     designToggle.setAttribute('aria-expanded', 'true')
     designToggle.innerHTML = `
       <span class="design-toggle__icon" aria-hidden="true">◎</span>
-      <span>Close design view</span>
+      <span>Close</span>
     `
   } else {
     controls.autoRotate = previousAutoRotate
@@ -1274,7 +1274,7 @@ function setDesignMode(enabled) {
     designToggle.setAttribute('aria-expanded', 'false')
     designToggle.innerHTML = `
       <span class="design-toggle__icon" aria-hidden="true">◎</span>
-      <span>Behind the Design</span>
+      <span>How I built this</span>
     `
   }
 }

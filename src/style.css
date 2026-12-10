@@ -342,56 +342,22 @@ body.design-mode .name-link {
   z-index:4001;
   display:flex;
   align-items:center;
-  gap:9px;
-  min-height:40px;
-  padding:10px 16px;
-  border:1px solid rgba(255,255,255,.75);
+  gap:7px;
+  min-height:32px;
+  padding:7px 13px;
+  /* a flat outline round the text: no fill, shadow or shine */
+  border:1px solid rgba(34,32,28,.22);
   border-radius:999px;
-  /* the same glassy pill as the bubble that marks the current page in the project menu */
-  background:rgba(255,255,255,.55);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
-  backdrop-filter:blur(24px) saturate(180%);
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,.05),
-    0 2px 6px rgba(0,0,0,.08),
-    0 10px 20px rgba(0,0,0,.05),
-    inset 0 1px 1px rgba(255,255,255,.95);
-  overflow:hidden;
-  color:#1a1a1a;
-  font:500 .8rem/1 'DM Sans',system-ui,sans-serif;
+  background:none;
+  color:#4a4740;
+  font:400 .74rem/1 'DM Sans',system-ui,sans-serif;
   cursor:pointer;
-  transition:color .35s ease,background .35s ease,border-color .35s ease,box-shadow .35s ease,transform .35s ease;
-}
-
-/* the soft shine across the top of the pill, as on the menu bubble */
-.design-toggle::before{
-  content:"";
-  position:absolute;
-  top:2px;
-  left:10px;
-  width:70%;
-  height:45%;
-  border-radius:999px;
-  background:linear-gradient(to bottom,rgba(255,255,255,.8),rgba(255,255,255,0));
-  pointer-events:none;
-}
-
-.design-toggle > span{
-  position:relative;
+  transition:color .25s ease,border-color .25s ease;
 }
 
 .design-toggle:hover{
-  background:rgba(255,255,255,.8);
-  box-shadow:
-    0 0 0 1px rgba(0,0,0,.07),
-    0 3px 8px rgba(0,0,0,.1),
-    0 12px 24px rgba(0,0,0,.07),
-    inset 0 1px 1px rgba(255,255,255,1);
-  transform:translateY(-1px);
-}
-
-.design-toggle:active{
-  transform:translateY(0);
+  border-color:rgba(34,32,28,.55);
+  color:#22201c;
 }
 
 .design-toggle[hidden]{
@@ -405,18 +371,13 @@ body.design-mode .name-link {
 }
 
 .design-toggle__icon{
-  font-size:1rem;
+  font-size:.85rem;
   line-height:.8;
 }
 
 body.design-mode .design-toggle{
-  border-color:rgba(135,218,255,.4);
-  background:rgba(5,25,48,.78);
+  border-color:rgba(135,218,255,.45);
   color:#c8f2ff;
-}
-
-body.design-mode .design-toggle::before{
-  opacity:.25;
 }
 
 .design-layer{
@@ -837,8 +798,8 @@ body.design-mode .charm-prompt{
   .design-toggle{
     top:16px;
     right:16px;
-    padding:9px 11px;
-    font-size:.59rem;
+    padding:7px 11px;
+    font-size:.66rem;
   }
 
   .design-phase{
