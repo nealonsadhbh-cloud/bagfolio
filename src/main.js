@@ -826,7 +826,7 @@ workLink.addEventListener('click', (event) => {
 // one is labelled with its project and the view waits for the visitor to pick one (a charm or its
 // label) or step back out (Back, Escape, Work again, or a click away from the charms).
 const WORK_CHARMS = [
-  { id: 'keychain', title: 'Comh', kind: 'Exhibition &amp; selected artwork', href: '/Comh.html' },
+  { id: 'keychain', title: 'Comh', kind: 'Exhibition &amp; art', href: '/Comh.html' },
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
@@ -862,7 +862,7 @@ workLayer.innerHTML = `
         <span class="work-label__kind">${kind}</span>
       </a>`).join('')}
   </nav>
-  <button class="work-labels__back" type="button">&larr; Back to the bag</button>
+  <button class="work-labels__back" type="button" aria-label="Close and go back to the bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 `
 workLayer.hidden = true
 document.body.append(workLayer)
