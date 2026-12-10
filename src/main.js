@@ -1203,10 +1203,10 @@ designLayer.innerHTML = `
     <section class="design-panel__section">
       <h2>Decisions</h2>
       <ol class="design-panel__decisions">
-        <li><strong>A bag, not a grid.</strong> Each project is a charm I'd actually carry, so the work is found by handling the object rather than scrolling a list.</li>
-        <li><strong>Charms that hang like charms.</strong> Each one swings as a damped pendulum with its own rhythm: bigger charms swing slower, and every charm swings harder the further the bag turns.</li>
-        <li><strong>The charms are the menu.</strong> Work turns them into labelled links, pinned to the 3D charms and kept clear of each other as the bag moves.</li>
-        <li><strong>Light enough for the web.</strong> The optimised model merges parts together, so the lock's shackle is found and split off in code at load, which is what lets it spring open.</li>
+        <li><strong>A bag, not a grid.</strong> Projects are charms, found by handling the bag.</li>
+        <li><strong>Charms that swing.</strong> Each hangs like a pendulum, with its own rhythm.</li>
+        <li><strong>Charms as the menu.</strong> In Work, the charms become the links.</li>
+        <li><strong>A lock that opens.</strong> The shackle is split from the model in code, so it can spring open.</li>
       </ol>
     </section>
     <section class="design-panel__section">
