@@ -266,7 +266,7 @@ function notebook() {
   const g = new THREE.Group()
   const W = 3.05
   const D = 4.25
-  const cloth = '#2a73c2'
+  const cloth = '#e3a0ad' // light pink linen (a shade deeper than it looks: the bag's light washes it out)
 
   // the knot sits in the upper half of the cover, above the band
   const knotAt = (w, h) => [w * 0.5, h * 0.33, w * 0.2]
@@ -275,7 +275,7 @@ function notebook() {
   const coverMap = canvasTexture(1024, coverH, (ctx, w, h) => {
     linenCanvas(ctx, w, h, cloth, 'rgba(255,255,255,.06)', 'rgba(0,0,0,.08)')
     const [x, y, s] = knotAt(w, h)
-    ctx.strokeStyle = 'rgba(0,20,60,.28)'
+    ctx.strokeStyle = 'rgba(120,40,60,.22)'
     trinityKnot(ctx, x, y, s, 30, 0)
   })
   const coverBump = canvasTexture(1024, coverH, (ctx, w, h) => {

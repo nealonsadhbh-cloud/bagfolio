@@ -584,13 +584,13 @@ body:not(.bag-story-inside) .bag-now-playing{
 .bag-note[data-material]:not([data-material='']) .bag-note__meta,
 .bag-note[data-material]:not([data-material='']) .bag-note__close{ color:var(--muted); }
 
-/* notebook: blue book cloth */
+/* notebook: light pink book cloth, so the writing on it is dark */
 .bag-note[data-material='cloth']{
-  --ink:#f6f1e4; --muted:#d3e2f3; --accent:#f3e3b8;
+  --ink:#3a2026; --muted:#6e4a52; --accent:#93334d;
   background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 90% at 30% 20%, #3381d0, #2a73c2 55%, #1f5d9f);
+    repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120,40,60,.06) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 30% 20%, #f6d6db, #efc4cb 55%, #e2adb6);
 }
 
 /* cap: olive ripstop with its yellow grid */
