@@ -2,6 +2,32 @@
 // (or the bag itself) it came from. Loaded right after the nav, before the page's "load" handler
 // measures the links for the sliding bubble, so the bubble fits the wider links.
 (function () {
+  // INSIDE THE BAG'S PROJECT PANEL (?embed=1): the panel has its own title and close button, so this
+  // page's nav goes, and a link back to the bag or to another project is handed up to the panel
+  const embedded = window.self !== window.top && new URLSearchParams(window.location.search).has('embed')
+  if (embedded) {
+    document.documentElement.classList.add('is-embedded')
+    const embedStyle = document.createElement('style')
+    embedStyle.textContent = `
+      html.is-embedded .project-nav{ display:none !important; }
+      html.is-embedded body{ overflow-x:hidden; }
+    `
+    document.head.append(embedStyle)
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest?.('a[href]')
+      if (!link || link.target === '_blank' || event.metaKey || event.ctrlKey || event.shiftKey) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      // a jump within this page stays here
+      if (url.pathname === window.location.pathname && url.hash) return
+      event.preventDefault()
+      const home = /^\/(index\.html)?$/.test(url.pathname)
+      window.parent.postMessage(home
+        ? { type: 'bagfolio:close' }
+        : { type: 'bagfolio:open', href: url.pathname + url.hash }, window.location.origin)
+    })
+  }
+
   const ICONS = {
     // Experiences: the Comh keyring tag
     comh: '<rect x="5" y="9" width="14" height="10" rx="3"/><circle cx="12" cy="6" r="2.5"/><path d="M8.5 14h7"/>',

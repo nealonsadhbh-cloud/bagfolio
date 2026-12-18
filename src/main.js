@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createBagStory } from './bagStory.js'
+import { createProjectPanel, projectFromHref } from './projectPanel.js'
 
 
 // SCENE
@@ -805,6 +806,7 @@ const aboutToggle = nameTag.querySelector('.name-about')
 // focus only comes back to the button for keyboard users (a mouse click has detail > 0)
 // from the Work view the camera first pulls back out to the whole bag, then About begins
 aboutToggle.addEventListener('click', (event) => {
+  projectPanel.close()
   const opener = event.detail === 0 ? aboutToggle : null
   if (workView) {
     if (workView.phase === 'leaving') return
@@ -818,6 +820,7 @@ aboutToggle.addEventListener('click', (event) => {
 // CONTACT: the business card straight away, over the bag, with no trip inside
 const contactToggle = nameTag.querySelector('.name-contact')
 contactToggle.addEventListener('click', (event) => {
+  projectPanel.close()
   bagStory.showDetail('contact', event.detail === 0 ? contactToggle : null)
 })
 
@@ -829,6 +832,7 @@ workLink.addEventListener('click', (event) => {
   if (!bagModel || designMode || designProgress > 0.001 || bagStory.active) return
   event.preventDefault()
   if (event.detail > 0) workLink.blur()
+  projectPanel.close()
   if (workView?.phase === 'open') {
     leaveWorkView()
     return
@@ -975,8 +979,10 @@ function finishWorkExit() {
   workView = null
   comhClicked = false
   workLayer.hidden = true
-  charmPrompt.classList.remove('is-away')
-  designToggle.hidden = false
+  if (!projectPanel.isOpen) {
+    charmPrompt.classList.remove('is-away')
+    designToggle.hidden = false
+  }
   const next = afterWorkExit
   afterWorkExit = null
   next?.()
@@ -985,12 +991,9 @@ function finishWorkExit() {
 function chooseWorkCharm(id) {
   const charm = WORK_CHARMS.find((c) => c.id === id)
   if (!charm || workView?.phase !== 'open') return
-  workView.phase = 'leaving'
-  highlightWorkCharm(id)
   if (charmPivots.has(id) && id !== 'archive') swayCharm(id)
-  workLayer.classList.add('is-chosen')
-  pageFade.classList.add('is-on')
-  setTimeout(() => { window.location.href = charm.href }, PAGE_FADE_TIME)
+  leaveWorkView()
+  goToProject(charm.href, 0)
 }
 
 function highlightWorkCharm(id) {
@@ -1121,6 +1124,78 @@ const pageFade = document.createElement('div')
 pageFade.className = 'page-fade'
 pageFade.setAttribute('aria-hidden', 'true')
 document.body.append(pageFade)
+
+// PROJECTS open over the bag (see projectPanel.js). Comh is a walk-through of its own, so its panel
+// is a doorway: Enter exhibition moves in on the keychain and fades into the exhibition page.
+const projectPanel = createProjectPanel({
+  onOpen: () => {
+    designToggle.hidden = true
+    charmPrompt.classList.add('is-away')
+  },
+  onClose: () => {
+    if (workView) return
+    designToggle.hidden = false
+    charmPrompt.classList.remove('is-away')
+  },
+  onEnterExhibition: () => {
+    projectPanel.dismiss()
+    startComhZoom()
+    setTimeout(() => {
+      pageFade.classList.add('is-on')
+      setTimeout(() => { window.location.href = '/Comh.html' }, PAGE_FADE_TIME)
+    }, reducedMotion.matches ? 0 : COMH_ZOOM_TIME - 400)
+  },
+})
+
+// each charm plays its own little move first, then its project opens; once the panel is up the
+// charms are a menu beside it, so a second charm swaps the project at once
+const PROJECT_OPEN_DELAY = 700
+function goToProject(href, delay = PROJECT_OPEN_DELAY) {
+  const id = projectFromHref(href)
+  if (!id) {
+    window.location.href = href
+    return
+  }
+  const go = () => {
+    resetCharmClicks()
+    projectPanel.open(id)
+  }
+  if (projectPanel.isOpen || reducedMotion.matches || delay === 0) go()
+  else setTimeout(go, Math.min(delay, PROJECT_OPEN_DELAY))
+}
+
+// back to the bag at rest, ready for the next charm
+function resetCharmClicks() {
+  leisureClicked = false
+  emrldClicked = false
+  subzeroClicked = false
+  sunglassesClicked = false
+  trivetClicked = false
+  archiveClicked = false
+  archiveNavigationScheduled = false
+  arHud.style.opacity = '0'
+  archiveLoop?.position.set(0.105, 0.171, 0.056)
+  carabinerParts.forEach((part) => {
+    if (part.material) part.material.emissiveIntensity = 0
+  })
+}
+
+// on a wide screen the bag slides over into the space beside the panel
+let panelShift = 0
+function updatePanelShift() {
+  const wide = window.innerWidth >= 900
+  const target = projectPanel.isOpen && wide ? 1 : 0
+  panelShift += (target - panelShift) * (reducedMotion.matches ? 1 : 0.09)
+  if (Math.abs(target - panelShift) < 0.001) panelShift = target
+  const width = window.innerWidth
+  const height = window.innerHeight
+  if (panelShift > 0) {
+    const panelWidth = Math.min(780, width * 0.58)
+    camera.setViewOffset(width, height, (panelWidth / 2) * panelShift, 0, width, height)
+  } else if (camera.view?.enabled) {
+    camera.clearViewOffset()
+  }
+}
 
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return
@@ -1887,20 +1962,14 @@ window.addEventListener(
         leisureClickedAt = performance.now()
         controls.autoRotate = false
 
-        setTimeout(() => {
-          window.location.href = '/Commercial.html'
-        }, 1600)
+        goToProject('/Commercial.html', 1600)
 
         return
       }
 
       if (isKeychainMesh(object.name)) {
-        startComhZoom()
-
-        setTimeout(() => {
-          window.location.href = '/Comh.html'
-        }, 2200)
-
+        swayCharm('keychain')
+        goToProject('/Comh.html', 0)
         return
       }
 
@@ -1914,7 +1983,7 @@ window.addEventListener(
         emrldClicked = true
         controls.autoRotate = false
 
-        window.location.href = '/ARGlasses.html#emrld'
+        goToProject('/ARGlasses.html#emrld')
 
         return
       }
@@ -1924,9 +1993,7 @@ window.addEventListener(
         subzeroClicked = true
         controls.autoRotate = false
 
-        setTimeout(() => {
-          window.location.href = '/SubZero.html'
-        }, 1800)
+        goToProject('/SubZero.html', 1800)
 
         return
       }
@@ -1952,15 +2019,8 @@ window.addEventListener(
         object.name.startsWith('Mesh005')
       ) {
 
-        startComhZoom()
-
-        setTimeout(
-          () => {
-            window.location.href =
-              '/Comh.html'
-          },
-          2200
-        )
+        swayCharm('keychain')
+        goToProject('/Comh.html', 0)
 
         return
       }
@@ -1983,12 +2043,7 @@ window.addEventListener(
 
   arHud.style.opacity = '1'
 
-  setTimeout(() => {
-
-    window.location.href =
-      '/ARGlasses.html'
-
-  }, 2500)
+  goToProject('/ARGlasses.html', 2500)
 
   return
 }
@@ -2003,11 +2058,7 @@ window.addEventListener(
 
         controls.autoRotate = false
 
-        setTimeout(() => {
-
-          window.location.href = '/ARGlasses.html#trivet'
-
-        }, 1800)
+        goToProject('/ARGlasses.html#trivet', 1800)
 
         return
       }
@@ -2153,9 +2204,7 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
     }
     if (progress === 1 && !archiveNavigationScheduled) {
       archiveNavigationScheduled = true
-      setTimeout(() => {
-        window.location.href = '/Archive.html'
-      }, 450)
+      goToProject('/Archive.html', 450)
     }
 
     camera.position.z -=
@@ -2238,6 +2287,7 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   }
 
   updateDesignReveal(performance.now())
+  updatePanelShift()
 
   if (bagModel && designProgress > 0.001) {
     camera.position.set(
