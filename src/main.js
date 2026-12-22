@@ -850,7 +850,7 @@ const WORK_CHARMS = [
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
-  { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/ARGlasses.html#trivet' },
+  { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/Trivet.html' },
   { id: 'archive', title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
 ]
 // which way each desktop tag sits from its charm (screen x, y; y down), chosen so neighbours don't
@@ -2100,7 +2100,7 @@ window.addEventListener(
 
         controls.autoRotate = false
 
-        goToProject('/ARGlasses.html#trivet', 1800)
+        goToProject('/Trivet.html', 1800)
 
         return
       }

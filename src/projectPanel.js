@@ -7,13 +7,13 @@ export const PROJECTS = {
   comh: { title: 'Comh', kind: 'Exhibition & art', href: '/Comh.html', exhibition: true },
   usk: { title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   emrld: { title: 'EMRLD', kind: 'Product', href: '/ARGlasses.html#emrld' },
-  trivet: { title: 'Trivet', kind: 'Product', href: '/ARGlasses.html#trivet' },
+  trivet: { title: 'Trivet', kind: 'Product', href: '/Trivet.html' },
   subzero: { title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   commercial: { title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
   archive: { title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
 }
 
-// the project an old page address stands for, e.g. '/ARGlasses.html#trivet' -> 'trivet'
+// the project an old page address stands for, e.g. '/ARGlasses.html#emrld' -> 'emrld'
 export function projectFromHref(href) {
   const match = Object.entries(PROJECTS).find(([, project]) => project.href === href)
   if (match) return match[0]

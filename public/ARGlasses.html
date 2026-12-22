@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>USK</title>
+<script>
+// Trivet has its own page now; links to its old place here still arrive
+if (location.hash === '#trivet') location.replace('/Trivet.html' + location.search)
+</script>
 
 <style>
 .project-nav{
@@ -351,68 +355,6 @@ body{
 
 }
 
-/* TRIVET SECTION */
-
-.trivet-section{
-  max-width:1200px;
-  margin:auto;
-  padding:0 6% 120px;
-}
-
-.trivet-logo{
-  display:flex;
-  justify-content:center;
-  margin-bottom:50px;
-}
-
-.trivet-logo img{
-  width:min(300px,70vw);
-  animation:bulge 5s ease-in-out infinite;
-}
-
-.trivet-description{
-  max-width:650px;
-  margin:0 auto 80px;
-  text-align:center;
-  line-height:1.9;
-}
-
-.trivet-image{
-  width:min(650px,100%);
-  display:block;
-  margin:0 auto 80px;
-  border-radius:8px;
-  box-shadow:0 20px 40px rgba(0,0,0,.15);
-}
-
-.trivet-info{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:40px;
-  max-width:900px;
-  margin:60px auto;
-  padding:0 6%;
-  text-align:center;
-}
-
-.trivet-info h3{
-  font-size:1rem;
-  font-weight:400;
-  margin-bottom:10px;
-  opacity:.7;
-}
-
-.trivet-info p{
-  line-height:1.6;
-}
-
-@media(max-width:900px){
-  .trivet-info{
-    grid-template-columns:1fr;
-    gap:30px;
-  }
-}
-
 </style>
 
 <style id="nav-phone">
@@ -673,50 +615,6 @@ window.addEventListener("load", () => {
     alt="EMRLD Detail"
     class="emrld-image"
   >
-
-</section>
-
-<section class="trivet-section" style="margin-top: 0px;" id="trivet">
-
-  <div class="trivet-logo">
-
-    <img
-      src="/trivet-logo.png"
-      alt="Trivet Logo"
-    >
-
-  </div>
-
-  <div style="display: flex; justify-content: center; gap: 40px; margin-bottom: 50px; flex-wrap: wrap;">
-    <img
-      src="/trivet-detail.png"
-      alt="Trivet Detail"
-      style="max-width: 450px; height: auto;"
-    >
-    <img
-      src="/trivet-packaging.png"
-      alt="Trivet Packaging"
-      style="max-width: 320px; height: auto;"
-    >
-  </div>
-
-  <div style="max-width: 520px; margin: 0 auto;">
-    <p class="trivet-description" style="text-align: left; margin-bottom: 15px;">
-
-      A decorative coaster inspired by the
-      triskele symbol, combining functional
-      surface protection with a contemporary
-      interpretation of Celtic visual language.
-
-    </p>
-
-    <img
-      src="/trivet-hero.png"
-      alt="Trivet Render"
-      class="trivet-image"
-      style="width: 100%; max-width: 380px; display: block; border-radius: 12px; margin-top: 60px;"
-    >
-  </div>
 
 </section>
 

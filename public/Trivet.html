@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Trivet</title>
+
+<style>
+.project-nav{
+    position:fixed;
+    top:30px;
+    left:30px;
+    z-index:1000;
+
+    display:flex;
+    align-items:center;
+    gap:4px;
+
+    height:55px;      /* ADD THIS */
+    padding:8px;
+
+    background:rgba(0,0,0,.14);
+
+    border-radius:999px;
+    overflow:hidden;
+
+    backdrop-filter:blur(10px);
+}
+
+.project-nav a{
+    position:relative;
+    z-index:2;
+
+    text-decoration:none;
+    color:#111;
+
+    font-size:.8rem;
+    line-height:1;    /* ADD THIS */
+
+    padding:12px 18px;
+
+    border-radius:999px;
+
+    transition:color .3s ease;
+}
+
+
+.project-nav a:hover{
+    color:#000;
+}
+
+.project-nav a.active{
+    background:none;
+}
+
+.nav-bubble{
+    position:absolute;
+    top:4px;
+    left:0;
+    z-index:1;
+
+    height:calc(100% - 8px);
+
+    background:rgba(255,255,255,.45);
+
+    backdrop-filter:
+        blur(24px)
+        saturate(180%);
+
+    -webkit-backdrop-filter:
+        blur(24px)
+        saturate(180%);
+
+    border-radius:999px;
+
+    border:1px solid rgba(255,255,255,.65);
+
+    box-shadow:
+        0 2px 6px rgba(0,0,0,.08),
+        0 10px 20px rgba(255,255,255,.15),
+        inset 0 1px 1px rgba(255,255,255,.95);
+
+    opacity:1;
+    filter:blur(0px);
+
+    transition:
+        left .55s cubic-bezier(.34,1.56,.64,1),
+        width .55s cubic-bezier(.34,1.56,.64,1),
+        transform .25s ease,
+        opacity .3s ease,
+        filter .3s ease;
+}
+
+.nav-bubble::before{
+    content:"";
+
+    position:absolute;
+
+    top:2px;
+    left:8px;
+
+    width:70%;
+    height:45%;
+
+    border-radius:999px;
+
+    background:
+    linear-gradient(
+        to bottom,
+        rgba(255,255,255,.75),
+        rgba(255,255,255,0)
+    );
+
+    pointer-events:none;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:#f6f7f8;
+  color:#111;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+@keyframes bulge{
+
+  0%{
+    transform:scale(1);
+  }
+
+  25%{
+    transform:
+      scaleX(1.03)
+      scaleY(.97);
+  }
+
+  50%{
+    transform:
+      scaleX(.98)
+      scaleY(1.04);
+  }
+
+  75%{
+    transform:
+      scaleX(1.02)
+      scaleY(.98);
+  }
+
+  100%{
+    transform:scale(1);
+  }
+
+}
+
+/* TRIVET */
+
+.trivet{
+  max-width:1200px;
+  margin:auto;
+  padding:150px 6% 60px;
+}
+
+.trivet-logo{
+  width:min(300px,70vw);
+  display:block;
+  margin:0 auto 60px;
+  animation:bulge 5s ease-in-out infinite;
+}
+
+.trivet-pair{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:40px;
+  margin-bottom:60px;
+}
+
+.trivet-pair img{
+  max-width:100%;
+  height:auto;
+}
+
+.trivet-detail{ width:450px; }
+.trivet-packaging{ width:320px; }
+
+.trivet-description{
+  max-width:520px;
+  margin:0 auto 60px;
+  line-height:1.9;
+}
+
+.trivet-render{
+  width:100%;
+  max-width:520px;
+  display:block;
+  margin:0 auto;
+  border-radius:12px;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+
+@media (max-width:600px){
+  .trivet{ padding-top:110px; }
+  /* the detail picture has clear space of its own around it */
+  .trivet-logo{ margin-bottom:10px; }
+  .trivet-pair{ gap:10px; }
+}
+
+/* over the bag there is no nav bar to clear */
+.is-embedded .trivet{ padding-top:60px; }
+
+@media (prefers-reduced-motion:reduce){
+  .trivet-logo{ animation:none; }
+}
+
+</style>
+
+<style id="nav-phone">
+/* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
+   it scrolls sideways rather than cutting items off. */
+@media (max-width:600px){
+  .project-nav{
+    top:14px;
+    left:12px;
+    max-width:calc(100vw - 24px);
+    height:46px;
+    padding:5px;
+    gap:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .project-nav::-webkit-scrollbar{ display:none; }
+  .project-nav a{
+    flex:none;
+    padding:10px 7px;
+    font-size:.68rem;
+  }
+}
+/* Home is a small house icon */
+.project-nav a.nav-home{
+  display:flex;
+  align-items:center;
+  padding:9px 16px;
+}
+.project-nav a.nav-home svg{
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+@media (max-width:600px){
+  .project-nav a.nav-home{ padding:8px 9px; }
+  .project-nav a.nav-home svg{ width:17px; height:17px; }
+}
+</style>
+</head>
+<script>
+
+function moveBubble(){
+
+    const active =
+    document.querySelector(".project-nav a.active");
+
+    const bubble =
+    document.querySelector(".nav-bubble");
+
+    if(!active || !bubble) return;
+
+    bubble.style.width =
+    (active.offsetWidth + 24) + "px";
+
+    bubble.style.left =
+    (active.offsetLeft - 12) + "px";
+}
+
+window.addEventListener("load", () => {
+
+    const bubble =
+    document.querySelector(".nav-bubble");
+
+    bubble.style.transition = "none";
+
+    moveBubble();
+
+    requestAnimationFrame(() => {
+
+        bubble.style.transition =
+        `left .55s cubic-bezier(.34,1.56,.64,1),
+         width .55s cubic-bezier(.34,1.56,.64,1),
+         transform .25s ease,
+         opacity .3s ease,
+         filter .3s ease`;
+
+    });
+
+    document
+    .querySelectorAll(".project-nav a")
+    .forEach(link => {
+
+        link.addEventListener("click", e => {
+
+            e.preventDefault();
+
+            bubble.style.opacity = "0.75";
+            bubble.style.filter = "blur(3px)";
+            bubble.style.transform = "scale(1.03)";
+
+            const targetWidth =
+            link.offsetWidth + 24;
+
+            bubble.style.width =
+            (targetWidth + 20) + "px";
+
+            bubble.style.left =
+            (link.offsetLeft - 12) + "px";
+
+            setTimeout(() => {
+
+                bubble.style.width =
+                targetWidth + "px";
+
+                bubble.style.opacity = "1";
+                bubble.style.filter = "blur(0px)";
+                bubble.style.transform = "scale(1)";
+
+            }, 300);
+
+            setTimeout(() => {
+
+                window.location.href =
+                link.href;
+
+            }, 650);
+
+        });
+
+    });
+
+});
+
+</script>
+<body>
+  <nav class="project-nav">
+
+  <span class="nav-bubble"></span>
+
+  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
+  <a href="/Comh.html">Experiences</a>
+  <a href="/ARGlasses.html" class="active">Product</a>
+  <a href="/Commercial.html">Commercial</a>
+  <a href="/Archive.html">Archive</a>
+  <a href="/about">About</a>
+
+</nav>
+<script src="/charm-nav.js"></script>
+
+<main class="trivet">
+
+  <img src="/trivet-logo.png" alt="Trivet" class="trivet-logo">
+
+  <div class="trivet-pair">
+    <img src="/trivet-detail.png" alt="Trivet Detail" class="trivet-detail">
+    <img src="/trivet-packaging.png" alt="Trivet Packaging" class="trivet-packaging">
+  </div>
+
+  <p class="trivet-description">
+    A decorative coaster inspired by the
+    triskele symbol, combining functional
+    surface protection with a contemporary
+    interpretation of Celtic visual language.
+  </p>
+
+  <img src="/trivet-hero.png" alt="Trivet Render" class="trivet-render">
+
+</main>
+
+<footer style="text-align: center; padding: 60px 20px; color: #888; font-size: 14px;">
+  Website made using: Blender . ThreeJS . Vite
+</footer>
+     
