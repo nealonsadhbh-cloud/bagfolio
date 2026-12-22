@@ -1021,9 +1021,8 @@ body.bag-story-inside .name-tag{
 }
 
 
-/* PROJECTS OVER THE BAG: a sheet beside the bag on wide screens, rising from the foot of a phone.
-   The bag stays in view (and clickable) beside it on a wide screen, so the charms keep working as
-   the menu; on a phone a light veil covers what's left of the bag and closes the sheet when tapped. */
+/* PROJECTS OVER THE BAG: a sheet beside the bag, or on a phone held upright, below it. The bag stays
+   in view and clickable either way, so its charms keep working as the menu. */
 .project-panel{
   position:fixed;
   inset:0;
@@ -1031,14 +1030,6 @@ body.bag-story-inside .name-tag{
   pointer-events:none;
 }
 .project-panel[hidden]{ display:none; }
-
-.project-panel__scrim{
-  position:absolute;
-  inset:0;
-  background:rgba(30,24,20,.18);
-  opacity:0;
-  transition:opacity .45s ease;
-}
 
 .project-panel__sheet{
   position:absolute;
@@ -1191,26 +1182,48 @@ body.bag-story-inside .name-tag{
 .project-panel__enter:hover,
 .project-panel__enter:focus-visible{ background:#000; }
 
-@media (max-width:899px){
-  .project-panel__scrim{ pointer-events:auto; }
-  .project-panel.is-on .project-panel__scrim{ opacity:1; }
+/* the line under the bag: what the charms do, or the project a charm opens */
+.bag-menu{
+  position:fixed;
+  left:0;
+  right:calc(min(780px, 58vw) + 14px);
+  bottom:44px;
+  z-index:1100;
+  text-align:center;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:.9rem;
+  line-height:1.4;
+  color:#6b6760;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s ease, color .2s;
+}
+.bag-menu.is-named{ color:#22201c; }
+.project-open .bag-menu{ opacity:1; }
+
+@media (max-width:899px) and (orientation:portrait){
   .project-panel__sheet{
-    top:auto;
+    top:36%;
     left:0;
     right:0;
     bottom:0;
     width:auto;
-    height:calc(100% - 96px);
-    height:calc(100dvh - 96px);
     border-radius:20px 20px 0 0;
     transform:translateY(calc(100% + 30px));
   }
-  .project-panel__head{ padding:12px 10px 10px 20px; }
+  .project-panel__head{ padding:10px 10px 8px 20px; }
   .project-panel__title{ font-size:1.6rem; }
   .project-panel__exhibition{ padding:20px 20px 28px; }
+  /* the bag has the strip to itself */
+  .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
+  .bag-menu{
+    right:0;
+    bottom:calc(64% + 10px);
+    font-size:.85rem;
+  }
 }
 
 @media (prefers-reduced-motion:reduce){
   .project-panel__sheet,
-  .project-panel__scrim{ transition:none; }
+  .bag-menu{ transition:none; }
 }

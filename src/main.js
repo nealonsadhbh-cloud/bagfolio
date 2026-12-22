@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createBagStory } from './bagStory.js'
-import { createProjectPanel, projectFromHref } from './projectPanel.js'
+import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 
 
 // SCENE
@@ -1129,10 +1129,12 @@ document.body.append(pageFade)
 // is a doorway: Enter exhibition moves in on the keychain and fades into the exhibition page.
 const projectPanel = createProjectPanel({
   onOpen: () => {
+    document.body.classList.add('project-open')
     designToggle.hidden = true
     charmPrompt.classList.add('is-away')
   },
   onClose: () => {
+    document.body.classList.remove('project-open')
     if (workView) return
     designToggle.hidden = false
     charmPrompt.classList.remove('is-away')
@@ -1180,21 +1182,41 @@ function resetCharmClicks() {
   })
 }
 
-// on a wide screen the bag slides over into the space beside the panel
+// THE BAG AS MENU: while a project is open the bag settles face-on beside it (or, on a phone held
+// upright, in the strip above it) so every charm stays in reach
+const stackedPanel = window.matchMedia('(max-width: 899px) and (orientation: portrait)')
 let panelShift = 0
 function updatePanelShift() {
-  const wide = window.innerWidth >= 900
-  const target = projectPanel.isOpen && wide ? 1 : 0
+  const target = projectPanel.isOpen ? 1 : 0
   panelShift += (target - panelShift) * (reducedMotion.matches ? 1 : 0.09)
   if (Math.abs(target - panelShift) < 0.001) panelShift = target
   const width = window.innerWidth
   const height = window.innerHeight
   if (panelShift > 0) {
-    const panelWidth = Math.min(780, width * 0.58)
-    camera.setViewOffset(width, height, (panelWidth / 2) * panelShift, 0, width, height)
+    const across = stackedPanel.matches ? 0 : Math.min(780, width * 0.58) / 2
+    // the body of the bag, where the charms hang, rises to the middle of the strip
+    const up = stackedPanel.matches ? height * 0.53 : 0
+    camera.setViewOffset(width, height, across * panelShift, up * panelShift, width, height)
   } else if (camera.view?.enabled) {
     camera.clearViewOffset()
   }
+}
+
+// a line under the bag names the charm being pointed at, and otherwise says what the charms do
+const bagMenu = document.createElement('div')
+bagMenu.className = 'bag-menu'
+bagMenu.setAttribute('aria-hidden', 'true')
+document.body.append(bagMenu)
+const BAG_MENU_HINT = 'Pick another charm'
+bagMenu.textContent = BAG_MENU_HINT
+const CHARM_PROJECT = {
+  keychain: 'comh', sunglasses: 'usk', subzero: 'subzero', leisure: 'commercial', trivet: 'trivet', archive: 'archive',
+}
+function nameBagMenu(hit) {
+  const id = !hit ? null : hit.object.name === 'BézierCurve004' ? 'emrld' : CHARM_PROJECT[getCharmName(hit)]
+  const text = id ? PROJECTS[id].title : BAG_MENU_HINT
+  if (bagMenu.textContent !== text) bagMenu.textContent = text
+  bagMenu.classList.toggle('is-named', !!id)
 }
 
 window.addEventListener('pageshow', (event) => {
@@ -1836,6 +1858,7 @@ function resetCharmPrompt() {
 function clearCharmHover() {
   hoverPointer = null
   hoveredCharm = null
+  nameBagMenu(null)
   resetCharmPrompt()
   renderer.domElement.style.cursor = 'default'
 }
@@ -1854,6 +1877,7 @@ function updateCharmHover() {
   raycaster.setFromCamera(mouse, camera)
   const hit = raycaster.intersectObjects(scene.children, true)[0]
   const destination = hit ? getCharmDestination(hit) : null
+  nameBagMenu(destination ? hit : null)
   renderer.domElement.style.cursor = destination === 'Archive'
     ? 'url("/key-cursor.svg") 26 26, pointer'
     : destination ? 'pointer' : 'default'
@@ -1922,11 +1946,29 @@ window.addEventListener(
       camera
     )
 
-    const intersects =
+    let intersects =
       raycaster.intersectObjects(
         scene.children,
         true
       )
+
+    // the charms are small beside an open project, so a near miss still counts
+    if (projectPanel.isOpen && !(intersects[0] && getCharmDestination(intersects[0]))) {
+      search: for (const reach of [7, 14]) {
+        for (let turn = 0; turn < 8; turn++) {
+          const angle = turn * Math.PI / 4
+          raycaster.setFromCamera(new THREE.Vector2(
+            mouse.x + Math.cos(angle) * reach * 2 / window.innerWidth,
+            mouse.y + Math.sin(angle) * reach * 2 / window.innerHeight
+          ), camera)
+          const near = raycaster.intersectObjects(scene.children, true)
+          if (near[0] && getCharmDestination(near[0])) {
+            intersects = near
+            break search
+          }
+        }
+      }
+    }
 
     if (workView) {
       if (workView.phase !== 'open') return
@@ -2119,7 +2161,8 @@ if (bagModel && (!promptStarted || hoveredCharm !== 'archive') && !archiveClicke
 if (bagModel && designProgress <= 0.001 && !comhClicked) {
   bagModel.rotation.y =
     Math.sin(idleTime) *
-    (Math.PI * 0.25)
+    (Math.PI * 0.25) *
+    (1 - 0.85 * panelShift)
 }
 
 if (bagModel) {

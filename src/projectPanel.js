@@ -33,7 +33,6 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
   root.className = 'project-panel'
   root.hidden = true
   root.innerHTML = `
-    <div class="project-panel__scrim"></div>
     <section class="project-panel__sheet" role="dialog" aria-modal="false" aria-labelledby="project-panel-title">
       <header class="project-panel__head">
         <div class="project-panel__titles">
@@ -171,7 +170,6 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
   })
 
   closeButton.addEventListener('click', close)
-  root.querySelector('.project-panel__scrim').addEventListener('click', close)
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && current !== null) close()
   })
