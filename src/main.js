@@ -850,6 +850,7 @@ const WORK_CHARMS = [
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
+  { id: 'cord', title: 'EMRLD', kind: 'Product', href: '/EMRLD.html' },
   { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/Trivet.html' },
   { id: 'archive', title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
 ]
@@ -862,6 +863,7 @@ const WORK_CALLOUT_DIRECTION = {
   archive: [-0.45, -1],
   leisure: [-1, 0.1],
   trivet: [1, 0.25],
+  cord: [1, -0.35],
 }
 const WORK_CALLOUT_GAP = 30
 // the bigger charms need their tag set further out, clear of the charm itself
@@ -925,6 +927,7 @@ function workAnchors() {
     subzero: new THREE.Vector3(-0.102, 0.169, 0.051),
     leisure: leisure && new THREE.Vector3(0.11, 0.141, leisure.z),
     trivet: centre(charmPivots.get('trivet')),
+    cord: new THREE.Vector3(0.122, 0.18, 0.052),
     archive: centre(charmPivots.get('archive')),
   }
 }
@@ -1211,9 +1214,10 @@ const BAG_MENU_HINT = 'Pick another charm'
 bagMenu.textContent = BAG_MENU_HINT
 const CHARM_PROJECT = {
   keychain: 'comh', sunglasses: 'usk', subzero: 'subzero', leisure: 'commercial', trivet: 'trivet', archive: 'archive',
+  cord: 'emrld',
 }
 function nameBagMenu(hit) {
-  const id = !hit ? null : hit.object.name === 'BézierCurve004' ? 'emrld' : CHARM_PROJECT[getCharmName(hit)]
+  const id = hit ? CHARM_PROJECT[getCharmName(hit)] : null
   const text = id ? PROJECTS[id].title : BAG_MENU_HINT
   if (bagMenu.textContent !== text) bagMenu.textContent = text
   bagMenu.classList.toggle('is-named', !!id)
@@ -1790,8 +1794,15 @@ loader.load(
 function isLeisureHit(hit) {
   if (!bagModel || hit.object !== leisureCharm) return false
   const position = bagModel.worldToLocal(hit.point.clone())
-  return position.x > 0.085 && position.x < 0.135 &&
+  return position.x > 0.085 && position.x < 0.126 &&
     position.y > 0.12 && position.y < 0.162
+}
+
+// The green cord shares a mesh with the Leisure sun and the keychain's ring: the ring is on the
+// bag's other side, so what's left on this side is the cord.
+function isCordHit(hit) {
+  if (!bagModel || hit.object.name !== 'Torus009' || isLeisureHit(hit)) return false
+  return bagModel.worldToLocal(hit.point.clone()).x > 0.08
 }
 
 function isSubzeroHit(hit) {
@@ -1817,8 +1828,8 @@ function isSunglassesHit(hit) {
 function getCharmDestination(hit) {
   if (isLeisureHit(hit)) return 'Commercial'
   const name = hit.object.name
+  if (isCordHit(hit)) return 'Product'
   if (isKeychainMesh(name)) return 'Experiences'
-  if (name === 'BézierCurve004') return 'Product'
   if (isSubzeroHit(hit)) return 'Commercial'
   if (isSunglassesHit(hit)) return 'Product'
   if (name === 'Lock_Body' || name === 'Тело1-1') return 'Archive'
@@ -1829,12 +1840,12 @@ function getCharmDestination(hit) {
 function getCharmName(hit) {
   if (isLeisureHit(hit)) return 'leisure'
   const name = hit.object.name
+  if (isCordHit(hit)) return 'cord'
   if (isKeychainMesh(name)) return 'keychain'
   if (isSubzeroHit(hit)) return 'subzero'
   if (isSunglassesHit(hit)) return 'sunglasses'
   if (name === 'Lock_Body' || name === 'Тело1-1') return 'archive'
   if (name === 'Triskele_2' || name === 'Тело3-1') return 'trivet'
-  if (name === 'BézierCurve004') return 'leisure'
   return null
 }
 
@@ -2009,24 +2020,17 @@ window.addEventListener(
         return
       }
 
-      if (isKeychainMesh(object.name)) {
-        swayCharm('keychain')
-        goToProject('/Comh.html', 0)
+      // EMRLD: the green cord
+      if (isCordHit(intersects[0])) {
+        emrldClicked = true
+        controls.autoRotate = false
+        goToProject('/EMRLD.html')
         return
       }
 
-      // EMRLD
-
-      if (
-        object.name === 'BézierCurve004'
-      ) {
-
-        console.log('EMRLD CLICKED - GREEN THREAD')
-        emrldClicked = true
-        controls.autoRotate = false
-
-        goToProject('/ARGlasses.html#emrld')
-
+      if (isKeychainMesh(object.name)) {
+        swayCharm('keychain')
+        goToProject('/Comh.html', 0)
         return
       }
 
