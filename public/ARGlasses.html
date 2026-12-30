@@ -188,7 +188,7 @@ if (moved) location.replace(moved + location.search)
 <main class="usk">
 
     <section class="usk-hero">
-      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted loop playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
+      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
       <p class="usk-hud" aria-hidden="true"><b>200 m</b><span>then left</span></p>
       <img class="usk-logo" src="/usk-logo-trim.png" alt="USK">
       <h1>Navigate without looking down.</h1>
@@ -203,26 +203,25 @@ if (moved) location.replace(moved + location.search)
         <p class="usk-turn">Left in 200 m</p>
         <p class="usk-note">Your route, shown inside the lens as you move.</p>
       </div>
-      <button class="usk-play" type="button" hidden aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
-    </section>
-
-    <section class="usk-pair">
-      <img src="/usk/front.jpg" width="1920" height="1080" alt="The glasses from the front, lit from behind">
-      <img src="/usk/side.jpg" width="1440" height="1080" alt="The glasses from the side">
+      <button class="usk-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </section>
 
     <section class="usk-people">
       <img src="/usk/portrait.jpg" width="1040" height="1300" loading="lazy" alt="A woman smiling in glasses with amber lenses">
+      <div class="usk-rider">
+        <video src="/usk/snowboarder.mp4" poster="/usk/snowboarder.jpg" width="1104" height="864" muted loop playsinline preload="metadata" aria-label="A snowboarder in amber-lensed USK glasses, riding across an open slope below a line of mountains"></video>
+        <button class="usk-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+      </div>
       <figure>
         <img src="/usk/print.jpg" width="1200" height="900" loading="lazy" alt="The glasses laid out on a 3D printer's plate">
-        <figcaption>Modelled in CAD, then 3D printed.</figcaption>
+        <figcaption>
+          <p>Designed in CAD and 3D printed to explore the form and fit of wearable navigation.</p>
+          <p>Live directions, directly in your field of view.</p>
+          <p>Hands-free navigation. No need to look down at your phone.</p>
+        </figcaption>
       </figure>
     </section>
 
-    <section class="usk-facts">
-      <p>Live directions, in your field of view.</p>
-      <p>Hands free. No stopping to check a phone.</p>
-    </section>
 
 </main>
 

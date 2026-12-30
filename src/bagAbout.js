@@ -23,7 +23,7 @@ const DETAILS = {
       <p class="bag-note__lead">I’m a <em>painter</em> who learned engineering, and a
       <em>designer</em> who builds with AI.</p>
       <ul class="bag-prints">
-        <li class="is-paint"><a href="/Comh.html#art"><img src="/about/paint.jpg" alt="Jude, an oil portrait">
+        <li class="is-paint"><a href="/?project=art"><img src="/about/paint.jpg" alt="Jude, an oil portrait">
           <b>I paint</b> <span>Jude, oil on canvas</span></a></li>
         <li class="is-worlds"><a href="/?project=comh"><img src="/about/worlds.jpg" alt="The Comh gallery, modelled in Blender">
           <b>I build worlds</b> <span>Comh, an exhibition you can walk through online</span></a></li>

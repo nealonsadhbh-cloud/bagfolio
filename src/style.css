@@ -1075,18 +1075,52 @@ body.bag-story-inside .name-tag{
   line-height:1.1;
   color:#4a463f;
 }
-.project-panel__full{
+.tour-button{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.tour-button svg{
+  width:15px;
+  height:15px;
+  flex:none;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.project-panel__tour{
+  min-height:44px;
+  padding:0 12px;
+  border:0;
+  border-radius:999px;
+  background:none;
   font-family:'DM Sans', system-ui, sans-serif;
   font-size:.85rem;
   color:#6b6760;
-  text-decoration:none;
-  padding:12px 10px;
-  border-radius:999px;
-  white-space:nowrap;
+  cursor:pointer;
+  transition:background .2s, color .2s;
 }
-.project-panel__full::after{ content:' \2197'; }
-.project-panel__full:hover,
-.project-panel__full:focus-visible{ color:#22201c; }
+.project-panel__tour:hover,
+.project-panel__tour:focus-visible{ background:#ebe6de; color:#22201c; }
+
+/* how far autoplay is through the open project */
+.project-panel__progress{
+  position:absolute;
+  inset:0 0 auto;
+  z-index:3;
+  height:2px;
+  background:#22201c;
+  transform:scaleX(0);
+  transform-origin:0 50%;
+  opacity:0;
+  transition:opacity .3s ease;
+  pointer-events:none;
+}
+.project-panel.is-touring .project-panel__progress{ opacity:.7; }
 
 .project-panel__close{
   display:grid;
@@ -1158,9 +1192,14 @@ body.bag-story-inside .name-tag{
   pointer-events:none;
 }
 .project-panel[data-project="usk"] .project-panel__head :is(a, button){ pointer-events:auto; }
-.project-panel[data-project="usk"] .project-panel__title{ color:#f1f8f9; }
-.project-panel[data-project="usk"] .project-panel__full{ color:#dfeef0; }
-.project-panel[data-project="usk"] .project-panel__full:is(:hover, :focus-visible){ color:#fff; }
+/* no words over the film: the title stays for screen readers only */
+.project-panel[data-project="usk"] .project-panel__titles{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+/* just the symbol here */
+.project-panel[data-project="usk"] .project-panel__tour{ margin-left:auto; padding:0; width:44px; justify-content:center; color:#f1f8f9; }
+.project-panel[data-project="usk"] .project-panel__tour span{ display:none; }
+.project-panel[data-project="usk"] .project-panel__tour svg{ width:20px; height:20px; }
+.project-panel[data-project="usk"] .project-panel__tour:is(:hover, :focus-visible){ background:rgba(214,234,238,.2); color:#fff; }
+.project-panel[data-project="usk"] .project-panel__progress{ background:#ffb469; }
 .project-panel[data-project="usk"] .project-panel__close{ color:#f1f8f9; }
 .project-panel[data-project="usk"] .project-panel__close:is(:hover, :focus-visible){ background:rgba(214,234,238,.2); color:#fff; }
 
@@ -1184,6 +1223,22 @@ body.bag-story-inside .name-tag{
 }
 .project-panel__enter:hover,
 .project-panel__enter:focus-visible{ background:#000; }
+
+/* the thread between the open project's charm and its window */
+.charm-thread{
+  position:fixed;
+  inset:0;
+  z-index:1201;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .15s ease;
+}
+.charm-thread.is-on{ opacity:1; transition:opacity .6s ease .1s; }
+.charm-thread path{ fill:none; stroke:rgba(34,32,28,.6); stroke-width:1; }
+.charm-thread path.is-halo{ stroke:rgba(243,240,234,.6); stroke-width:3; }
+.charm-thread circle{ fill:#f3f0ea; stroke:#22201c; stroke-width:1.25; }
 
 /* the line under the bag: what the charms do, or the project a charm opens */
 .bag-menu{
@@ -1221,6 +1276,11 @@ body.bag-story-inside .name-tag{
   .bag-menu{
     right:0;
     bottom:calc(64% + 10px);
+    z-index:1202;
+    width:fit-content;
+    margin:0 auto;
+    padding:0 8px;
+    background:#f3f0ea;
     font-size:.85rem;
   }
 }

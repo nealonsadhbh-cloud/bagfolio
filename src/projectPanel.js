@@ -5,6 +5,7 @@
 
 export const PROJECTS = {
   comh: { title: 'Comh', kind: '', href: '/Comh.html', exhibition: true },
+  art: { title: 'Art', kind: '', href: '/Art.html' },
   // these pages open on their own logo, so the panel says what the thing is instead of its name
   usk: { title: 'USK', heading: 'AR glasses', kind: '', href: '/ARGlasses.html' },
   emrld: { title: 'EMRLD', heading: 'Composter', kind: '', href: '/EMRLD.html' },
@@ -29,7 +30,7 @@ function embedSrc(href) {
 
 const OPEN_TIME = 520
 
-export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) {
+export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick, onTouch } = {}) {
   const root = document.createElement('div')
   root.className = 'project-panel'
   root.hidden = true
@@ -40,11 +41,12 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
           <span class="project-panel__kind"></span>
           <h2 class="project-panel__title" id="project-panel-title"></h2>
         </div>
-        <a class="project-panel__full" target="_self">Full page</a>
+        <button class="tour-button project-panel__tour" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
         <button class="project-panel__close" type="button" aria-label="Close and go back to the bag">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </header>
+      <div class="project-panel__progress" aria-hidden="true"></div>
       <div class="project-panel__body">
         <iframe class="project-panel__frame" title="Project" loading="eager"></iframe>
         <div class="project-panel__exhibition" hidden>
@@ -78,7 +80,8 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
   const sheet = root.querySelector('.project-panel__sheet')
   const kind = root.querySelector('.project-panel__kind')
   const title = root.querySelector('.project-panel__title')
-  const full = root.querySelector('.project-panel__full')
+  const tourButton = root.querySelector('.project-panel__tour')
+  const progress = root.querySelector('.project-panel__progress')
   let frame = root.querySelector('.project-panel__frame')
   const exhibition = root.querySelector('.project-panel__exhibition')
   const closeButton = root.querySelector('.project-panel__close')
@@ -92,7 +95,12 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
   function loadFrame(src) {
     const next = frame.cloneNode(false)
     next.addEventListener('load', () => {
-      if (next === frame) root.classList.remove('is-loading')
+      if (next !== frame) return
+      root.classList.remove('is-loading')
+      // the visitor taking hold of the page themselves pauses autoplay
+      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+        next.contentWindow.addEventListener(type, () => onTouch?.(), { passive: true })
+      }
     })
     next.setAttribute('src', src)
     frame.replaceWith(next)
@@ -110,7 +118,6 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
     kind.textContent = project.kind
     kind.hidden = !project.kind
     title.textContent = project.heading ?? project.title
-    full.href = project.href
     exhibition.hidden = !project.exhibition
     frame.hidden = !!project.exhibition
     if (!project.exhibition) {
@@ -150,6 +157,7 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
   // ADDRESS: opening pushes ?project=id, so Back closes the panel again
   function open(id, options) {
     if (!PROJECTS[id]) return
+    if (!options?.tour) onPick?.()
     if (current === id) return
     const url = `/?project=${id}`
     const state = history.state
@@ -204,6 +212,10 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
     }
   })
 
+  for (const type of ['wheel', 'touchstart', 'pointerdown']) {
+    exhibition.addEventListener(type, () => onTouch?.(), { passive: true })
+  }
+
   // a shared link to a project opens it straight away over the bag
   const startId = new URLSearchParams(window.location.search).get('project')
   if (startId && PROJECTS[startId]) {
@@ -218,5 +230,14 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
     get current() { return current },
     get isOpen() { return current !== null },
     sheet,
+    root,
+    tourButton,
+    get isLoading() { return root.classList.contains('is-loading') },
+    // whatever scrolls in the open project: its page, or Comh's own panel
+    scroller() {
+      if (current === null) return null
+      return PROJECTS[current].exhibition ? exhibition : frame.contentDocument?.scrollingElement ?? null
+    },
+    setProgress(share) { progress.style.transform = `scaleX(${share})` },
   }
 }

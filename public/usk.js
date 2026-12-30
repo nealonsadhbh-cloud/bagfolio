@@ -1,12 +1,12 @@
 // THE FILM plays while it is on screen and has its own button. If animations are turned off on the
-// computer it waits for the button.
+// computer it waits for the button, unless it is a quiet loop that always plays.
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z'
 const PAUSE_ICON = 'M9 6v12M15 6v12'
-function playOnScreen(box, name) {
+function playOnScreen(box, name, always = false) {
   const film = box.querySelector('video')
   const button = box.querySelector('.usk-play')
   const still = matchMedia('(prefers-reduced-motion:reduce)')
-  let wanted = !still.matches
+  let wanted = always || !still.matches
   let seen = false
   function show() {
     button.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the ${name}`)
@@ -18,7 +18,9 @@ function playOnScreen(box, name) {
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; show() }, { threshold: .2 }).observe(box)
   button.hidden = false
   button.addEventListener('click', () => { wanted = !wanted; show() })
-  still.addEventListener('change', () => { wanted = !still.matches; show() })
+  still.addEventListener('change', () => { wanted = always || !still.matches; show() })
+  // a film that doesn't loop goes back to its first picture and waits there for the button
+  film.addEventListener('ended', () => { wanted = false; film.currentTime = 0; show() })
   return film
 }
 
@@ -28,20 +30,20 @@ function playOnScreen(box, name) {
   const hero = document.querySelector('.usk-hero')
   const hud = hero.querySelector('.usk-hud')
   const metres = hud.querySelector('b')
-  const HUD_FROM = 5.3, HUD_TO = 9.2   // seconds into the film
+  const HUD_FROM = 5.3, HUD_TO = 7.8   // seconds into the film
   const film = playOnScreen(hero, 'film')
   function tick() {
     const t = film.currentTime
     hud.classList.toggle('is-on', t > HUD_FROM && t < HUD_TO)
-    metres.textContent = `${Math.round((200 - Math.max(0, t - HUD_FROM) * 32) / 10) * 10} m`
+    metres.textContent = `${Math.round((200 - Math.max(0, t - HUD_FROM) * 50) / 10) * 10} m`
     if (!film.paused) requestAnimationFrame(tick)
   }
   film.addEventListener('play', () => requestAnimationFrame(tick))
 })();
 
 // IN THE LENS: soft ripples of cold and heat rolling in from above and below, with film grain.
-// They only move while on screen. If animations are turned off on the computer nothing moves by
-// itself, but the button still plays them.
+// They move whenever they are on screen, and the button stops them. If animations are turned off on
+// the computer they still roll, but slower and without the flickering grain.
 (() => {
   const box = document.querySelector('.usk-lens')
   const canvas = box.querySelector('canvas')
@@ -49,7 +51,7 @@ function playOnScreen(box, name) {
   const still = matchMedia('(prefers-reduced-motion:reduce)')
 
   const turn = box.querySelector('.usk-turn')
-  const turns = ['Left in 200 m', 'Straight on', 'Right in 80 m']
+  const turns = ['Left in 200 m', 'Left in 150 m', 'Left in 100 m', 'Left in 50 m', 'Turn left', 'Straight on']
   if (!gl) return
 
   const shader = (type, source) => {
@@ -62,8 +64,8 @@ function playOnScreen(box, name) {
   gl.attachShader(program, shader(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'))
   gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `
     precision highp float;
-    uniform vec2 size; uniform float time, dpr;
-    float grain(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + mod(time, 7.) * 43.7) * 43758.5453); }
+    uniform vec2 size; uniform float time, dpr, flicker;
+    float grain(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + flicker * 43.7) * 43758.5453); }
     vec3 heat(float v){
       vec3 c = vec3(.035, .045, .05);
       c = mix(c, vec3(.02, .36, .38), smoothstep(.04, .36, v));
@@ -77,7 +79,7 @@ function playOnScreen(box, name) {
       float x = (uv.x - .5) * wide;
       float y = abs(uv.y - .5) * 2.;            // 0 in the middle, 1 at the top and bottom
       float r = length(vec2(x * .95, 1.35 - y)); // rings centred just past each edge
-      float wave = .5 + .5 * cos(r * 21. + time * .9);
+      float wave = .5 + .5 * cos(r * 21. + time * 1.5);
       float near = smoothstep(1.12, .3, r);      // strongest at the edges, gone by the words
       float v = near * (.3 + .92 * wave) * (1. - .35 * smoothstep(.2, .95, abs(x)));
       v *= smoothstep(.12, .55, y);
@@ -92,10 +94,10 @@ function playOnScreen(box, name) {
   gl.enableVertexAttribArray(gl.getAttribLocation(program, 'p'))
   gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0)
   const at = (name) => gl.getUniformLocation(program, name)
-  const size = at('size'), time = at('time'), dpr = at('dpr')
+  const size = at('size'), time = at('time'), dpr = at('dpr'), flicker = at('flicker')
 
   let raf = 0
-  let playing = !still.matches
+  let playing = true
   let clock = 1, last = 0
   let seen = false
   function draw(now) {
@@ -106,20 +108,18 @@ function playOnScreen(box, name) {
     gl.uniform2f(size, w, h)
     gl.uniform1f(dpr, ratio)
     // the clock only runs while playing, so pausing holds the ripples where they are
-    if (playing && last) clock += Math.min(now - last, 100) / 1000
+    if (playing && last) clock += Math.min(now - last, 100) / 1000 * (still.matches ? .6 : 1)
     last = playing ? now : 0
     gl.uniform1f(time, clock)
+    gl.uniform1f(flicker, still.matches ? 1 : clock % 7)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     raf = seen && playing ? requestAnimationFrame(draw) : 0
   }
   const start = () => { if (!raf) raf = requestAnimationFrame(draw) }
-  // Auto-play when in view: intersection observer with auto-play enabled
-  new IntersectionObserver(([entry]) => { 
+  new IntersectionObserver(([entry]) => {
     seen = entry.isIntersecting
-    if (seen) {
-      playing = !still.matches
-      start()
-    }
+    last = 0
+    if (seen) start()
   }).observe(box)
   new ResizeObserver(start).observe(box)
 
@@ -127,19 +127,21 @@ function playOnScreen(box, name) {
   function setPlaying(on) {
     playing = on
     last = 0
-    if (!button.hasAttribute('aria-hidden')) {
-      button.setAttribute('aria-label', on ? 'Pause the animation' : 'Play the animation')
-      button.querySelector('path').setAttribute('d', on ? PAUSE_ICON : PLAY_ICON)
-    }
+    button.setAttribute('aria-label', on ? 'Pause the animation' : 'Play the animation')
+    button.querySelector('path').setAttribute('d', on ? PAUSE_ICON : PLAY_ICON)
     start()
   }
   button.addEventListener('click', () => setPlaying(!playing))
-  still.addEventListener('change', () => setPlaying(!still.matches))
-  
+  button.hidden = false
+  setPlaying(true)
+
   let n = 0
   setInterval(() => {
     if (!seen || !playing) return
     n = (n + 1) % turns.length
     turn.textContent = turns[n]
-  }, 3200)
+  }, 1700)
 })()
+
+// the snowboarder, riding on a loop beside the portrait
+playOnScreen(document.querySelector('.usk-rider'), 'snowboarder', true)

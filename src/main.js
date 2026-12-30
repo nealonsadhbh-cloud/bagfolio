@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { createBagStory } from './bagStory.js'
 import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
+import { createTour } from './tour.js'
 
 
 // SCENE
@@ -63,9 +64,8 @@ nameTag.innerHTML = `
   <nav class="name-subtitle name-links" aria-label="Main">
     <button class="name-link name-about" type="button">About</button>
     <span class="name-links__dot" aria-hidden="true">·</span>
-    <a class="name-link name-work" href="/comh">Work</a>
-    <span class="name-links__dot" aria-hidden="true">·</span>
     <button class="name-link name-contact" type="button">Contact</button>
+    <button class="name-link name-tour tour-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
   </nav>
 `
 
@@ -612,6 +612,7 @@ let subzeroClicked = false
 let archiveTimer = 0
 
 let leisureCharm = null
+let horseCharm = null
 let lockShackle = null
 let zipper = null
 let emrldRope = null
@@ -646,7 +647,7 @@ let lastIdleUpdate = performance.now()
 
 const charmSways = new Map()
 const charmPivots = new Map()
-const charmNames = ['leisure', 'keychain', 'subzero', 'archive', 'sunglasses', 'trivet']
+const charmNames = ['leisure', 'keychain', 'subzero', 'archive', 'sunglasses', 'trivet', 'horse']
 const charmSwayDuration = 3
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -660,7 +661,7 @@ function swayCharm(name, duration = charmSwayDuration) {
 // second), so it reads as gentle rather than jittery.
 // swings a second, by how long each charm hangs (the model's pivots only cover part of some charms,
 // so these are set by eye): the long keychain slowest, the small ring charm fastest
-const CHARM_SWING_HZ = { keychain: 1.0, sunglasses: 1.1, subzero: 1.25, trivet: 1.35, leisure: 1.45 }
+const CHARM_SWING_HZ = { keychain: 1.0, sunglasses: 1.1, horse: 1.3, subzero: 1.25, trivet: 1.35, leisure: 1.45 }
 const CHARM_SWING_DAMPING = 0.8 // about a sixth of the first swing is left after 2.4 seconds
 const charmSwingHz = (name) => CHARM_SWING_HZ[name] ?? 1.25
 
@@ -825,29 +826,13 @@ contactToggle.addEventListener('click', (event) => {
   bagStory.showDetail('contact', event.detail === 0 ? contactToggle : null)
 })
 
-// WORK: the camera moves in on the charms, which are the projects, then the Comh
-// page opens at its virtual exhibition. A plain link when the zoom can't play.
-const workLink = nameTag.querySelector('.name-work')
-workLink.addEventListener('click', (event) => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  if (!bagModel || designMode || designProgress > 0.001 || bagStory.active) return
-  event.preventDefault()
-  if (event.detail > 0) workLink.blur()
-  projectPanel.close()
-  if (workView?.phase === 'open') {
-    leaveWorkView()
-    return
-  }
-  if (comhClicked) return
-  afterWorkExit = null
-  enterWorkView()
-})
-
-// WORK: the charms are the menu. Work moves in on them, they swing as the bag settles, then each
+// WORK: (nothing opens this view at present: its link was taken off the page; enterWorkView() does)
+// the charms are the menu. Work moves in on them, they swing as the bag settles, then each
 // one is labelled with its project and the view waits for the visitor to pick one (a charm or its
 // label) or step back out (Back, Escape, Work again, or a click away from the charms).
 const WORK_CHARMS = [
-  { id: 'keychain', title: 'Comh', kind: 'Exhibition &amp; art', href: '/Comh.html' },
+  { id: 'keychain', title: 'Comh', kind: 'Exhibition', href: '/Comh.html' },
+  { id: 'horse', title: 'Art', kind: 'Paintings &amp; sculpture', href: '/Art.html' },
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
@@ -861,6 +846,7 @@ const WORK_CALLOUT_DIRECTION = {
   subzero: [-1, -0.3],
   keychain: [0.6, -1],
   sunglasses: [1, 0.15],
+  horse: [-1, 0.35],
   archive: [-0.45, -1],
   leisure: [-1, 0.1],
   trivet: [1, 0.25],
@@ -869,7 +855,7 @@ const WORK_CALLOUT_DIRECTION = {
 const WORK_CALLOUT_GAP = 30
 // the bigger charms need their tag set further out, clear of the charm itself
 // Archive's tag sits higher, leaving room for its description to slot in under it, above the lock
-const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, leisure: 0.09, subzero: 0.04, archive: 0.03 }
+const WORK_CALLOUT_CLEAR = { trivet: 0.07, sunglasses: 0.02, horse: 0.01, leisure: 0.09, subzero: 0.04, archive: 0.03 }
 const WORK_LABELS_AFTER = COMH_ZOOM_TIME + 250
 const WORK_OUT_TIME = 1100
 let workView = null // { phase: 'in' | 'open' | 'leaving' | 'out', at }
@@ -924,6 +910,7 @@ function workAnchors() {
   const leisure = centre(leisureCharm)
   return {
     keychain: centre(charmPivots.get('keychain')),
+    horse: centre(horseCharm),
     sunglasses: new THREE.Vector3(-0.08, 0.096, 0.058),
     subzero: new THREE.Vector3(-0.102, 0.169, 0.051),
     leisure: leisure && new THREE.Vector3(0.11, 0.141, leisure.z),
@@ -960,7 +947,6 @@ function enterWorkView() {
     if (name !== 'archive') swingCharm(name, swingFrom, 6, Math.sign(turned) || 1, strength)
   })
   workLayer.hidden = false
-  workLink.setAttribute('aria-current', 'page')
   workTimers = [
     setTimeout(() => {
       if (workView?.phase !== 'in') return
@@ -975,7 +961,6 @@ function leaveWorkView() {
   workTimers.forEach(clearTimeout)
   workView = { phase: 'out', at: performance.now() }
   workLayer.classList.remove('is-on')
-  workLink.removeAttribute('aria-current')
   highlightWorkCharm(null)
 }
 
@@ -1142,7 +1127,10 @@ window.addEventListener('bagfolio:project', ({ detail: href }) => {
 
 // PROJECTS open over the bag (see projectPanel.js). Comh is a walk-through of its own, so its panel
 // is a doorway: Enter exhibition moves in on the keychain and fades into the exhibition page.
+let tour = null
 const projectPanel = createProjectPanel({
+  onPick: () => tour?.stop(),
+  onTouch: () => tour?.pause(),
   onOpen: () => {
     document.body.classList.add('project-open')
     designToggle.hidden = true
@@ -1150,6 +1138,7 @@ const projectPanel = createProjectPanel({
   },
   onClose: () => {
     document.body.classList.remove('project-open')
+    tour?.stop()
     if (workView) return
     designToggle.hidden = false
     charmPrompt.classList.remove('is-away')
@@ -1161,6 +1150,21 @@ const projectPanel = createProjectPanel({
       pageFade.classList.add('is-on')
       setTimeout(() => { window.location.href = '/Comh.html' }, PAGE_FADE_TIME)
     }, reducedMotion.matches ? 0 : COMH_ZOOM_TIME - 400)
+  },
+})
+
+// AUTOPLAY (see tour.js), from the name's links or a project's own window
+tour = createTour({
+  panel: projectPanel,
+  buttons: [nameTag.querySelector('.name-tour'), projectPanel.tourButton],
+  begin: (go) => {
+    if (designMode || designProgress > 0.001 || bagStory.active || workView?.phase === 'leaving') return
+    if (!workView) return go()
+    // from Work the camera pulls back out first
+    if (workView.phase !== 'out') {
+      afterWorkExit = go
+      leaveWorkView()
+    }
   },
 })
 
@@ -1220,6 +1224,60 @@ function updatePanelShift() {
   }
 }
 
+// THE THREAD: a fine line runs from the open project's charm to the edge of its window, the same line
+// that ties each charm to its label in Work. It follows the bag as it turns, and glides across to the
+// next charm when another project is picked.
+const charmThread = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+charmThread.setAttribute('class', 'charm-thread')
+charmThread.setAttribute('aria-hidden', 'true')
+charmThread.innerHTML = '<path class="is-halo"></path><path></path><circle r="3"></circle><circle r="3"></circle>'
+document.body.append(charmThread)
+const [threadHalo, threadLine, threadStart, threadEnd] = charmThread.children
+const threadAt = new THREE.Vector3()
+const threadPoint = new THREE.Vector3()
+let threadAnchors = null
+let threadShown = false
+function updateCharmThread() {
+  const id = projectPanel.current
+  const charm = id && Object.keys(CHARM_PROJECT).find((name) => CHARM_PROJECT[name] === id)
+  if (!bagModel || !charm || panelShift < 0.6 || workView || bagStory.active) {
+    if (threadShown) charmThread.classList.remove('is-on')
+    threadShown = false
+    return
+  }
+  threadAnchors ??= workAnchors()
+  const local = threadAnchors[charm]
+  if (!local) return
+  if (!threadShown || reducedMotion.matches) threadAt.copy(local)
+  else threadAt.lerp(local, 0.12)
+  if (!threadShown) charmThread.classList.add('is-on')
+  threadShown = true
+  bagModel.updateMatrixWorld(true)
+  camera.updateMatrixWorld()
+  bagModel.localToWorld(threadPoint.copy(threadAt)).project(camera)
+  const x = (threadPoint.x + 1) / 2 * window.innerWidth
+  const y = (1 - threadPoint.y) / 2 * window.innerHeight
+  const sheet = projectPanel.sheet.getBoundingClientRect()
+  let endX = sheet.left
+  // it hangs down past the bottom of the bag, clear of the other charms, then across to the window
+  bagModel.localToWorld(threadPoint.set(threadAt.x, 0, threadAt.z)).project(camera)
+  const under = (1 - threadPoint.y) / 2 * window.innerHeight + 70
+  let endY = THREE.MathUtils.clamp(under - 20, sheet.top + 40, sheet.bottom - 40)
+  if (stackedPanel.matches) {
+    endX = THREE.MathUtils.clamp(x, sheet.left + 40, sheet.right - 40)
+    endY = sheet.top - 4
+  }
+  const path = stackedPanel.matches
+    ? `M${x} ${y}L${endX} ${endY}`
+    : `M${x} ${y}C${x} ${under + 20} ${x + (endX - x) * 0.35} ${under + 30} ${endX} ${endY}`
+  threadHalo.setAttribute('d', path)
+  threadLine.setAttribute('d', path)
+  threadStart.setAttribute('cx', x)
+  threadStart.setAttribute('cy', y)
+  threadEnd.setAttribute('cx', endX)
+  threadEnd.setAttribute('cy', endY)
+}
+
 // a line under the bag names the charm being pointed at, and otherwise says what the charms do
 const bagMenu = document.createElement('div')
 bagMenu.className = 'bag-menu'
@@ -1229,7 +1287,7 @@ const BAG_MENU_HINT = 'Pick another charm'
 bagMenu.textContent = BAG_MENU_HINT
 const CHARM_PROJECT = {
   keychain: 'comh', sunglasses: 'usk', subzero: 'subzero', leisure: 'commercial', trivet: 'trivet', archive: 'archive',
-  cord: 'emrld',
+  cord: 'emrld', horse: 'art',
 }
 function nameBagMenu(hit) {
   const id = hit ? CHARM_PROJECT[getCharmName(hit)] : null
@@ -1603,12 +1661,54 @@ window.addEventListener('keydown', (event) => {
 const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
 
+// THE HORSE: one of the grazing horses from the sculpture "Straight From The Horses Mouth", hung as a
+// charm for the art projects. It has its own small file; if that fails the bag just goes without it.
+const horseReady = loader.loadAsync('/horse-charm.glb')
+  .then(({ scene: model }) => model.getObjectByProperty('isMesh', true))
+  .catch((error) => { console.warn('Horse charm not loaded', error); return null })
+
+const HORSE_TOP = new THREE.Vector3(-0.1115, 0.1635, 0.056) // the outer side of the carabiner
+const HORSE_SIZE = 0.025 // nose to tail, in the bag's own units
+function hangHorse(horse) {
+  // pale, like the sculpture, so it stands out against the dark leather
+  const ivory = new THREE.MeshStandardMaterial({ color: 0xe6dac4, roughness: 0.42, metalness: 0 })
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb9bbbd, roughness: 0.3, metalness: 0.9 })
+  const group = new THREE.Group()
+  group.name = 'Horse_group'
+  group.position.copy(HORSE_TOP)
+  const add = (geometry, material, name) => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = name
+    group.add(mesh)
+    return mesh
+  }
+  // a ring through the carabiner, then a short chain down to the horse's back
+  const LINKS = 4
+  const LINK_DROP = 0.0033
+  add(new THREE.TorusGeometry(0.0034, 0.0005, 10, 32), steel, 'Horse_ring').rotation.y = 0.9
+  for (let i = 0; i < LINKS; i++) {
+    const link = add(new THREE.TorusGeometry(0.0017, 0.00042, 8, 20), steel, 'Horse_link')
+    link.scale.y = 1.3
+    link.position.y = -0.0048 - i * LINK_DROP
+    link.rotation.y = i % 2 ? 0.2 : Math.PI / 2
+  }
+  const drop = 0.0048 + (LINKS - 1) * LINK_DROP + 0.0012
+  horseCharm = add(horse.geometry, ivory, 'Horse_charm')
+  horseCharm.scale.setScalar(HORSE_SIZE)
+  // the back, midway along, is .344 of its length above its middle
+  horseCharm.position.set(-0.004, -drop - 0.344 * HORSE_SIZE, 0)
+  horseCharm.rotation.y = -0.18
+  bagModel.add(group)
+}
+
 
 loader.load(
 
   '/bag.glb',
 
-  (gltf) => {
+  async (gltf) => {
+
+    const horse = await horseReady
 
     bagModel = gltf.scene
 
@@ -1772,12 +1872,14 @@ loader.load(
       bagModel
     )
 
+    if (horse) hangHorse(horse)
     bagModel.updateMatrixWorld(true)
     ;[
       ['keychain', 'Plastic001'],
       ['archive', 'Lock_Body'],
       ['sunglasses', 'Sunglasses_leg-1001'],
-      ['trivet', 'Triskele_2']
+      ['trivet', 'Triskele_2'],
+      ['horse', 'Horse_group']
     ].forEach(([name, objectName]) => {
       const object = bagModel.getObjectByName(objectName)
       if (object) addCharmPivot(name, object)
@@ -1809,7 +1911,7 @@ loader.load(
 )
 // the meshes the charms are made of, which the drawing keeps in colour
 function isCharmMesh(name) {
-  return isKeychainMesh(name) || /^(Sunglasses|Lock_Body|Triskele_2|Torus009|BézierCurve004|Тело[13]-1)/.test(name) ||
+  return name.startsWith('Horse_') || isKeychainMesh(name) || /^(Sunglasses|Lock_Body|Triskele_2|Torus009|BézierCurve004|Тело[13]-1)/.test(name) ||
     name.includes('Carabiner') || name.includes('Latch')
 }
 
@@ -1852,6 +1954,7 @@ function isSunglassesHit(hit) {
 function getCharmDestination(hit) {
   if (isLeisureHit(hit)) return 'Commercial'
   const name = hit.object.name
+  if (name.startsWith('Horse_')) return 'Art'
   if (isCordHit(hit)) return 'Product'
   if (isKeychainMesh(name)) return 'Experiences'
   if (isSubzeroHit(hit)) return 'Commercial'
@@ -1864,6 +1967,7 @@ function getCharmDestination(hit) {
 function getCharmName(hit) {
   if (isLeisureHit(hit)) return 'leisure'
   const name = hit.object.name
+  if (name.startsWith('Horse_')) return 'horse'
   if (isCordHit(hit)) return 'cord'
   if (isKeychainMesh(name)) return 'keychain'
   if (isSubzeroHit(hit)) return 'subzero'
@@ -2049,6 +2153,13 @@ window.addEventListener(
         emrldClicked = true
         controls.autoRotate = false
         goToProject('/EMRLD.html')
+        return
+      }
+
+      // ART: the horse
+      if (object.name.startsWith('Horse_')) {
+        swayCharm('horse')
+        goToProject('/Art.html')
         return
       }
 
@@ -2381,6 +2492,7 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   }
 
   updateDesignAnnotations()
+  updateCharmThread()
 
   const beside = window.innerWidth - Math.min(780, window.innerWidth * 0.58) + 10
   bagSketch.render(bagModel, stackedPanel.matches
