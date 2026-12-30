@@ -1045,18 +1045,26 @@
   text-transform:uppercase;
 }
 
-/* card holder: the business card inside it. A plain printed card: no tilt, wide margins,
-   name and role at the top left, the details set in a labelled block at the foot. */
+/* card holder: the business card inside it. A printed card on warm ivory stock, in a business
+   card's proportions: who on the left, how to get in touch on the right. */
 .bag-note[data-material='business']{
-  --ink:#1b1b1b; --muted:#6b6b6b; --accent:#1b1b1b;
-  width:min(36rem, 100%);
-  aspect-ratio:1.75;
-  padding:3rem 3.25rem 2.75rem;
-  background:#fdfdfb;
+  --ink:#221d19; --muted:#6f655c; --accent:#221d19;
+  width:min(37rem, 100%);
+  aspect-ratio:1.85;
+  padding:0 2.75rem;
+  /* the paper's tooth, only just there */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 .5 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)' opacity='.3'/%3E%3C/svg%3E"),
+    linear-gradient(165deg, #faf5ea, #f4eddf);
+  border:1px solid #ddd2bf;
   border-radius:3px;
-  box-shadow:0 1px 0 rgba(0,0,0,.04), 0 1.5rem 3.5rem rgba(0,0,0,.35);
-  display:flex;
-  flex-direction:column;
+  /* a lit top edge, the card's thickness, then the shadow it throws */
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 1px 1px rgba(40,25,12,.25), 0 14px 32px rgba(20,10,4,.3);
+  display:grid;
+  grid-template-columns:1fr auto;
+  grid-template-rows:auto auto auto;
+  align-content:center;
+  column-gap:2rem;
   text-align:left;
   transform:translateY(12px) scale(.97);
 }
@@ -1070,73 +1078,62 @@
 }
 
 .bag-note[data-material='business'] .bag-note__close{
-  top:1rem;
-  right:1rem;
-  font-size:1.35rem;
+  top:.6rem;
+  right:.6rem;
+  font-size:1.25rem;
+}
+
+.bag-note[data-material='business'] .bag-note__title,
+.bag-note[data-material='business'] .bag-note__sub,
+.bag-card__where{
+  grid-column:1;
 }
 
 .bag-note[data-material='business'] .bag-note__title{
   margin:0;
   font-family:'Instrument Serif', Georgia, serif;
   font-weight:400;
-  font-size:2.1rem;
+  font-size:2.35rem;
   letter-spacing:0;
   line-height:1;
+  white-space:nowrap;
 }
 
 .bag-note[data-material='business'] .bag-note__sub{
-  margin:.45rem 0 0;
-  font-size:.78rem;
+  margin:.6rem 0 0;
+  font-size:.7rem;
   font-weight:500;
   letter-spacing:.16em;
   text-transform:uppercase;
 }
 
-/* the body fills the card, so the details sit at its foot */
+/* the lines inside take their own places on the card */
 .bag-note[data-material='business'] .bag-note__body{
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  margin-top:.35rem;
+  display:contents;
 }
 
-.bag-card__where{
-  margin:0 !important;
-  font-size:.82rem;
+.bag-note[data-material='business'] .bag-card__where{
+  margin:.5rem 0 0;
+  font-size:.8rem;
   color:var(--muted);
 }
 
-.bag-card__details{
-  margin:auto 0 0;
-  padding-top:2rem;
+.bag-note[data-material='business'] .bag-card__details{
+  grid-column:2;
+  grid-row:1 / 4;
+  align-self:center;
   display:grid;
-  gap:.55rem;
-  font-size:.92rem;
-}
-
-.bag-card__details div{
-  display:grid;
-  grid-template-columns:5.5rem 1fr;
-  align-items:baseline;
-}
-
-.bag-card__details dt{
-  font-size:.66rem;
-  font-weight:600;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-  color:var(--muted);
-}
-
-.bag-card__details dd{
+  gap:.6rem;
   margin:0;
-  min-width:0;
+  padding:0;
+  list-style:none;
+  font-size:.86rem;
+  line-height:1.4;
 }
 
 .bag-card__details a{
   color:inherit;
   text-decoration:none;
-  overflow-wrap:anywhere;
 }
 
 .bag-card__details a:hover,
@@ -1146,19 +1143,32 @@
   text-underline-offset:.25em;
 }
 
-@media (max-width: 560px){
+/* too narrow for two columns: still a card, with the details under the name */
+@media (max-width: 620px){
+  .bag-note[data-material='business']{
+    width:min(22rem, 100%);
+    aspect-ratio:1.5;
+    padding:0 1.6rem;
+    grid-template-columns:1fr;
+    grid-template-rows:none;
+  }
+
+  .bag-note[data-material='business'] .bag-note__title{ font-size:1.9rem; }
+  .bag-note[data-material='business'] .bag-note__sub{ margin-top:.45rem; font-size:.66rem; }
+  .bag-note[data-material='business'] .bag-card__where{ margin-top:.3rem; }
+
+  .bag-note[data-material='business'] .bag-card__details{
+    grid-column:1;
+    grid-row:auto;
+    gap:.3rem;
+    margin-top:1.1rem;
+  }
+}
+
+@media (max-width: 360px){
   .bag-note[data-material='business']{
     aspect-ratio:auto;
-    padding:2.25rem 1.75rem 2rem;
-  }
-
-  .bag-card__details div{
-    grid-template-columns:1fr;
-    gap:.1rem;
-  }
-
-  .bag-card__details{
-    gap:.9rem;
+    padding:1.6rem 1.4rem;
   }
 }
 

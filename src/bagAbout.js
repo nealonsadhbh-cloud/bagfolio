@@ -102,18 +102,18 @@ const DETAILS = {
       </dl>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
   },
-  // a printed card: name and role at the top, the details set at the foot
+  // a printed card: who on the left, how to get in touch on the right
   contact: {
     kicker: 'Business card',
     title: 'Sadhbh Nealon',
     sub: 'Creative Technologist',
     body: `
       <p class="bag-card__where">Ireland · Open to relocation</p>
-      <dl class="bag-card__details">
-        <div><dt>Email</dt><dd><a href="mailto:${EMAIL}">${EMAIL}</a></dd></div>
-        <div><dt>LinkedIn</dt><dd><a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/sadhbh-nealon</a></dd></div>
-        <div><dt>CV</dt><dd><a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf">Download PDF ↓</a></dd></div>
-      </dl>`
+      <ul class="bag-card__details">
+        <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
+        <li><a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/sadhbh-nealon</a></li>
+        <li><a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf">Download CV ↓</a></li>
+      </ul>`
   }
 }
 
@@ -329,7 +329,38 @@ export function createAbout({ onBack } = {}) {
   })
   nowPlaying.querySelector('.bag-now-playing__close').addEventListener('click', toggleSong)
 
-  function openDetail(key, opener) {
+  // OUT OF THE BAG: the business card slides up out of the bag's opening, tilts as it comes free,
+  // then comes forward and settles. mouth is where the opening is on the screen. The part still
+  // in the bag is clipped off along the opening.
+  let rising = []
+  function riseFrom(mouth) {
+    const box = note.getBoundingClientRect()
+    const scale = Math.min(0.62, (mouth.width * 0.62) / note.offsetWidth)
+    const height = note.offsetHeight * scale
+    const x = mouth.x - (box.left + box.width / 2)
+    const y = mouth.y - (box.top + box.height / 2) // the card's middle on the opening
+    const OUT = 0.86 // how much of the card shows before it leaves the bag
+    const pose = (shown, turn) => `translate(${x}px, ${y + height * (0.5 - shown)}px) rotate(${turn}deg) scale(${scale})`
+    const clip = (shown) => `inset(-80px -80px ${(1 - shown) * 100}% -80px)`
+    const timing = { duration: calm.matches ? 800 : 1250, fill: 'backwards' }
+    const free = 0.5
+    rising = [
+      note.animate([
+        { transform: pose(0, 0), clipPath: clip(0), easing: 'cubic-bezier(.3, 0, .3, 1)' },
+        { transform: pose(OUT, 0), clipPath: clip(OUT), offset: free, easing: 'cubic-bezier(.45, 0, .2, 1)' },
+        { transform: `translate(${x * 0.6}px, ${(y - height * 0.36) * 0.6}px) rotate(-4deg) scale(${scale + (1 - scale) * 0.4})`, clipPath: 'inset(-80px)', offset: 0.68, easing: 'cubic-bezier(.2, .6, .2, 1)' },
+        { transform: 'none', clipPath: 'inset(-80px)' }
+      ], timing),
+      // the bag stays bright and sharp until the card is out of it
+      layer.animate([
+        { opacity: 1, backgroundColor: 'rgba(12,7,5,0)', backdropFilter: 'blur(0px)' },
+        { opacity: 1, backgroundColor: 'rgba(12,7,5,0)', backdropFilter: 'blur(0px)', offset: free },
+        { opacity: 1, backgroundColor: 'rgba(12,7,5,.55)', backdropFilter: 'blur(3px)' }
+      ], timing)
+    ]
+  }
+
+  function openDetail(key, opener, mouth) {
     if (key === 'music') {
       toggleSong()
       return
@@ -360,10 +391,15 @@ export function createAbout({ onBack } = {}) {
     else note.style.removeProperty('--school')
     // only a keyboard opener gets focus back; after a click nothing should pop up on close
     lastOpener = opener ?? null
+    rising.forEach((animation) => animation.cancel())
+    rising = []
     layer.hidden = false
     note.scrollTop = 0
-    requestAnimationFrame(() => layer.classList.add('is-open'))
-    note.focus()
+    if (mouth) {
+      layer.classList.add('is-open')
+      riseFrom(mouth)
+    } else requestAnimationFrame(() => layer.classList.add('is-open'))
+    note.focus({ preventScroll: true })
   }
 
   function closeDetail() {
