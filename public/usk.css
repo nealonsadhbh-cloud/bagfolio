@@ -20,13 +20,13 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
 .usk-logo{
   position:absolute;
   top:50%;
-  left:clamp(60px, 10vw, 180px);
+  right:clamp(80px, 12vw, 240px);
   translate:0 -50%;
-  width:clamp(50px, 6vw, 80px);
+  width:clamp(80px, 10vw, 140px);
   height:auto;
-  filter:brightness(0) invert(1) drop-shadow(0 1px 4px rgba(0,0,0,.4));
+  filter:brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0,0,0,.6));
   z-index:10;
-  opacity:0.65;
+  opacity:0.95;
 }
 .usk-hero h1{
   position:absolute;
@@ -136,8 +136,8 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
 
 /* inside the bag's panel */
 html.is-embedded .usk-hero{ height:max(400px, min(82vh, 88vw)); }
-html.is-embedded .usk-logo{ top:50%; translate:0 -50%; left:clamp(50px, 8vw, 150px); right:auto; width:clamp(45px, 5vw, 75px); opacity:0.6; }
-html.is-embedded .usk-hero h1{ top:50%; translate:0 -50%; right:auto; }
+html.is-embedded .usk-logo,
+html.is-embedded .usk-hero h1{ top:50%; translate:0 -50%; right:clamp(60px, 10vw, 200px); left:auto; }
 html.is-embedded .usk-lens{ height:clamp(400px, 92vh, 620px); }
 
 @media (max-width:560px){
@@ -145,7 +145,7 @@ html.is-embedded .usk-lens{ height:clamp(400px, 92vh, 620px); }
   .usk-hero, html.is-embedded .usk-hero{ height:calc(96vw + 150px); min-height:0; }
   html.is-embedded .usk-hero{ height:calc(96vw + 90px); }
   .usk-shot{ position:absolute; bottom:0; height:96vw; object-position:53% 50%; -webkit-mask-image:linear-gradient(transparent, #000 34%); mask-image:linear-gradient(transparent, #000 34%); }
-  .usk-logo{ top:50%; left:clamp(35px, 6vw, 70px); translate:0 -50%; width:clamp(45px, 5vw, 70px); }
+  .usk-logo{ top:50%; right:clamp(40px, 8vw, 100px); translate:0 -50%; width:clamp(60px, 8vw, 100px); }
   .usk-hero h1{ top:92px; translate:none; right:clamp(22px, 5vw, 72px); max-width:15ch; }
   .usk-pair{ grid-template-columns:1fr; }
   .usk-pair img{ height:62vw; }
