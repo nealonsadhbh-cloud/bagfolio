@@ -10,6 +10,10 @@
 const moved = { '#emrld': '/EMRLD.html', '#trivet': '/Trivet.html' }[location.hash]
 if (moved) location.replace(moved + location.search)
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/project.css">
 
 <style>
 .project-nav{
@@ -49,7 +53,6 @@ if (moved) location.replace(moved + location.search)
 
     transition:color .3s ease;
 }
-
 
 .project-nav a:hover{
     color:#000;
@@ -119,171 +122,7 @@ if (moved) location.replace(moved + location.search)
 
     pointer-events:none;
 }
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-body{
-  font-family:Arial,sans-serif;
-  background:#f6f7f8;
-  color:#111;
-  overflow-x:hidden;
-  line-height:1.6;
-}
-
-/* HERO */
-
-.hero{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  text-align:center;
-  padding:100px 20px 0;
-}
-
-.hero-content{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
-
-.hero-logo{
-  width:min(400px,60vw);
-  display:block;
-}
-
-.tagline{
-  margin-top:20px;
-  font-size:0.95rem;
-  color:#222;
-}
-
-/* PRODUCT */
-
-.product{
-  max-width:1200px;
-  margin:0 auto;
-
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:60px;
-  align-items:center;
-
-  padding:65px 6% 40px;
-}
-
-.product img{
-  width:100%;
-  display:block;
-}
-
-.product h2{
-  font-size:2.6rem;
-  line-height:1.1;
-  margin-bottom:18px;
-}
-
-.product p{
-  font-size:1rem;
-  max-width:500px;
-}
-
-/* FEATURES */
-
-.features{
-  max-width:1200px;
-  margin:0 auto;
-  padding:50px 6%;
-}
-
-.features h2{
-  font-size:2rem;
-  margin-bottom:30px;
-}
-
-.features-grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:20px;
-}
-
-.card{
-  background:#fff;
-  padding:25px;
-  border-radius:14px;
-  box-shadow:0 8px 20px rgba(0,0,0,.05);
-}
-
-.card h3{
-  font-size:1rem;
-  margin-bottom:10px;
-}
-
-.card p{
-  font-size:0.9rem;
-  color:#555;
-}
-
-/* FINAL RENDER */
-
-.final-render{
-  padding:50px 0 40px;
-}
-
-.final-render img{
-  width:100%;
-  display:block;
-}
-
-/* FOOTER */
-
-.footer{
-  text-align:center;
-  padding:40px 20px;
-  color:#777;
-  font-size:0.85rem;
-}
-
-/* MOBILE */
-
-@media (max-width:900px){
-
-  .hero{
-    min-height:35vh;
-  }
-
-  .hero-logo{
-    width:75vw;
-  }
-
-  .tagline{
-    font-size:0.9rem;
-  }
-
-  .product{
-    grid-template-columns:1fr;
-    gap:30px;
-    padding:55px 8% 30px;
-  }
-
-  .product h2{
-    font-size:2rem;
-  }
-
-  .features{
-    padding:40px 8%;
-  }
-
-  .features-grid{
-    grid-template-columns:1fr;
-  }
-
-}
 </style>
-
 <style id="nav-phone">
 /* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
    it scrolls sideways rather than cutting items off. */
@@ -327,6 +166,51 @@ body{
 }
 </style>
 </head>
+
+<body class="project-page">
+
+<nav class="project-nav">
+
+  <span class="nav-bubble"></span>
+
+  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
+  <a href="/Comh.html">Experiences</a>
+  <a href="/ARGlasses.html" class="active">Product</a>
+  <a href="/Commercial.html">Commercial</a>
+  <a href="/Archive.html">Archive</a>
+  <a href="/about">About</a>
+
+</nav>
+<script src="/charm-nav.js"></script>
+
+<main class="project">
+
+    <div class="project-name">
+      <img src="/usk-logo-trim.png" alt="USK" style="--logo:176px">
+      <p>Navigation eyewear for winter</p>
+    </div>
+
+    <section class="project-idea">
+      <div>
+        <h1>Navigate without looking down</h1>
+        <p>USK shows your route inside the lens.</p>
+      </div>
+      <img class="project-picture" src="/glasses-render.jpg" alt="USK glasses standing in snow, with a forest reflected in the lenses" style="--at:44% 60%">
+    </section>
+
+    <section class="project-more">
+      <div>
+        <h3>Live directions</h3>
+        <p>In your field of view as you move.</p>
+      </div>
+      <div>
+        <h3>Hands free</h3>
+        <p>No stopping to check a phone.</p>
+      </div>
+    </section>
+
+</main>
+
 <script>
 
 function moveBubble(){
@@ -412,87 +296,6 @@ window.addEventListener("load", () => {
 });
 
 </script>
-<body>
-  <nav class="project-nav">
 
-  <span class="nav-bubble"></span>
-
-  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
-  <a href="/Comh.html">Experiences</a>
-  <a href="/ARGlasses.html" class="active">Product</a>
-  <a href="/Commercial.html">Commercial</a>
-  <a href="/Archive.html">Archive</a>
-  <a href="/about">About</a>
-
-</nav>
-<script src="/charm-nav.js"></script>
-
-<section class="hero">
-
-  <div class="hero-content">
-
-    <img
-      src="/usk-logo.png"
-      alt="USK Logo"
-      class="hero-logo"
-    >
-
-    <p class="tagline">
-      AR Navigation Eyewear for Winter Environments
-    </p>
-
-  </div>
-
-</section>
-
-<section class="product">
-
-  <img
-    src="/glasses-render.png"
-    alt="USK AR Glasses"
-  >
-
-  <div>
-
-  <h2>Navigate Without Looking Down.</h2>
-
-  <p>
-    USK integrates augmented reality navigation
-    directly into the wearer's field of view,
-    providing route guidance and environmental
-    awareness in snow-covered terrain. Designed
-    for outdoor exploration, the system allows
-    users to remain focused on their surroundings
-    while receiving real-time navigational support.
-  </p>
-
-  
-</div>
-
-</section>
-
-<section class="features">
-  
-
-  <h2>Key Features</h2>
-
-  <div class="features-grid">
-
-    <div class="card">
-      <h3>Real-Time Navigation</h3>
-      <p>Live directional guidance within the user’s field of view.</p>
-    </div>
-
-    <div class="card">
-      <h3>Heads-Up Route Guidance</h3>
-      <p>Follow routes without relying on handheld devices.</p>
-    </div>
-
-</div>
-
-</section>
-
-<footer style="text-align: center; padding: 60px 20px; color: #888; font-size: 14px;">
-  Website made using: Blender . ThreeJS . Vite
-</footer>
-     
+</body>
+</html>

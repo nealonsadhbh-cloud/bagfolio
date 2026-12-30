@@ -1128,6 +1128,17 @@ pageFade.className = 'page-fade'
 pageFade.setAttribute('aria-hidden', 'true')
 document.body.append(pageFade)
 
+// A project picked inside the bag opens once the camera is back outside it.
+window.addEventListener('bagfolio:project', ({ detail: href }) => {
+  const id = new URL(href, window.location.origin).searchParams.get('project')
+  if (!PROJECTS[id]) return
+  const wait = window.setInterval(() => {
+    if (document.body.classList.contains('bag-story-active')) return
+    window.clearInterval(wait)
+    projectPanel.open(id)
+  }, 60)
+})
+
 // PROJECTS open over the bag (see projectPanel.js). Comh is a walk-through of its own, so its panel
 // is a doorway: Enter exhibition moves in on the keychain and fades into the exhibition page.
 const projectPanel = createProjectPanel({

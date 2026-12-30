@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 // "What's in my bag": the things in the bottom of the bag, modelled in 3D and laid out
 // flat on the lining, the way the celebrity bag tours shoot them from above. Each thing
@@ -18,10 +19,10 @@ const LAYOUTS = {
     laptop: [-6.9, 0.3, 0.2],
     notebook: [-1.3, -0.95, 0.16],
     wallet: [7.6, -2.9, 0.08],
-    perfume: [0.55, 2.5, 0.45],
+    perfume: [0.7, 2.75, -0.2],
     pens: [-2.2, 3.6, -0.08],
     cards: [7.5, 3.2, 0.16],
-    lipstick: [1.4, 4.3, 1.15],
+    lipstick: [2.35, 4.35, 1.15],
     cap: [4.1, 0.4, -0.18],
     earbuds: [2.4, -2.6, 0.5],
   },
@@ -45,7 +46,7 @@ const NOTES = {
   experience: 'all the hats I wear',
   music: 'play a song',
   contact: 'my card, say hi',
-  skills: 'what I bring',
+  skills: 'my fragrance: what I bring',
   tools: 'my laptop: the stack',
   ncad: 'NCAD',
   ddi: 'DDI',
@@ -203,6 +204,11 @@ function roundedRectShape(w, h, r, x = 0, y = 0) {
 // THINGS: each returns a group lying on the floor, centred on its origin. A mesh (or group)
 // with userData.detail opens that detail when clicked.
 
+const smooth = (t) => {
+  const x = Math.min(1, Math.max(0, t))
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+
 function tagged(object, detail, anchor) {
   object.userData.detail = detail
   object.userData.anchor = anchor
@@ -291,25 +297,100 @@ function notebook() {
     roughness: 0.85
   })
 
-  // boards and spine; the boards overhang the pages a little, like a real hardback
+  // The hinge runs up the left edge, halfway through the book. Everything above it (cover, band
+  // and the first half of the pages) turns on it; the rest stays lying on the floor.
+  const HINGE = 0.21
+  const PAGE_W = W - 0.07
+  const PAGE_D = D - 0.14
+  const hinge = new THREE.Group()
+  hinge.position.set(-W / 2, HINGE, 0)
+  g.add(hinge)
+
   g.add(mesh(box(W, 0.06, D, 0.012, 2), plainCloth, 0, 0.03, 0))
-  const pagesMap = canvasTexture(512, 64, (ctx, w, h) => {
-    ctx.fillStyle = '#efe6cf'
+  hinge.add(mesh(box(W, 0.06, D, 0.012, 2), [plainCloth, plainCloth, top, plainCloth, plainCloth, plainCloth], W / 2, 0.18, 0))
+  const spine = mesh(box(0.14, 0.42, D, 0.06, 4), plainCloth, -W / 2 + 0.05, 0.21, 0)
+  g.add(spine)
+
+  // the pages: a block whose top swells near the spine and dips into the gutter, as an open
+  // book's does. Its cut edges show the sheets.
+  const swell = (u) => 0.062 * Math.sin(Math.PI * Math.min(1, u * 1.25) ** 0.45) - 0.12 * Math.exp(-u * 34)
+  const block = new THREE.Shape()
+  block.moveTo(0, -0.15)
+  for (let n = 0; n <= 70; n++) {
+    const u = (n / 70) ** 1.7
+    block.lineTo(u * PAGE_W, swell(u))
+  }
+  block.lineTo(PAGE_W, -0.15)
+  const blockGeometry = toCreasedNormals(new THREE.ExtrudeGeometry(block, { depth: PAGE_D, bevelEnabled: false }).translate(0, 0, -PAGE_D / 2), 0.6)
+  const sheetsMap = canvasTexture(64, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#efe6d2'
     ctx.fillRect(0, 0, w, h)
-    for (let y = 0; y < h; y += 2) {
-      ctx.fillStyle = `rgba(120,100,70,${0.05 + Math.random() * 0.08})`
-      ctx.fillRect(0, y, w, 1)
+    for (let y = 0; y < h; y += 5) {
+      ctx.fillStyle = `rgba(110,90,62,${0.12 + Math.random() * 0.22})`
+      ctx.fillRect(0, y, w, 1.6)
     }
   })
-  g.add(mesh(box(W - 0.16, 0.3, D - 0.14, 0.01, 1), new THREE.MeshStandardMaterial({ map: pagesMap, roughness: 0.95 }), 0.04, 0.21, 0))
-  const cover = mesh(box(W, 0.06, D, 0.012, 2), [plainCloth, plainCloth, top, plainCloth, plainCloth, plainCloth], 0, 0.39, 0)
-  g.add(cover)
-  g.add(mesh(box(0.14, 0.42, D, 0.06, 4), plainCloth, -W / 2 + 0.05, 0.21, 0))
+  sheetsMap.wrapS = sheetsMap.wrapT = THREE.RepeatWrapping
+  sheetsMap.repeat.set(1, 4)
+  const fibres = canvasTexture(1024, 1024, (ctx, w, h) => {
+    ctx.fillStyle = '#f8eedb'
+    ctx.fillRect(0, 0, w, h)
+    for (let n = 0; n < 9000; n++) {
+      ctx.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.22)' : 'rgba(150,120,80,.05)'
+      ctx.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 5, 1)
+    }
+    ctx.fillStyle = 'rgba(120,88,84,.42)'
+    for (let y = 16; y < h; y += 32) for (let x = 16; x < w; x += 32) {
+      ctx.beginPath()
+      ctx.arc(x, y, 1.9, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  })
+  // (and the notebook is dot grid, as a designer's is)
+  fibres.wrapS = fibres.wrapT = THREE.RepeatWrapping
+  fibres.repeat.set(0.3, 0.3)
+  const pageMaterial = new THREE.MeshStandardMaterial({ map: fibres, roughness: 0.92 })
+  const blockMaterials = [new THREE.MeshStandardMaterial({ map: sheetsMap, roughness: 0.95 }), pageMaterial]
+  const right = mesh(blockGeometry, blockMaterials)
+  right.position.copy(hinge.position)
+  g.add(right)
+  const left = mesh(blockGeometry, blockMaterials)
+  left.scale.y = -1
+  hinge.add(left)
 
-  // the paper band round the middle
+  // loose leaves that follow the cover over, each bending as it goes
+  const LEAF_STEPS = 24
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: '#f6efe0', roughness: 0.92, side: THREE.DoubleSide })
+  const leaves = Array.from({ length: 5 }, () => {
+    const leaf = mesh(new THREE.PlaneGeometry(1, 1, LEAF_STEPS, 1), leafMaterial)
+    leaf.position.copy(hinge.position)
+    leaf.frustumCulled = false
+    leaf.visible = false
+    g.add(leaf)
+    return leaf
+  })
+  const turnLeaf = (leaf, angle) => {
+    leaf.visible = angle > 0.02 && angle < Math.PI - 0.02
+    if (!leaf.visible) return
+    const { position } = leaf.geometry.attributes
+    const step = PAGE_W / LEAF_STEPS
+    let x = 0
+    let y = 0.01
+    for (let n = 0; n <= LEAF_STEPS; n++) {
+      position.setXYZ(n, x, y, -PAGE_D / 2)
+      position.setXYZ(n + LEAF_STEPS + 1, x, y, PAGE_D / 2)
+      const a = angle - Math.sin(angle) * 1.1 * (n / LEAF_STEPS)
+      x += Math.cos(a) * step
+      y += Math.sin(a) * step
+    }
+    position.needsUpdate = true
+    leaf.geometry.computeVertexNormals()
+  }
+
+  // the paper band round the cover
   const bandZ = 0.75
   const bandDepth = 1.35
-  g.add(mesh(box(W + 0.04, 0.44, bandDepth, 0.012, 2), paper('#f3ecdc'), 0, 0.21, bandZ))
+  hinge.add(mesh(box(W + 0.004, 0.074, bandDepth, 0.012, 2), paper('#f3ecdc'), W / 2, 0.18, bandZ))
   const bandPrint = canvasTexture(1024, 456, (ctx, w, h) => {
     ctx.fillStyle = '#f3ecdc'
     ctx.fillRect(0, 0, w, h)
@@ -322,9 +403,33 @@ function notebook() {
     ctx.font = 'italic 34px Georgia, "Times New Roman", serif'
     ctx.fillText('Sadhbh Nealon, Ireland', w / 2, 375)
   })
-  const bandTop = decal(W + 0.03, bandDepth - 0.02, bandPrint, 0.432, { roughness: 0.8 })
+  const bandTop = decal(W, bandDepth - 0.02, bandPrint, 0.219, { roughness: 0.8 })
+  bandTop.position.x = W / 2
   bandTop.position.z = bandZ
-  g.add(bandTop)
+  hinge.add(bandTop)
+
+  // OPENING, 0 shut to 1 lying open
+  g.userData.openable = {
+    lift: 0.7,
+    duration: 1900,
+    set(t) {
+      hinge.rotation.z = Math.PI * smooth(t / 0.72)
+      const flat = smooth((t - 0.1) / 0.5)
+      spine.scale.y = 1 - flat * 0.86
+      spine.position.y = 0.21 - flat * 0.18
+      leaves.forEach((leaf, n) => turnLeaf(leaf, Math.PI * smooth((t - 0.2 - n * 0.075) / 0.5)))
+    },
+    // the surface that gets written on: both pages, or on a phone just the right one
+    face: (narrow) => ({
+      object: g,
+      centre: [narrow ? -W / 2 + PAGE_W / 2 : -W / 2, HINGE, 0],
+      right: [1, 0, 0],
+      up: [0, 0, -1],
+      width: narrow ? PAGE_W : PAGE_W * 2,
+      height: PAGE_D,
+      margin: narrow ? [0.02, 0.1, 0.02, 0.1] : [0.35, 0.16, 0.35, 0.16]
+    })
+  }
   return tagged(g, 'about', [0, 0.44, -0.6])
 }
 
@@ -415,118 +520,125 @@ function cap() {
   return tagged(wrap, 'experience', [0, 1.4, 0])
 }
 
-// A tall, heavy-based glass perfume bottle lying on its side, neck towards -z: blush scent,
-// a slim gold ring and a black pebble cap, with the lettering printed straight on the glass.
+// A perfume bottle lying on its back, from a CAD model by kathzerrato, converted for the web
+// (public/about/fragrance.glb, in millimetres). The label is drawn here.
 function perfume() {
   const g = new THREE.Group()
-  const W = 1.24
-  const H = 0.56
-  const D = 1.86
+  const MM = 0.0205
+  const BACK = 19 // the model's back face is this far behind its middle
 
-  // clear glass, faintly green at the edges, mostly reflections: the leather shows through
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: '#eef6f0',
-    roughness: 0.03,
-    transparent: true,
-    opacity: 0.1,
-    depthWrite: false,
-    specularIntensity: 1,
-    clearcoat: 1,
-    clearcoatRoughness: 0.02,
-    envMapIntensity: 1.2
-  })
-  // the scent: a warm peach champagne
-  const juice = new THREE.MeshPhysicalMaterial({
-    color: '#f6d2b0',
-    roughness: 0.06,
-    transparent: true,
-    opacity: 0.88,
-    emissive: new THREE.Color('#d9965e'),
-    emissiveIntensity: 0.32,
-    clearcoat: 0.6,
-    envMapIntensity: 1.4
-  })
-  const gold = metal('#d9b878', 0.16)
-
-  // the floor under it: a soft shadow, warmed pink in the middle by light through the scent
+  // the floor under it: a soft shadow, with light through the scent falling in the middle
   const glow = canvasTexture(256, 360, (ctx, w, h) => {
-    ctx.filter = 'blur(18px)'
-    ctx.fillStyle = 'rgba(0,0,0,.4)'
-    ctx.fillRect(w * 0.2, h * 0.14, w * 0.62, h * 0.74)
-    ctx.filter = 'blur(22px)'
-    ctx.fillStyle = 'rgba(255,190,130,.45)'
-    ctx.fillRect(w * 0.3, h * 0.3, w * 0.42, h * 0.4)
+    ctx.filter = 'blur(16px)'
+    ctx.fillStyle = 'rgba(0,0,0,.55)'
+    ctx.fillRect(w * 0.18, h * 0.2, w * 0.66, h * 0.66)
+    ctx.filter = 'blur(20px)'
+    ctx.fillStyle = 'rgba(200,120,30,.22)'
+    ctx.fillRect(w * 0.26, h * 0.36, w * 0.5, h * 0.44)
   })
-  const floorGlow = decal(2.2, 3.1, null, 0.004, {
+  const floorGlow = decal(2.4, 3.4, null, 0.004, {
     material: new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false })
   })
-  floorGlow.position.set(0.12, 0.004, 0.12)
+  floorGlow.position.set(0.05, 0.004, 0.1)
   g.add(floorGlow)
 
-  // the glass, with thick walls and a heavy clear base (the +z end)
-  const bottle = mesh(box(W, H, D, 0.1, 5), glass, 0, H / 2, 0)
-  bottle.castShadow = false
-  bottle.renderOrder = 2
-  g.add(bottle)
-  const base = 0.3
-  const wall = 0.11
-  const liquid = mesh(box(W - wall * 2, H - 0.2, D - base - wall, 0.16, 5), juice, 0, H / 2, (wall - base) / 2)
-  liquid.castShadow = false
-  g.add(liquid)
-  // a thin gold plate under the base, as on the bottle it's modelled on
-  g.add(mesh(box(W + 0.02, H + 0.02, 0.03, 0.01, 2), gold, 0, H / 2, D / 2 + 0.015))
-
-  // sharp highlights where the light catches the glass edges
-  const shine = canvasTexture(256, 32, (ctx, w, h) => {
-    const grad = ctx.createLinearGradient(0, 0, w, 0)
-    grad.addColorStop(0, 'rgba(255,255,255,0)')
-    grad.addColorStop(0.25, 'rgba(255,255,255,.85)')
-    grad.addColorStop(0.8, 'rgba(255,255,255,.6)')
-    grad.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = grad
-    ctx.fillRect(0, h * 0.3, w, h * 0.4)
+  const clearGlass = () => new THREE.MeshPhysicalMaterial({
+    color: '#000000', roughness: 0.06, transparent: true, opacity: 0.6, depthWrite: false,
+    blending: THREE.AdditiveBlending, envMapIntensity: 1.5
   })
-  const shineMaterial = new THREE.MeshBasicMaterial({ map: shine, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-  const streakLong = decal(D - 0.3, 0.05, null, H + 0.004, { material: shineMaterial })
-  streakLong.geometry.rotateY(Math.PI / 2)
-  streakLong.position.set(-W / 2 + 0.07, H + 0.004, 0)
-  g.add(streakLong)
-  const streakBase = decal(W - 0.3, 0.05, null, H + 0.004, { material: shineMaterial })
-  streakBase.position.set(0.05, H + 0.004, D / 2 - base / 2)
-  g.add(streakBase)
+  // scale a material's light from `facing` (seen straight on) to `edge` (seen side on)
+  const atEdges = (material, facing, edge) => {
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float side = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+        outgoingLight *= mix(${facing.toFixed(2)}, ${edge.toFixed(2)}, smoothstep(0.08, 0.75, side));
+        #include <opaque_fragment>`)
+    }
+    material.customProgramCacheKey = () => `edges-${facing}-${edge}`
+    return material
+  }
 
-  // the neck: a short glass stem and a slim gold ring
-  const neck = new THREE.CylinderGeometry(0.15, 0.17, 0.12, 32)
-  neck.rotateX(Math.PI / 2)
-  g.add(mesh(neck, glass, 0, H / 2, -D / 2 - 0.05))
-  const ring = new THREE.CylinderGeometry(0.2, 0.2, 0.06, 48)
-  ring.rotateX(Math.PI / 2)
-  g.add(mesh(ring, gold, 0, H / 2, -D / 2 - 0.12))
+  const materials = {
+    // amber you can see the leather through, deeper where the glass curves away
+    liquid: atEdges(new THREE.MeshPhysicalMaterial({
+      color: '#a8651a', roughness: 0.5, transparent: true, opacity: 0.8, depthWrite: false,
+      specularIntensity: 0.12, envMapIntensity: 0.1
+    }), 1, 0.5),
+    // clear glass is nothing but its reflections, brightest where it curves away
+    stopper: atEdges(clearGlass(), 0.3, 1.5),
+    glass: atEdges(clearGlass(), 0.03, 1.3),
+    gold: new THREE.MeshStandardMaterial({ color: '#d8a640', metalness: 1, roughness: 0.18, envMapIntensity: 1.6 }),
+    white: new THREE.MeshStandardMaterial({ color: '#ecebe6', roughness: 0.5 }),
+    black: new THREE.MeshStandardMaterial({ color: '#0c0b0c', roughness: 0.6 }),
+    tube: new THREE.MeshStandardMaterial({ color: '#f3dfae', roughness: 0.3, transparent: true, opacity: 0.35, depthWrite: false })
+  }
+  materials.inner = materials.glass
+  g.userData.shiny = [materials.stopper, materials.glass, materials.gold]
 
-  // the cap: a black lacquer pebble, a little off-centre and tilted
-  const pebble = new THREE.SphereGeometry(1, 64, 40)
-  pebble.scale(0.4, 0.29, 0.46)
-  const capMaterial = new THREE.MeshPhysicalMaterial({ color: '#0d0a09', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 })
-  const cap = mesh(pebble, capMaterial, 0.04, H / 2 + 0.02, -D / 2 - 0.5)
-  cap.rotation.y = 0.22
-  g.add(cap)
+  const stand = new THREE.Group()
+  stand.scale.setScalar(MM)
+  stand.rotation.x = -Math.PI / 2
+  stand.position.y = BACK * MM
+  g.add(stand)
+  new GLTFLoader().load('/about/fragrance.glb', (gltf) => {
+    const parts = []
+    gltf.scene.traverse((child) => { if (child.isMesh) parts.push(child) })
+    parts.forEach((part) => {
+      part.material = materials[part.name] ?? materials.glass
+      part.castShadow = part.name === 'gold' || part.name === 'stopper'
+      part.renderOrder = { liquid: 2, tube: 1, stopper: 4 }[part.name] ?? (part.material === materials.glass ? 3 : 0)
+      stand.add(part)
+    })
+  })
 
-  // lettering printed on the glass: Sì, and my name along the base
-  const print = canvasTexture(512, 768, (ctx, w, h) => {
+  // the paper band round the neck, with my initials
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(12.45, 12.45, 4, 64, 1, true), new THREE.MeshStandardMaterial({ color: '#f6f4ee', roughness: 0.8 }))
+  band.position.y = 34.2
+  stand.add(band)
+  const initials = canvasTexture(128, 96, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h)
-    ctx.fillStyle = 'rgba(30,22,18,.92)'
+    ctx.fillStyle = '#141213'
     ctx.textAlign = 'center'
-    ctx.font = '400 120px Georgia, "Times New Roman", serif'
-    ctx.fillText('Sì', w / 2, h * 0.47)
-    ctx.font = '400 30px Georgia, "Times New Roman", serif'
-    ctx.letterSpacing = '6px'
-    ctx.fillText('SADHBH NEALON', w / 2 + 3, h * 0.83)
+    ctx.textBaseline = 'middle'
+    ctx.font = '600 66px "Helvetica Neue", Arial, sans-serif'
+    ctx.fillText('SN', w / 2, h / 2)
   })
-  const printMaterial = new THREE.MeshBasicMaterial({ map: print, transparent: true, depthWrite: false })
-  const printed = decal(W - 0.12, D - 0.06, null, H + 0.003, { material: printMaterial })
-  g.add(printed)
+  const mark = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.45), new THREE.MeshBasicMaterial({ map: initials, transparent: true, depthWrite: false }))
+  mark.position.set(0, 34.2, 12.6)
+  mark.renderOrder = 5
+  stand.add(mark)
 
-  return tagged(g, 'skills', [0, H, 0])
+  // the label
+  const label = canvasTexture(1024, 1008, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h)
+    ctx.fillStyle = '#fdfcf9'
+    ctx.beginPath()
+    ctx.roundRect(0, 0, w, h, 18)
+    ctx.fill()
+    ctx.fillStyle = '#0f0e0f'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const line = (text, y, size, weight, spacing, stretch = 1) => {
+      ctx.save()
+      ctx.translate(w / 2, h * y)
+      ctx.scale(stretch, 1)
+      ctx.font = `${weight} ${size}px "Helvetica Neue", Arial, sans-serif`
+      ctx.letterSpacing = `${spacing}px`
+      ctx.fillText(text, spacing / 2, 0)
+      ctx.restore()
+    }
+    line('N°5', 0.2, 168, 500, 4)
+    line('SADHBH', 0.42, 172, 800, 4, 1.18)
+    line('IRELAND', 0.59, 84, 600, 10)
+    line('EAU DE PARFUM', 0.82, 92, 600, 9)
+  })
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(40, 39.4), new THREE.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.75 }))
+  card.position.set(0, -8, 19.25)
+  card.renderOrder = 6
+  card.receiveShadow = true
+  stand.add(card)
+
+  return tagged(g, 'skills', [0, BACK * 2 * MM, 0])
 }
 
 function pens() {
@@ -569,7 +681,7 @@ const STICKERS = [
   ['solidworks', -0.35, -1.25, 1.15, 0.08],
   ['three', 1.35, -1.0, 1.0, 0.16],
   ['figma', 2.25, 0.25, 0.95, -0.12],
-  ['js', -1.95, 0.45, 0.72, 0.12],
+  ['python', -1.95, 0.45, 0.72, 0.12],
   ['ps', -1.05, 0.85, 0.66, -0.1],
   ['ai', -0.3, 0.25, 0.66, 0.18],
   ['id', 0.45, 0.95, 0.66, -0.06],
@@ -673,8 +785,8 @@ function sticker(kind) {
         })
         break
       }
-      case 'js':
-        square('#f7df1e', '#111', 'JS', 18)
+      case 'python':
+        square('#306998', '#ffd43b', 'Py')
         break
       case 'ps':
         square('#001e36', '#31a8ff', 'Ps')
@@ -698,30 +810,181 @@ function sticker(kind) {
   })
 }
 
+const KEY_ROWS = [
+  [['esc', 1.5], '', '', '', '', '', '', '', '', '', '', '', '', ['', 1]],
+  ['§', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['⌫', 1.5]],
+  [['⇥', 1.5], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '#'],
+  [['⇪', 1.75], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", ['↵', 1.75]],
+  [['⇧', 2.25], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', ['⇧', 2.25]],
+  ['fn', 'ctrl', 'alt', ['⌘', 1.25], ['', 5], ['⌘', 1.25], 'alt', '◂', '▾', '▸']
+]
+
+// A 13" laptop, about 30 × 21 cm (the student cards, 8.6 cm wide, set the scale). Inside the lid
+// is a glass screen; on the deck, a keyboard of separate keys and a trackpad.
 function laptop() {
   const g = new THREE.Group()
+  const W = 6.44
+  const D = 4.485
+  const BASE = 0.15
   const aluminium = new THREE.MeshStandardMaterial({ color: '#b9bcc0', metalness: 0.85, roughness: 0.38 })
-  g.add(mesh(box(5.6, 0.13, 3.9, 0.12, 4), aluminium, 0, 0.065, 0))
-  g.add(mesh(box(5.56, 0.02, 3.86, 0.008, 1), new THREE.MeshStandardMaterial({ color: '#2a2b2e', roughness: 0.6 }), 0, 0.14, 0.01))
-  g.add(mesh(box(5.6, 0.11, 3.9, 0.1, 4), aluminium, 0, 0.205, 0))
-  // the hinge along the back
-  const hinge = new THREE.CylinderGeometry(0.07, 0.07, 4.4, 24)
-  hinge.rotateZ(Math.PI / 2)
-  g.add(mesh(hinge, new THREE.MeshStandardMaterial({ color: '#4a4c50', metalness: 0.7, roughness: 0.4 }), 0, 0.14, -1.92))
+  const deck = new THREE.MeshStandardMaterial({ color: '#c3c6ca', metalness: 0.7, roughness: 0.46 })
+  g.add(mesh(box(W, BASE, D, 0.07, 4), deck, 0, BASE / 2, 0))
+
+  // KEYBOARD: a dark well, the caps standing in it, their letters printed on top
+  const UNIT = 0.35
+  const ROW = 0.335
+  const KEYS_W = 14.5 * UNIT
+  const keysTop = -D / 2 + 0.42
+  const rowDepth = (n) => (n === 0 ? 0.24 : ROW)
+  const rowZ = (n) => keysTop + (n === 0 ? 0 : 0.24 + (n - 1) * ROW)
+  const keysDepth = rowZ(6) - keysTop
+  const flat = (w, d, r, y, z, material) => {
+    const shape = new THREE.ShapeGeometry(roundedRectShape(w, d, r, 0, 0), 8)
+    shape.computeBoundingBox()
+    const mid = shape.boundingBox.getCenter(new THREE.Vector3())
+    shape.translate(-mid.x, -mid.y, 0).rotateX(-Math.PI / 2)
+    const m = new THREE.Mesh(shape, material)
+    m.position.set(0, y, z)
+    m.receiveShadow = true
+    g.add(m)
+    return m
+  }
+  flat(KEYS_W + 0.08, keysDepth + 0.08, 0.07, BASE + 0.0015, keysTop + keysDepth / 2, new THREE.MeshStandardMaterial({ color: '#0e0f10', roughness: 0.8 }))
+  const cap = new THREE.MeshStandardMaterial({ color: '#1f2022', roughness: 0.58 })
+  const caps = new Map()
+  const legends = []
+  KEY_ROWS.forEach((row, n) => {
+    let x = -KEYS_W / 2
+    row.forEach((key) => {
+      const [legend, units] = Array.isArray(key) ? key : [key, 1]
+      const w = units * UNIT
+      const size = `${units}|${rowDepth(n)}`
+      if (!caps.has(size)) caps.set(size, { w, d: rowDepth(n), places: [] })
+      caps.get(size).places.push([x + w / 2, rowZ(n) + rowDepth(n) / 2])
+      if (legend) legends.push([legend, x + w / 2, rowZ(n) + rowDepth(n) / 2])
+      x += w
+    })
+  })
+  const place = new THREE.Matrix4()
+  caps.forEach(({ w, d, places }) => {
+    const keys = new THREE.InstancedMesh(box(w - 0.045, 0.034, d - 0.045, 0.014, 3), cap, places.length)
+    places.forEach(([x, z], n) => keys.setMatrixAt(n, place.makeTranslation(x, BASE + 0.017, z)))
+    keys.castShadow = keys.receiveShadow = true
+    keys.computeBoundingSphere()
+    g.add(keys)
+  })
+  const legendMap = canvasTexture(2048, Math.round(2048 * keysDepth / KEYS_W), (ctx, w, h) => {
+    const k = w / KEYS_W
+    ctx.fillStyle = 'rgba(240,240,242,.9)'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    legends.forEach(([legend, x, z]) => {
+      ctx.font = `500 ${legend.length > 1 ? 30 : 46}px "DM Sans", "Segoe UI Symbol", sans-serif`
+      ctx.fillText(legend, (x + KEYS_W / 2) * k, (z - keysTop) * k + 3)
+    })
+  })
+  const print = decal(KEYS_W, keysDepth, null, BASE + 0.0352, {
+    material: new THREE.MeshStandardMaterial({ map: legendMap, transparent: true, roughness: 0.6, depthWrite: false })
+  })
+  print.position.z = keysTop + keysDepth / 2
+  g.add(print)
+
+  // speaker grilles either side of the keys
+  const holes = canvasTexture(128, 1024, (ctx, w, h) => {
+    ctx.fillStyle = 'rgba(20,21,23,.75)'
+    for (let y = 8; y < h; y += 16) for (let x = 8; x < w; x += 16) {
+      ctx.beginPath()
+      ctx.arc(x, y, 3.6, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  })
+  for (const side of [-1, 1]) {
+    const grille = decal(0.25, keysDepth, null, BASE + 0.0015, {
+      material: new THREE.MeshStandardMaterial({ map: holes, transparent: true, roughness: 0.8, depthWrite: false })
+    })
+    grille.position.x = side * (KEYS_W / 2 + 0.3)
+    grille.position.z = keysTop + keysDepth / 2
+    g.add(grille)
+  }
+
+  const padZ = 1.18
+  flat(2.78, 1.74, 0.1, BASE + 0.001, padZ, new THREE.MeshStandardMaterial({ color: '#85888c', metalness: 0.5, roughness: 0.6 }))
+  flat(2.755, 1.715, 0.09, BASE + 0.002, padZ, new THREE.MeshStandardMaterial({ color: '#c0c3c7', metalness: 0.55, roughness: 0.36 }))
+
+  // THE LID, turning on the hinge along the back
+  const LID = 0.1
+  const lid = new THREE.Group()
+  lid.position.set(0, 0.192, -D / 2 + 0.03)
+  g.add(lid)
+  const barrel = new THREE.CylinderGeometry(0.065, 0.065, W * 0.78, 24)
+  barrel.rotateZ(Math.PI / 2)
+  g.add(mesh(barrel, new THREE.MeshStandardMaterial({ color: '#3a3c40', metalness: 0.6, roughness: 0.45 }), 0, 0.17, -D / 2 + 0.03))
+  lid.add(mesh(box(W, LID, D, 0.045, 4), aluminium, 0, LID / 2, D / 2 - 0.03))
   STICKERS.forEach(([kind, x, z, size, turn], i) => {
     const material = new THREE.MeshStandardMaterial({
       map: sticker(kind), transparent: true, alphaTest: 0.5, roughness: 0.42,
       polygonOffset: true, polygonOffsetFactor: -1 - i, polygonOffsetUnits: -1 - i
     })
-    const plane = decal(size, size, null, 0.262 + i * 0.0006, { material })
-    plane.position.x = x
-    plane.position.z = z
+    const plane = decal(size * 1.15, size * 1.15, null, LID + 0.002 + i * 0.0006, { material })
+    plane.position.x = x * 1.15
+    plane.position.z = z * 1.15 + D / 2 - 0.03
     plane.rotation.y = turn
-    g.add(plane)
+    lid.add(plane)
   })
-  // a 13" laptop is about 30 × 21 cm (the student cards, 8.6 cm wide, set the scale)
-  g.scale.set(1.15, 1, 1.15)
-  return tagged(g, 'tools', [0.6, 0.27, 1.85])
+
+  // the inside of the lid, facing down while it's shut: black glass edge to edge, then the display
+  const inside = (w, h, r, depth, z, material) => {
+    const geometry = new THREE.ShapeGeometry(roundedRectShape(w, h, r, 0, 0), 10)
+    geometry.computeBoundingBox()
+    const mid = geometry.boundingBox.getCenter(new THREE.Vector3())
+    geometry.translate(-mid.x, -mid.y, 0)
+    const { position, uv } = geometry.attributes
+    for (let n = 0; n < position.count; n++) uv.setXY(n, position.getX(n) / w + 0.5, position.getY(n) / h + 0.5)
+    geometry.rotateX(Math.PI / 2)
+    const m = new THREE.Mesh(geometry, material)
+    m.position.set(0, -depth, z)
+    lid.add(m)
+    return m
+  }
+  const SCREEN_W = W - 0.3
+  const SCREEN_H = D - 0.42
+  const screenZ = D / 2 + 0.03
+  inside(W - 0.07, D - 0.07, 0.13, 0.001, D / 2 - 0.03, new THREE.MeshStandardMaterial({ color: '#050506', roughness: 0.16 }))
+  const wallpaper = loader.load('/about/wallpaper.jpg')
+  wallpaper.colorSpace = THREE.SRGBColorSpace
+  wallpaper.anisotropy = 8
+  const display = new THREE.MeshBasicMaterial({ map: wallpaper, color: 0x000000, toneMapped: false })
+  inside(SCREEN_W, SCREEN_H, 0.07, 0.003, screenZ, display)
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.022, 20).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#20283a', roughness: 0.1 }))
+  lens.position.set(0, -0.004, D - 0.12)
+  lid.add(lens)
+  // the light the screen throws on the keys
+  const glow = new THREE.PointLight('#cfe0ff', 0, 7, 2)
+  glow.position.set(0, -0.9, D * 0.45)
+  lid.add(glow)
+
+  g.userData.openable = {
+    lift: 0,
+    duration: 1700,
+    set(t) {
+      lid.rotation.x = -THREE.MathUtils.degToRad(116) * smooth(t / 0.8)
+      const lit = smooth((t - 0.62) / 0.3)
+      display.color.setScalar(lit)
+      glow.intensity = lit * 5
+    },
+    face: (narrow) => ({
+      object: lid,
+      centre: [0, -0.003, screenZ],
+      right: [1, 0, 0],
+      up: [0, 0, 1],
+      width: SCREEN_W,
+      height: SCREEN_H,
+      // room round the screen: the keyboard takes up the space below it
+      margin: narrow ? [0.12, 0.4, 0.12, 3] : [1.1, 0.32, 1.1, 2.75]
+    })
+  }
+  g.userData.openable.set(0)
+  return tagged(g, 'tools', [0.69, 0.3, 2.1])
 }
 
 function studentCards() {
@@ -895,7 +1158,7 @@ function earbuds() {
 
 // SCENE
 
-export function createFloorScene(container, { onSelect, onMove, labels }) {
+export function createFloorScene(container, { onSelect, onMove, onFace, labels }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -948,13 +1211,15 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
     cap: cap(),
     earbuds: earbuds(),
   }
+  // glass and gold need brighter reflections than the rest of the bag
+  things.perfume.userData.shiny.forEach((material) => { material.envMap = scene.environment })
   const items = Object.entries(things).map(([name, object], index) => {
     object.userData.thing = name
     const root = new THREE.Group()
     root.add(object)
     root.userData.root = true
     scene.add(root)
-    return { name, root, index, lift: 0, liftTarget: 0, drop: 1 }
+    return { name, root, index, lift: 0, liftTarget: 0, drop: 1, openable: object.userData.openable, open: 0, openTarget: 0 }
   })
 
   // Anchors for the handwritten notes: every tagged object.
@@ -963,6 +1228,10 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
     const detail = object.userData.detail ?? object.userData.note
     if (detail) anchors.push({ object, detail, point: new THREE.Vector3(...object.userData.anchor) })
   })
+
+  const home = { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() }
+  let focus = null
+  let flight = null
 
   let layoutName = ''
   function applyLayout(name) {
@@ -992,6 +1261,70 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
     camera.position.set(0, distance * 0.985, distance * 0.17)
     camera.lookAt(0, 0, 0.1)
     camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    home.position.copy(camera.position)
+    home.quaternion.copy(camera.quaternion)
+    flight = null
+    if (focus) {
+      const goal = closeUp(focus)
+      camera.position.copy(goal.position)
+      camera.quaternion.copy(goal.quaternion)
+    }
+  }
+
+  // LOOKING CLOSER: the thing opens where it lies, and the camera comes down until it faces the
+  // written-on surface square, so the words laid over it line up with the page or the screen.
+
+  const narrow = () => width < 700
+
+  function faceCorners(item) {
+    const { object, centre, right, up, width: w, height: h } = item.openable.face(narrow())
+    object.updateWorldMatrix(true, false)
+    const at = (r, u) => new THREE.Vector3(...centre)
+      .addScaledVector(new THREE.Vector3(...right), r * w / 2)
+      .addScaledVector(new THREE.Vector3(...up), u * h / 2)
+      .applyMatrix4(object.matrixWorld)
+    return { topLeft: at(-1, 1), topRight: at(1, 1), bottomLeft: at(-1, -1), centre: at(0, 0) }
+  }
+
+  function closeUp(item) {
+    // measured with the thing fully open, then put back as it was
+    const { y } = item.root.position
+    item.root.position.y = item.openable.lift
+    item.openable.set(1)
+    const { topLeft, topRight, bottomLeft, centre } = faceCorners(item)
+    item.root.position.y = y
+    item.openable.set(item.open)
+    const right = topRight.clone().sub(topLeft)
+    const up = topLeft.clone().sub(bottomLeft)
+    const w = right.length()
+    const h = up.length()
+    right.normalize()
+    up.normalize()
+    const normal = right.clone().cross(up)
+    // the part of the canvas that's on screen, in case the page is scrolled
+    const rect = renderer.domElement.getBoundingClientRect()
+    const from = Math.max(0, -rect.top)
+    const to = Math.min(rect.height, window.innerHeight - rect.top)
+    const [ml, mt, mr, mb] = item.openable.face(narrow()).margin
+    const scale = Math.min(width / (w + ml + mr), (to - from) / (h + mt + mb)) // pixels per unit
+    const distance = height / (2 * scale * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
+    const shiftX = (mr - ml) / 2
+    const shiftY = (mt - mb) / 2 + ((from + to) / 2 - height / 2) / scale
+    return {
+      position: centre.addScaledVector(right, shiftX).addScaledVector(up, shiftY).addScaledVector(normal, distance),
+      quaternion: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(right, up, normal))
+    }
+  }
+
+  function flyTo(goal, duration) {
+    if (!duration) {
+      flight = null
+      camera.position.copy(goal.position)
+      camera.quaternion.copy(goal.quaternion)
+      return
+    }
+    flight = { from: { position: camera.position.clone(), quaternion: camera.quaternion.clone() }, goal, duration, elapsed: 0 }
   }
   new ResizeObserver(resize).observe(container)
   resize()
@@ -1096,6 +1429,41 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
 
   // DROP IN, RENDER
 
+  // THE DARK: while a thing is open the rest of the bag sinks into shadow. The scene is drawn as
+  // usual, a dark sheet goes over it, and the open thing is drawn again on top, still lit.
+  const DARK = 0.94
+  const sheet = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.MeshBasicMaterial({ color: '#0d0806', transparent: true, depthTest: false, depthWrite: false, toneMapped: false })
+  )
+  sheet.frustumCulled = false
+  const sheetScene = new THREE.Scene()
+  sheetScene.add(sheet)
+  const sheetCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
+  let dark = 0
+  let lit = null
+
+  function draw(dt) {
+    if (focus) lit = focus
+    dark = THREE.MathUtils.clamp(dark + (focus ? dt / 0.9 : -dt / 0.6), 0, 1)
+    renderer.render(scene, camera)
+    if (!dark || !lit) return
+    sheet.material.opacity = smooth(dark) * DARK
+    const { background } = scene
+    const others = [floor, ...items.filter((item) => item !== lit).map((item) => item.root)]
+    renderer.autoClear = false
+    renderer.shadowMap.autoUpdate = false
+    renderer.render(sheetScene, sheetCamera)
+    renderer.clearDepth()
+    scene.background = null
+    others.forEach((object) => { object.visible = false })
+    renderer.render(scene, camera)
+    others.forEach((object) => { object.visible = true })
+    scene.background = background
+    renderer.shadowMap.autoUpdate = true
+    renderer.autoClear = true
+  }
+
   let active = false
   let dropStart = -1
   let frame = 0
@@ -1104,7 +1472,7 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
 
   function tick(time) {
     frame = active ? requestAnimationFrame(tick) : 0
-    const dt = Math.min(0.05, (time - lastTime) / 1000 || 0)
+    const dt = Math.min(0.1, (time - lastTime) / 1000 || 0)
     lastTime = time
     items.forEach((item) => {
       if (dropStart >= 0) {
@@ -1115,9 +1483,35 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
         item.drop = Math.max(fall, bounce)
       }
       item.lift += (item.liftTarget - item.lift) * Math.min(1, dt * 14)
-      item.root.position.y = item.lift + item.drop * 6
+      if (item.openable && item.open !== item.openTarget) {
+        const step = (dt * 1000) / item.openable.duration * (item.openTarget ? 1 : 1.7)
+        item.open = THREE.MathUtils.clamp(item.open + (item.openTarget ? step : -step), 0, 1)
+        item.openable.set(item.open)
+      }
+      const opened = item.openable ? smooth(item.open / 0.5) * item.openable.lift : 0
+      item.root.position.y = Math.max(item.lift, opened) + item.drop * 6
     })
-    renderer.render(scene, camera)
+    if (flight) {
+      flight.elapsed += dt * 1000
+      const t = smooth(flight.elapsed / flight.duration)
+      camera.position.lerpVectors(flight.from.position, flight.goal.position, t)
+      camera.quaternion.slerpQuaternions(flight.from.quaternion, flight.goal.quaternion, t)
+      if (flight.elapsed >= flight.duration) flight = null
+    }
+    if (focus) {
+      camera.updateMatrixWorld()
+      const rect = renderer.domElement.getBoundingClientRect()
+      const screenPoint = (point) => {
+        point.project(camera)
+        return [rect.left + (point.x * 0.5 + 0.5) * rect.width, rect.top + (-point.y * 0.5 + 0.5) * rect.height]
+      }
+      const corners = faceCorners(focus)
+      const [x, y] = screenPoint(corners.topLeft)
+      const [x2] = screenPoint(corners.topRight)
+      const [, y2] = screenPoint(corners.bottomLeft)
+      onFace?.({ x, y, width: x2 - x, height: y2 - y, narrow: narrow(), ready: !flight && focus.open === 1 })
+    }
+    draw(dt)
 
     // Hand the notes their screen positions.
     const positions = anchors.map(({ object, detail, point }) => {
@@ -1134,6 +1528,17 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
     setActive(next) {
       if (next === active) return
       active = next
+      if (!active) {
+        // left the bag: everything shuts, and the camera is back where it started
+        focus = null
+        dark = 0
+        flyTo(home, 0)
+        items.forEach((item) => {
+          if (!item.openable) return
+          item.open = item.openTarget = 0
+          item.openable.set(0)
+        })
+      }
       if (active && !frame) {
         lastTime = performance.now()
         frame = requestAnimationFrame(tick)
@@ -1163,6 +1568,22 @@ export function createFloorScene(container, { onSelect, onMove, labels }) {
       material.bumpMap = null
       material.color.set('#ffffff')
       material.needsUpdate = true
+    },
+    // Open a thing and come in close. With calm, the camera cuts instead of flying.
+    open(name, { calm = false } = {}) {
+      const item = items.find((one) => one.name === name)
+      if (!item?.openable) return false
+      items.forEach((one) => { one.openTarget = one === item ? 1 : 0 })
+      item.liftTarget = 0
+      focus = item
+      flyTo(closeUp(item), calm ? 0 : item.openable.duration * 0.85)
+      return true
+    },
+    close({ calm = false } = {}) {
+      if (!focus) return
+      focus.openTarget = 0
+      focus = null
+      flyTo(home, calm ? 0 : 1000)
     },
     dropIn() {
       dropStart = performance.now()

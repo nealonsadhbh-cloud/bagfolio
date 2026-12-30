@@ -1,0 +1,201 @@
+/* The project pages' shared layout, also used by Comh's panel on the home page:
+   logo and one line, one idea beside one picture, then two smaller pictures or facts. */
+
+body.project-page{
+  margin:0;
+  background:#fff;
+  font-family:'DM Sans', system-ui, sans-serif;
+  overflow-x:hidden;
+}
+html:has(body.project-page){
+  scrollbar-width:thin;
+  scrollbar-color:#cfc9c0 transparent;
+}
+
+.project{
+  --edge:clamp(20px, 6vw, 72px);
+  max-width:1100px;
+  margin:0 auto;
+  padding:130px var(--edge) 48px;
+  box-sizing:border-box;
+  font-family:'DM Sans', system-ui, sans-serif;
+  line-height:1.6;
+  color:#22201c;
+}
+.project *{ box-sizing:border-box; }
+/* in the bag's panel there is no nav to clear */
+html.is-embedded .project,
+.project.in-panel{ --edge:clamp(20px, 3.6vw, 26px); padding-top:24px; padding-bottom:20px; }
+html.is-embedded .project-name{ padding-bottom:22px; }
+html.is-embedded .project-idea{ padding:24px 0; }
+html.is-embedded .project-more{ padding-top:24px; }
+
+.project img,
+.project video{
+  display:block;
+  width:100%;
+  height:auto;
+}
+.project h1,
+.project h2,
+.project h3,
+.project p{ margin:0; }
+
+/* NAME */
+.project-name{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px 24px;
+  padding-bottom:26px;
+  border-bottom:1px solid #e6e1d9;
+}
+.project-name img{ width:var(--logo, 176px); }
+.project-name p{ font-size:.92rem; color:#6b6760; }
+
+/* IDEA */
+.project-idea{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:20px 32px;
+  padding:28px 0 32px;
+}
+.project-idea :is(h1, h2){
+  font-family:'Instrument Serif', Georgia, serif;
+  font-size:clamp(2rem, 4.4vw, 3.2rem);
+  font-weight:400;
+  line-height:1.04;
+  text-wrap:balance;
+}
+html.is-embedded .project-idea h1,
+.in-panel .project-idea h2{ font-size:clamp(1.9rem, 5vw, 2.35rem); }
+.project-idea p{
+  margin-top:14px;
+  max-width:44ch;
+  color:#3d3a35;
+}
+.project-picture{
+  aspect-ratio:4 / 3;
+  object-fit:cover;
+  object-position:var(--at, 50% 50%);
+  border-radius:12px;
+}
+
+/* TWO MORE */
+.project-more{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:28px 32px;
+  padding-top:28px;
+  border-top:1px solid #e6e1d9;
+}
+.project-more figure{ margin:0; }
+.project-more .project-picture{ aspect-ratio:16 / 10; }
+.project-more .is-whole{ object-fit:contain; padding:14px; background:#f6f3ee; }
+.project-more :is(figcaption, a.project-link){
+  display:block;
+  margin-top:10px;
+  font-size:.92rem;
+  color:#6b6760;
+}
+.project-more h3{ margin-bottom:4px; font-size:1rem; font-weight:600; }
+.project-more p{ font-size:.94rem; color:#6b6760; }
+.project-more a{ color:inherit; text-decoration:none; }
+.project-more a:hover figcaption,
+.project-more a:focus-visible figcaption{ color:#22201c; text-decoration:underline; text-underline-offset:3px; }
+
+/* A FOLDER of drawings, sitting on a tile the same size as the picture beside it.
+   Opened, it runs the full width and its sheets lie in a row you scroll sideways. */
+.folder summary{ display:block; list-style:none; cursor:pointer; }
+.folder summary::-webkit-details-marker{ display:none; }
+.folder-art{
+  display:block;
+  position:relative;
+  overflow:hidden;
+  aspect-ratio:16 / 10;
+  border-radius:12px;
+  background:#e9e5dd;
+}
+.folder-art > *{ position:absolute; }
+.folder-back,
+.folder-front{ background:#c9ab85 url("/folder-bag-texture.jpg") center / cover; }
+.folder-back{
+  inset:17% 17% 12%;
+  border-radius:0 7px 7px 7px;
+  filter:brightness(.88);
+}
+.folder-back::before{ /* the tab */
+  content:"";
+  position:absolute;
+  left:0;
+  bottom:calc(100% - 1px);
+  width:34%;
+  height:9%;
+  border-radius:6px 9px 0 0;
+  background:inherit;
+}
+.folder-art img{
+  left:22%;
+  width:56%;
+  height:auto;
+  background:#fff;
+  box-shadow:0 1px 5px rgba(60,42,24,.28);
+  transition:transform .35s ease;
+}
+.folder-art img:nth-of-type(1){ top:13%; transform:rotate(2.4deg); }
+.folder-art img:nth-of-type(2){ top:19%; transform:rotate(-1.4deg); }
+.folder-front{
+  inset:54% 15.5% 12%;
+  border-radius:5px 5px 8px 8px;
+  box-shadow:0 -2px 7px rgba(60,42,24,.22), 0 10px 18px rgba(60,42,24,.16);
+}
+.folder summary:hover .folder-art img:nth-of-type(1){ transform:translateY(-5%) rotate(3deg); }
+.folder summary:hover .folder-art img:nth-of-type(2){ transform:translateY(-7%) rotate(-2deg); }
+.folder-caption{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:2px 14px;
+  margin-top:10px;
+  font-size:.92rem;
+  color:#6b6760;
+}
+.folder-hint{ color:#22201c; text-decoration:underline; text-underline-offset:3px; }
+.folder .when-open,
+.folder[open] .when-shut{ display:none; }
+.folder[open] .when-open{ display:inline; }
+.folder summary:focus-visible,
+.folder-sheets:focus-visible{ outline:2px solid #22201c; outline-offset:4px; border-radius:12px; }
+.folder[open]{ grid-column:1 / -1; }
+.folder[open] .folder-art,
+.project-more:has(.folder[open]) > figure{ display:none; }
+.folder[open] .folder-caption{ margin:0 0 10px; }
+.folder-sheets{
+  display:flex;
+  gap:14px;
+  overflow-x:auto;
+  scroll-snap-type:x proximity;
+  padding:18px;
+  border-radius:12px;
+  background:#c9ab85 url("/folder-bag-texture.jpg") center / cover;
+}
+.folder-sheets img{
+  flex:none;
+  width:min(86%, 760px);
+  height:auto;
+  scroll-snap-align:center;
+  background:#fff;
+  box-shadow:0 2px 8px rgba(60,42,24,.25);
+}
+@media (prefers-reduced-motion:reduce){ .folder-art img{ transition:none; } }
+
+@media (max-width:560px){
+  .project{ padding-top:96px; }
+  .project-name{ padding-bottom:20px; }
+  .project-name img{ width:calc(var(--logo, 176px) * .85); }
+  .project-idea{ grid-template-columns:1fr; padding:22px 0 26px; }
+  .project-idea .project-picture{ aspect-ratio:16 / 10; }
+  .project-more{ gap:20px 14px; }
+}

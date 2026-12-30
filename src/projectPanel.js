@@ -4,13 +4,14 @@
 // one place. The address bar follows (?project=commercial), so Back, Escape and shared links work.
 
 export const PROJECTS = {
-  comh: { title: 'Comh', kind: 'Exhibition & art', href: '/Comh.html', exhibition: true },
-  usk: { title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
-  emrld: { title: 'EMRLD', kind: 'Product', href: '/EMRLD.html' },
-  trivet: { title: 'Trivet', kind: 'Product', href: '/Trivet.html' },
-  subzero: { title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
-  commercial: { title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
-  archive: { title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
+  comh: { title: 'Comh', kind: '', href: '/Comh.html', exhibition: true },
+  // these pages open on their own logo, so the panel says what the thing is instead of its name
+  usk: { title: 'USK', heading: 'AR glasses', kind: '', href: '/ARGlasses.html' },
+  emrld: { title: 'EMRLD', heading: 'Composter', kind: '', href: '/EMRLD.html' },
+  trivet: { title: 'Trivet', heading: 'Coaster', kind: '', href: '/Trivet.html' },
+  subzero: { title: 'SubZero', heading: 'SubZero Engineering', kind: '', href: '/SubZero.html' },
+  commercial: { title: 'Commercial', heading: 'Client work', kind: '', href: '/Commercial.html' },
+  archive: { title: 'Archive', kind: '', href: '/Archive.html' },
 }
 
 // the project an old page address stands for, e.g. '/EMRLD.html' -> 'emrld'
@@ -47,10 +48,26 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
       <div class="project-panel__body">
         <iframe class="project-panel__frame" title="Project" loading="eager"></iframe>
         <div class="project-panel__exhibition" hidden>
-          <img src="/comh-poster.png" alt="Comh exhibition poster">
-          <p>Comh is a virtual exhibition: walk down the street and into the gallery, then look around the
-            graphics, the installation and the works.</p>
-          <a class="project-panel__enter" href="/Comh.html">Enter exhibition</a>
+          <div class="project in-panel">
+            <section class="project-idea" style="padding-top:0">
+              <div>
+                <h2>Walk through the exhibition</h2>
+                <p>A group show I painted for, designed and rebuilt online.</p>
+                <a class="project-panel__enter" href="/Comh.html">Enter exhibition</a>
+              </div>
+              <img class="project-picture" src="/projects/comh.jpg" alt="The Comh gallery seen from the street">
+            </section>
+            <section class="project-more">
+              <figure>
+                <img class="project-picture" src="/projects/comh-poster.jpg" alt="Comh exhibition poster" style="--at:50% 30%">
+                <figcaption>Poster and identity</figcaption>
+              </figure>
+              <figure>
+                <img class="project-picture" src="/comh-artworks.jpg" alt="Artworks in the exhibition">
+                <figcaption>In the gallery</figcaption>
+              </figure>
+            </section>
+          </div>
         </div>
         <div class="project-panel__loading" aria-hidden="true"></div>
       </div>
@@ -91,7 +108,8 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition } = {}) 
     root.hidden = false
     root.dataset.project = id
     kind.textContent = project.kind
-    title.textContent = project.title
+    kind.hidden = !project.kind
+    title.textContent = project.heading ?? project.title
     full.href = project.href
     exhibition.hidden = !project.exhibition
     frame.hidden = !!project.exhibition

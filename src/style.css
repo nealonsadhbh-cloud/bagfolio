@@ -1067,6 +1067,7 @@ body.bag-story-inside .name-tag{
   color:#8a847b;
   white-space:nowrap;
 }
+.project-panel__kind[hidden]{ display:none; }
 .project-panel__title{
   margin:2px 0 0;
   font-family:'Instrument Serif', Georgia, serif;
@@ -1150,27 +1151,13 @@ body.bag-story-inside .name-tag{
 .project-panel__exhibition{
   height:100%;
   overflow:auto;
-  padding:28px 26px 34px;
   font-family:'DM Sans', system-ui, sans-serif;
   color:#3a362f;
 }
 .project-panel__exhibition[hidden]{ display:none; }
-.project-panel__exhibition img{
-  display:block;
-  width:100%;
-  max-height:58vh;
-  object-fit:contain;
-  border-radius:10px;
-  background:#f4f1ec;
-}
-.project-panel__exhibition p{
-  max-width:46ch;
-  margin:22px 0 24px;
-  font-size:1rem;
-  line-height:1.55;
-}
 .project-panel__enter{
   display:inline-block;
+  margin-top:20px;
   padding:14px 24px;
   border-radius:999px;
   background:#22201c;
@@ -1213,7 +1200,6 @@ body.bag-story-inside .name-tag{
   }
   .project-panel__head{ padding:10px 10px 8px 20px; }
   .project-panel__title{ font-size:1.6rem; }
-  .project-panel__exhibition{ padding:20px 20px 28px; }
   /* the bag has the strip to itself */
   .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
   .bag-menu{

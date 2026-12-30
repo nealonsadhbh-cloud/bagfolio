@@ -39,21 +39,7 @@
   gap:.9rem;
 }
 
-/* Set like the name on the landing page: the title in the serif, with a line of small
-   capitals under it. */
-.bag-floor__eyebrow{
-  order:2;
-  flex-basis:100%;
-  margin:8px 0 0;
-  font-family:'DM Sans', system-ui, sans-serif;
-  font-size:.68rem;
-  font-weight:500;
-  letter-spacing:.16em;
-  text-transform:uppercase;
-  color:var(--thread);
-  opacity:.6;
-}
-
+/* Set like the name on the landing page: in the serif. */
 .bag-floor__title{
   order:1;
   margin:0;
@@ -193,8 +179,7 @@
   box-shadow:0 10px 30px rgba(0,0,0,.4);
 }
 
-.bag-now-playing[hidden],
-body:not(.bag-story-inside) .bag-now-playing{
+.bag-now-playing[hidden]{
   display:none;
 }
 
@@ -586,12 +571,368 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 /* notebook: light pink book cloth, so the writing on it is dark */
 .bag-note[data-material='cloth']{
+  width:min(36rem, 100%);
   --ink:#3a2026; --muted:#6e4a52; --accent:#93334d;
   background:
     repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(120,40,60,.06) 0 1px, transparent 1px 3px),
     radial-gradient(120% 90% at 30% 20%, #f6d6db, #efc4cb 55%, #e2adb6);
 }
+
+.bag-note[data-material='cloth'] .bag-note__lead{
+  margin-bottom:1.3rem;
+  font-family:'Instrument Serif', Georgia, serif;
+  font-size:1.6rem;
+  line-height:1.2;
+}
+
+/* prints of the work taped into the notebook, each with its line handwritten under it */
+.bag-note__body .bag-prints{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1.3rem 1.4rem;
+  margin:0 0 1.2rem;
+  padding:0;
+  list-style:none;
+}
+
+.bag-prints a{
+  position:relative;
+  display:block;
+  color:inherit;
+  font-size:.86rem;
+  line-height:1.4;
+  text-decoration:none;
+}
+
+.bag-prints img{
+  display:block;
+  width:100%;
+  aspect-ratio:4 / 3;
+  box-sizing:border-box;
+  object-fit:cover;
+  border:5px solid #fffaf5;
+  box-shadow:0 5px 12px rgba(90,30,45,.28);
+  transform:rotate(-1deg);
+  transition:transform .25s ease;
+}
+
+.bag-prints li:nth-child(even) img{ transform:rotate(1.4deg); }
+
+/* the tape */
+.bag-prints a::before{
+  content:'';
+  position:absolute;
+  top:-9px;
+  left:50%;
+  z-index:1;
+  width:58px;
+  height:18px;
+  background:rgba(255,248,225,.72);
+  box-shadow:0 1px 2px rgba(90,30,45,.16);
+  transform:translateX(-50%) rotate(-3deg);
+}
+
+.bag-prints li:nth-child(even) a::before{ transform:translateX(-50%) rotate(4deg); }
+
+.bag-prints a:hover img,
+.bag-prints a:focus-visible img{ transform:rotate(0) scale(1.03); }
+
+.bag-prints b{
+  display:block;
+  margin-top:.55rem;
+  color:var(--accent);
+  font-family:'Caveat', cursive;
+  font-size:1.45rem;
+  font-weight:700;
+  line-height:1.05;
+}
+
+.bag-note__body .bag-note__close-line{
+  margin:0;
+  font-size:.92rem;
+}
+
+@media (max-width:420px){
+  .bag-note__body .bag-prints{ gap:1.1rem 1rem; }
+  .bag-prints a{ font-size:.82rem; }
+  .bag-prints b{ font-size:1.3rem; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .bag-prints img{ transition:none; }
+}
+
+/* INSIDE A THING: the notebook and the laptop open in the 3D scene, and the note is laid over
+   the page or the screen (bagAbout.js placeOnFace), so it has no paper of its own. */
+
+.bag-note-layer.is-inside{
+  display:block;
+  padding:0;
+  overflow:hidden;
+  background:none;
+  backdrop-filter:none;
+  opacity:1;
+}
+
+.bag-note-layer.is-inside[hidden]{ display:none; }
+
+/* ink takes on the light and shade of the paper under it */
+.bag-note-layer.is-inside:has(.bag-note[data-material='cloth']){ mix-blend-mode:multiply; }
+
+.is-inside .bag-note[data-material]{
+  position:absolute;
+  top:0;
+  left:0;
+  max-height:none;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  transform-origin:0 0;
+  opacity:0;
+  visibility:hidden;
+  transition:none;
+}
+
+.is-inside.is-ready .bag-note[data-material]{
+  opacity:1;
+  visibility:visible;
+  transition:opacity .45s ease;
+}
+
+/* everything that isn't the thing steps back */
+.bag-floor__header,
+.bag-now-playing{ transition:opacity .4s ease; }
+
+.bag-inside-thing .bag-floor__header,
+.bag-inside-thing .bag-rummage{
+  opacity:0;
+  pointer-events:none;
+}
+
+.bag-inside-thing .bag-floor__labels{ visibility:hidden; }
+
+/* on a phone the player would sit on top of the page */
+@media (max-width:760px){
+  .bag-inside-thing .bag-now-playing{ opacity:0; }
+}
+
+/* the dark carries on past the edge of the floor, over the rest of the screen */
+.bag-floor{ transition:box-shadow .9s ease; }
+.bag-inside-thing .bag-floor{ box-shadow:inset 0 0 0 transparent, 0 0 0 100vmax #0f0a08; }
+
+/* the walls' shadow would fall across the page */
+.bag-floor::after{ transition:opacity .5s ease; }
+.bag-inside-thing .bag-floor::after{ opacity:0; }
+
+/* the notebook: a scrapbook spread, 960 by about 662, each print put down where it looks right */
+.is-inside:not(.is-narrow) .bag-note[data-material='cloth']{ padding:0; }
+
+.is-inside [data-material='cloth'] .bag-note__title{ position:absolute; opacity:0; }
+
+.is-inside:not(.is-narrow) [data-material='cloth'] .bag-note__lead{
+  position:absolute;
+  top:46px;
+  left:52px;
+  width:392px;
+  margin:0;
+  font-size:47px;
+  line-height:1.06;
+  letter-spacing:-.01em;
+}
+
+/* underlined in pencil */
+.is-inside [data-material='cloth'] .bag-note__lead em{
+  padding-bottom:.08em;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 8C40 3 84 4 122 6S180 8 197 4M22 12C70 8 128 9 176 11' fill='none' stroke='%2393334d' stroke-width='2.2' stroke-linecap='round' opacity='.75'/%3E%3C/svg%3E") left bottom / 100% .2em no-repeat;
+  font-style:italic;
+}
+
+.is-inside:not(.is-narrow) [data-material='cloth'] .bag-prints{ display:block; margin:0; }
+.is-inside:not(.is-narrow) .bag-prints li{ position:absolute; }
+.is-inside .bag-prints li span{ display:block; }
+.is-inside:not(.is-narrow) .bag-prints a{ font-size:12.5px; line-height:1.35; }
+.is-inside:not(.is-narrow) .bag-prints b{ margin-top:9px; font-size:25px; line-height:1; }
+
+.is-inside:not(.is-narrow) .is-paint{ top:300px; left:54px; width:196px; }
+.is-inside .is-paint img{ aspect-ratio:4 / 5; transform:rotate(-2.6deg); }
+.is-inside:not(.is-narrow) .is-paint b{ margin-top:13px; }
+
+.is-inside:not(.is-narrow) .is-worlds{ top:46px; left:556px; width:318px; }
+.is-inside .is-worlds img{ aspect-ratio:69 / 49; transform:rotate(1.3deg); }
+
+/* the bag has no print of its own: it's drawn straight on the page */
+.is-inside:not(.is-narrow) .is-bag{ top:338px; left:524px; width:166px; }
+.is-inside .is-bag img{ aspect-ratio:5 / 6; border:0; box-shadow:none; transform:rotate(-4deg); }
+.is-inside .is-bag a::before{ display:none; }
+.is-inside:not(.is-narrow) .is-bag b{ margin-top:4px; }
+
+.is-inside:not(.is-narrow) .is-made{ top:376px; left:722px; width:196px; }
+.is-inside .is-made img{ transform:rotate(3.2deg); }
+.is-inside:not(.is-narrow) .is-made b{ margin-top:13px; }
+
+.is-inside .bag-prints a:hover img,
+.is-inside .bag-prints a:focus-visible img{ transform:rotate(0) scale(1.03); }
+
+.is-inside:not(.is-narrow) [data-material='cloth'] .bag-note__close-line{
+  position:absolute;
+  top:392px;
+  left:276px;
+  width:164px;
+  font-size:13.5px;
+  line-height:1.5;
+}
+
+.bag-note__close-line b{
+  display:block;
+  margin-bottom:.4rem;
+  color:var(--accent);
+  font-family:'Caveat', cursive;
+  font-size:25px;
+  line-height:1;
+}
+
+/* on a phone the camera comes in on the right page alone, and everything goes on it */
+.is-inside.is-narrow .bag-note[data-material='cloth']{
+  display:block;
+  padding:12px 18px 6px 26px;
+}
+
+.is-inside.is-narrow [data-material='cloth'] .bag-note__kicker{ display:none; }
+.is-inside.is-narrow [data-material='cloth'] .bag-note__lead{ margin:0 26px 12px 0; font-size:21px; }
+.is-inside.is-narrow [data-material='cloth'] .bag-note__body{ display:block; }
+.is-inside.is-narrow [data-material='cloth'] .bag-prints{ gap:12px 18px; margin:0 0 8px; }
+.is-inside.is-narrow .bag-prints a{ font-size:11.5px; line-height:1.3; }
+.is-inside.is-narrow .bag-prints img{ aspect-ratio:9 / 5; border-width:4px; object-position:50% 38%; }
+.is-inside.is-narrow .is-bag img{ object-fit:contain; object-position:50% 50%; }
+.is-inside.is-narrow .bag-prints b{ margin-top:5px; font-size:17px; }
+.is-inside.is-narrow [data-material='cloth'] .bag-note__close-line{ font-size:12px; line-height:1.4; }
+.is-inside.is-narrow .bag-note__close-line b{ font-size:18px; }
+
+/* the laptop: a desktop with one window open on it */
+.is-inside .bag-note[data-material='aluminium']{
+  --ink:#1d1d20; --muted:#66666e; --accent:#1d1d20;
+  overflow:hidden;
+  padding:78px 150px 0;
+}
+
+.is-inside [data-material='aluminium']::before{
+  content:'';
+  position:absolute;
+  inset:62px 130px 56px;
+  border-radius:12px;
+  background:linear-gradient(180deg, #e9e9ec 0 40px, #d3d3d8 40px 41px, #f8f8fa 41px);
+  box-shadow:0 22px 50px rgba(10,20,40,.4), 0 0 0 1px rgba(0,0,0,.12);
+}
+
+.is-inside [data-material='aluminium'] > *{ position:relative; }
+.is-inside [data-material='aluminium'] .bag-note__kicker{ display:none; }
+
+.is-inside [data-material='aluminium'] .bag-note__title{
+  margin:0 0 30px;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:15px;
+  font-weight:600;
+  line-height:12px;
+  text-align:center;
+}
+
+/* closes the window, and the laptop with it */
+.is-inside [data-material='aluminium'] .bag-note__close{
+  position:absolute;
+  top:62px;
+  left:134px;
+  right:auto;
+  width:40px;
+  height:40px;
+  background:none;
+  color:#6d0f0a;
+  font-size:17px;
+  font-weight:700;
+}
+
+.is-inside [data-material='aluminium'] .bag-note__close::before{
+  content:'';
+  position:absolute;
+  inset:11px;
+  z-index:-1;
+  border-radius:50%;
+  background:#ff5f57;
+}
+
+.is-inside [data-material='aluminium'] .bag-note__body{ position:static; }
+
+.bag-menubar{
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  display:flex;
+  gap:18px;
+  padding:5px 16px;
+  background:rgba(250,250,252,.72);
+  color:#1d1d20;
+  font-size:13px;
+  line-height:18px;
+}
+
+.bag-menubar time{ margin-left:auto; }
+
+.bag-apps{
+  position:relative;
+  display:grid;
+  gap:18px;
+}
+
+.bag-note__body .bag-apps h4{
+  margin:0 0 9px;
+  color:var(--muted);
+  font-size:13px;
+  font-weight:600;
+}
+
+.bag-note__body .bag-apps ul{
+  display:flex;
+  gap:14px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.bag-apps li{
+  width:94px;
+  font-size:13px;
+  line-height:1.25;
+  text-align:center;
+}
+
+.bag-apps li span{
+  display:grid;
+  place-items:center;
+  width:58px;
+  height:58px;
+  margin:0 auto 6px;
+  border-radius:14px;
+  box-shadow:0 2px 6px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25);
+  font-size:22px;
+  font-weight:700;
+}
+
+.is-inside.is-narrow .bag-note[data-material='aluminium']{ padding:29px 14px 0; }
+.is-inside.is-narrow [data-material='aluminium']::before{
+  inset:20px 6px 6px;
+  border-radius:8px;
+  background:linear-gradient(180deg, #e9e9ec 0 25px, #d3d3d8 25px 26px, #f8f8fa 26px);
+}
+.is-inside.is-narrow [data-material='aluminium'] .bag-note__title{ margin-bottom:15px; font-size:12px; line-height:8px; }
+.is-inside.is-narrow [data-material='aluminium'] .bag-note__close{ top:12px; left:2px; font-size:14px; }
+.is-inside.is-narrow .bag-menubar{ gap:10px; padding:0 8px; font-size:9.5px; line-height:15px; }
+.is-inside.is-narrow .bag-apps{ grid-template-columns:repeat(6, 1fr); gap:9px 0; }
+.is-inside.is-narrow .bag-apps section,
+.is-inside.is-narrow .bag-apps ul{ display:contents; }
+.is-inside.is-narrow .bag-apps h4{ display:none; }
+.is-inside.is-narrow .bag-apps li{ width:auto; font-size:9px; }
+.is-inside.is-narrow .bag-apps li span{ width:38px; height:38px; margin-bottom:4px; border-radius:9px; font-size:15px; }
 
 /* cap: olive ripstop with its yellow grid */
 .bag-note[data-material='ripstop']{
@@ -634,26 +975,30 @@ body:not(.bag-story-inside) .bag-now-playing{
 
 /* perfume: its box, blush board with light serif type and gold print */
 .bag-note[data-material='box']{
-  --ink:#2a211d; --muted:#7d6a60; --accent:#b8924a;
+  --ink:#121112; --muted:#4b494a; --accent:#121112;
   width:min(26rem, 100%);
   min-height:min(32rem, calc(100vh - 40px));
-  padding:3rem 2.2rem 2.4rem;
+  padding:3.2rem 2.4rem 2.8rem;
   display:flex;
   flex-direction:column;
   align-items:center;
   text-align:center;
-  background:
-    radial-gradient(120% 80% at 30% 15%, rgba(255,255,255,.35), transparent 60%),
-    linear-gradient(170deg, #f6e8de, #efdccf);
-  border-radius:3px;
+  /* a white box edged in black, with the fine rule from the label inside it */
+  background:#fbfaf6;
+  border:10px solid #121112;
+  outline:1.5px solid #121112;
+  outline-offset:-24px;
+  border-radius:2px;
 }
 
+.bag-note[data-material='box'] .bag-note__close{ top:1rem; right:1rem; }
+
 .bag-note[data-material='box'] .bag-note__title{
-  margin:auto 0 0;
-  font-family:Georgia, 'Times New Roman', serif;
-  font-weight:400;
-  font-size:4.2rem;
-  letter-spacing:.02em;
+  margin:.4rem 0 0;
+  font-family:'Helvetica Neue', Arial, sans-serif;
+  font-weight:500;
+  font-size:4.4rem;
+  letter-spacing:-.02em;
   line-height:1;
 }
 
@@ -663,28 +1008,39 @@ body:not(.bag-story-inside) .bag-now-playing{
   flex-direction:column;
   align-items:center;
   width:100%;
-  font-family:Georgia, 'Times New Roman', serif;
+  font-family:'Helvetica Neue', Arial, sans-serif;
 }
 
 .bag-box__tag{
-  margin:1.2rem 0 0 !important;
-  color:var(--accent);
-  font-size:1.05rem;
+  margin:1rem 0 0 !important;
+  color:var(--ink);
+  font-size:1.25rem;
 }
 
 .bag-box__notes{
-  margin:auto 0 1.4rem !important;
-  padding-top:2.4rem;
-  color:var(--muted);
-  font-size:.7rem;
-  line-height:1.9;
-  letter-spacing:.14em;
-  text-transform:uppercase;
+  display:grid;
+  gap:.95rem;
+  margin:auto 0 1.8rem;
+  padding-top:2rem;
+  line-height:1.4;
+}
+
+.bag-box__notes dt{
+  color:var(--accent);
+  font-size:.95rem;
+  font-weight:700;
+}
+
+.bag-box__notes dd{
+  max-width:19rem;
+  margin:.1rem 0 0;
+  font-size:.95rem;
 }
 
 .bag-box__maker{
   margin:0 !important;
   font-size:1.35rem;
+  font-weight:700;
   letter-spacing:.06em;
   text-transform:uppercase;
 }

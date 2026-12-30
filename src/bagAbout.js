@@ -6,27 +6,46 @@ import './bagAbout.css'
 const LINKEDIN = 'https://www.linkedin.com/in/sadhbh-nealon-7a9035161'
 const EMAIL = 'nealon.sadhbh@gmail.com'
 
+// One shelf of apps on the laptop's screen: [letters, name, tile colour, letter colour].
+const appGroup = (name, apps) => `
+  <section>
+    <h4>${name}</h4>
+    <ul>${apps.map(([letters, app, tile, ink = '#fff']) => `
+      <li><span aria-hidden="true" style="background:${tile};color:${ink}">${letters}</span>${app}</li>`).join('')}
+    </ul>
+  </section>`
+
 const DETAILS = {
   about: {
-    kicker: 'Notebook',
+    kicker: '',
     title: 'About me',
     body: `
-      <p>Designer and creative technologist with a background in product design and R&amp;D
-      engineering.</p>
-      <p>I create interactive 3D, spatial and web-based experiences that connect physical objects
-      and digital systems, drawing on engineering, design and storytelling to explore new ways of
-      navigating information and environments.</p>
-      <p class="bag-note__meta">Irish designer</p>`
+      <p class="bag-note__lead">I’m a <em>painter</em> who learned engineering, and a
+      <em>designer</em> who builds with AI.</p>
+      <ul class="bag-prints">
+        <li class="is-paint"><a href="/Comh.html#art"><img src="/about/paint.jpg" alt="Jude, an oil portrait">
+          <b>I paint</b> <span>Jude, oil on canvas</span></a></li>
+        <li class="is-worlds"><a href="/?project=comh"><img src="/about/worlds.jpg" alt="The Comh gallery, modelled in Blender">
+          <b>I build worlds</b> <span>Comh, an exhibition you can walk through online</span></a></li>
+        <li class="is-bag"><a href="/" data-back-to-bag><img src="/about/bag.jpg" alt="The 3D handbag with its charms">
+          <b>I make the familiar strange</b> <span>My portfolio is a handbag</span></a></li>
+        <li class="is-made"><a href="/?project=emrld"><img src="/about/made.jpg" alt="EMRLD's engineering drawings in a printed booklet">
+          <b>I make things work</b> <span>Technical drawings for EMRLD, a composter</span></a></li>
+      </ul>
+      <p class="bag-note__close-line"><b>I make sense of things</b> R&amp;D designer and
+      communicator. I’ve worked on cooling for data centres and taught design graphics. Now I help
+      dental teams feel at home with AI.</p>`
   },
   tools: {
-    kicker: 'Laptop stickers',
+    kicker: 'Laptop',
     title: 'Tools',
     body: `
-      <dl class="bag-note__groups">
-        <div><dt>3D &amp; CAD</dt><dd>SolidWorks, Blender, GLTF</dd></div>
-        <div><dt>Web &amp; Interactive</dt><dd>Three.js, JavaScript, HTML/CSS</dd></div>
-        <div><dt>Design</dt><dd>Figma, Illustrator, InDesign, Photoshop, Premiere Pro</dd></div>
-      </dl>`
+      <div class="bag-menubar" aria-hidden="true"><b>Sadhbh Nealon</b><span>File</span><span>Edit</span><span>View</span><time></time></div>
+      <div class="bag-apps">
+        ${appGroup('3D &amp; CAD', [['SW', 'SolidWorks', '#d5261d'], ['Bl', 'Blender', '#e87d0d'], ['gl', 'GLTF', '#5c9a2e']])}
+        ${appGroup('Web &amp; Interactive', [['3', 'Three.js', '#1b1b1d'], ['Py', 'Python', '#306998', '#ffd43b'], ['&lt;/&gt;', 'HTML/CSS', '#e4572e']])}
+        ${appGroup('Design', [['Fi', 'Figma', '#8b5cf6'], ['Ai', 'Illustrator', '#330000', '#ff9a00'], ['Id', 'InDesign', '#49021f', '#ff3366'], ['Ps', 'Photoshop', '#001e36', '#31a8ff'], ['Pr', 'Premiere Pro', '#1c0a3a', '#b48cff']])}
+      </div>`
   },
   experience: {
     kicker: '',
@@ -36,23 +55,22 @@ const DETAILS = {
         <div><dt>AI Operations &amp; Customer Support</dt><dd>Linda AI · Nov 2026 – Present</dd></div>
       </dl>
       <ul>
-        <li>Deliver onboarding and training sessions for dental practices adopting AI reception software.</li>
-        <li>Document recurring user questions and workflow friction points, translating onboarding
-        insights into UI/UX recommendations and prototype concepts.</li>
+        <li>I train dental teams to use their new AI receptionist.</li>
+        <li>I note where people get stuck, then sketch and prototype ways to fix it.</li>
       </ul>
       <dl class="bag-note__groups">
         <div><dt>R&amp;D Junior Design Engineer</dt><dd>SubZero Engineering · Aug – Sep 2025</dd></div>
       </dl>
       <ul>
-        <li>Automated the SolidWorks-to-Fishbowl ERP workflow using Excel.</li>
-        <li>Developed modular product systems for data-centre cooling.</li>
+        <li>Designed modular cooling products for data centres.</li>
+        <li>Automated the handover from SolidWorks to the stock system (Fishbowl), using Excel.</li>
       </ul>
       <dl class="bag-note__groups">
         <div><dt>Product Designer</dt><dd>Choice Stores · Apr – Jul 2025</dd></div>
       </dl>
       <ul>
-        <li>Created mockups to help management choose graphics and signage.</li>
-        <li>Designed retail graphics, signage and branding for a new store launch.</li>
+        <li>Designed the graphics, signage and branding for a new store opening.</li>
+        <li>Mocked up the options so management could see them before choosing.</li>
       </ul>
       <p><a class="bag-note__link" href="${LINKEDIN}" target="_blank" rel="noopener">Full history on LinkedIn ↗</a></p>`
   },
@@ -71,14 +89,17 @@ const DETAILS = {
     title: 'BSc Product Design, Marketing & Innovation',
     sub: 'Maynooth University · 2017 – 2021'
   },
-  // set like a perfume box: Sì in the middle, what I bring in gold, my name below
+  // set like a perfume box: N°5 at the top, what I bring as its scent notes, my name below
   skills: {
     kicker: '',
-    title: 'Sì',
+    title: 'N°5',
     body: `
-      <p class="bag-box__tag">what I bring</p>
-      <p class="bag-box__notes">Interactive experiences · Spatial design · Physical-digital systems ·
-      Prototyping · CAD modelling · Rendering · Visual communication · User-centred design</p>
+      <p class="bag-box__tag">My fragrance</p>
+      <dl class="bag-box__notes">
+        <div><dt>Top notes</dt><dd>Interactive experiences, spatial design, visual communication</dd></div>
+        <div><dt>Heart notes</dt><dd>Physical-digital systems, prototyping, rendering</dd></div>
+        <div><dt>Base notes</dt><dd>User-centred design, CAD modelling</dd></div>
+      </dl>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
   },
   // a printed card: name and role at the top, the details set at the foot
@@ -102,6 +123,9 @@ const MATERIAL = {
   ncad: 'card', ddi: 'card', maynooth: 'card'
 }
 
+// The things that open up, by their name in the 3D scene.
+const OPENS = { about: 'notebook', tools: 'laptop' }
+
 // The band colour printed on each student card (bagFloor3d.js studentCards).
 const SCHOOL_COLOUR = { maynooth: '#3f5f7f', ddi: '#8a4a5c', ncad: '#2f6a55' }
 
@@ -123,7 +147,6 @@ export function createAbout({ onBack } = {}) {
       <button class="bag-about__back" type="button" data-back-to-bag aria-label="Back to the bag">←</button>
       <div class="bag-floor__heading">
         <h2 class="bag-floor__title" id="bag-about-title" tabindex="-1">What’s in my bag</h2>
-        <p class="bag-floor__eyebrow">About me</p>
       </div>
     </header>
 
@@ -177,6 +200,8 @@ export function createAbout({ onBack } = {}) {
   const labelFor = {}
   const lineFor = {}
   let lastOpener = null
+  let scene = null
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
   // MUSIC: the earbuds open a small player bar. The sound comes from the label's YouTube upload
   // (nothing is hosted here); its video stays out of sight and the bar drives it.
@@ -321,21 +346,47 @@ export function createAbout({ onBack } = {}) {
     note.querySelector('.bag-note__body').innerHTML = detail.body || ''
     // each note is made of the thing it came from
     note.dataset.material = MATERIAL[key] || ''
+    // the notebook and the laptop open where they lie, and this is written on what's inside
+    const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches })
+    if (!opened) scene?.close({ calm: calm.matches })
+    layer.classList.toggle('is-inside', !!opened)
+    layer.classList.remove('is-ready')
+    document.body.classList.toggle('bag-inside-thing', !!opened)
+    note.removeAttribute('style')
+    const clockFace = note.querySelector('.bag-menubar time')
+    if (clockFace) clockFace.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     // student cards take their school's colour, as printed on the card
     if (SCHOOL_COLOUR[key]) note.style.setProperty('--school', SCHOOL_COLOUR[key])
     else note.style.removeProperty('--school')
     // only a keyboard opener gets focus back; after a click nothing should pop up on close
     lastOpener = opener ?? null
     layer.hidden = false
+    note.scrollTop = 0
     requestAnimationFrame(() => layer.classList.add('is-open'))
     note.focus()
   }
 
   function closeDetail() {
     if (layer.hidden) return
-    layer.classList.remove('is-open')
+    layer.classList.remove('is-open', 'is-inside', 'is-ready')
     layer.hidden = true
+    note.removeAttribute('style')
+    document.body.classList.remove('bag-inside-thing')
+    scene?.close({ calm: calm.matches })
     lastOpener?.focus({ preventScroll: true })
+  }
+
+  // The page or screen's place on the display. The writing is set at one size and scaled to it,
+  // and appears once the thing has finished opening.
+  function placeOnFace({ x, y, width, height, narrow, ready }) {
+    if (!layer.classList.contains('is-inside')) return
+    const size = narrow ? 350 : 960
+    const scale = width / size
+    note.style.width = `${size}px`
+    note.style.height = `${height / scale}px`
+    note.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    layer.classList.toggle('is-narrow', narrow)
+    layer.classList.toggle('is-ready', ready)
   }
 
   const backToBag = () => {
@@ -349,7 +400,15 @@ export function createAbout({ onBack } = {}) {
       backToBag()
       return
     }
-    if (event.target === layer || event.target.closest('.bag-note__close')) closeDetail()
+    // a project opens over the bag, without loading a new page, so the music isn't cut off
+    const project = event.target.closest('a[href^="/?project="]')
+    if (project && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+      event.preventDefault()
+      backToBag()
+      window.dispatchEvent(new CustomEvent('bagfolio:project', { detail: project.getAttribute('href') }))
+      return
+    }
+    if (!event.target.closest('.bag-note') || event.target.closest('.bag-note__close')) closeDetail()
   })
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeDetail()
@@ -426,7 +485,6 @@ export function createAbout({ onBack } = {}) {
   })
 
   // The 3D scene draws its printed text with the web fonts, so it waits for them.
-  let scene = null
   let wantActive = false
   let pendingLeather = null
   let dropped = false
@@ -438,7 +496,8 @@ export function createAbout({ onBack } = {}) {
       scene = createFloorScene(floor, {
         labels,
         onSelect: (key) => openDetail(key),
-        onMove: noticeMove
+        onMove: noticeMove,
+        onFace: placeOnFace
       })
       buildLabels(scene.notes)
       if (pendingLeather) scene.setLeather(pendingLeather)
@@ -451,8 +510,7 @@ export function createAbout({ onBack } = {}) {
     // How far the About page has faded in, from the scroll story.
     setVisibility(amount) {
       wantActive = amount > 0.001
-      // leaving the bag stops the music
-      if (amount < 0.5 && !nowPlaying.hidden) toggleSong()
+      // the music plays on when the visitor leaves the bag; the player is how it's stopped
       rummage.hidden = amount < 0.5
       scene?.setActive(wantActive)
       if (amount > 0.5 && !dropped) {

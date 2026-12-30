@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>SubZero Engineering</title>
+<title>SubZero Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/project.css">
 
-  <style>
-    .project-nav{
+<style>
+.project-nav{
     position:fixed;
     top:30px;
     left:30px;
@@ -48,7 +48,6 @@
 
     transition:color .3s ease;
 }
-
 
 .project-nav a:hover{
     color:#000;
@@ -115,273 +114,7 @@
 
     pointer-events:none;
 }
-
-    *{
-      margin:0;
-      padding:0;
-      box-sizing:border-box;
-    }
-
-    body{
-      background:#e7e3dd;
-      color:#222;
-      font-family:Arial,sans-serif;
-      overflow-x:hidden;
-    }
-
-    .back-arrow{
-      position:fixed;
-      top:30px;
-      left:30px;
-      color:#222;
-      text-decoration:none;
-      font-size:2rem;
-      z-index:1000;
-      transition:0.3s;
-    }
-
-    .back-arrow:hover{
-      opacity:0.6;
-      transform:translateX(-5px);
-    }
-
-    .hero{
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      padding:30px 40px 0;
-    }
-
-    .logo-wrap{
-      position:relative;
-      display:inline-block;
-      animation:
-        pulseLogo 6s ease-in-out infinite;
-    }
-
-    .hero-logo{
-      width:420px;
-      display:block;
-      opacity:0;
-      animation:
-        logoReveal 1s ease forwards;
-    }
-
-    .logo-sheen{
-      position:absolute;
-      inset:0;
-
-      background:
-        linear-gradient(
-          115deg,
-          transparent 42%,
-          rgba(255,255,255,0) 46%,
-          rgba(255,255,255,0.15) 49%,
-          rgba(255,255,255,0.9) 50%,
-          rgba(255,255,255,0.15) 51%,
-          rgba(255,255,255,0) 54%,
-          transparent 58%
-        );
-
-      background-size:300% 100%;
-      mix-blend-mode:screen;
-      pointer-events:none;
-
-      animation:
-        metallicSweep 10s linear infinite;
-    }
-
-    @keyframes logoReveal{
-
-      from{
-        opacity:0;
-        transform:
-          scale(0.9)
-          translateY(30px);
-      }
-
-      to{
-        opacity:1;
-        transform:
-          scale(1)
-          translateY(0);
-      }
-
-    }
-
-    @keyframes pulseLogo{
-
-      0%{
-        transform:scale(1);
-      }
-
-      50%{
-        transform:scale(1.03);
-      }
-
-      100%{
-        transform:scale(1);
-      }
-
-    }
-
-    @keyframes metallicSweep{
-
-      0%{
-        transform:translateX(-250%);
-      }
-
-      100%{
-        transform:translateX(250%);
-      }
-
-    }
-
-    .page-content{
-      opacity:0;
-      animation:
-        revealContent 1s ease forwards;
-      animation-delay:.5s;
-    }
-
-    @keyframes revealContent{
-
-      from{
-        opacity:0;
-        transform:translateY(40px);
-      }
-
-      to{
-        opacity:1;
-        transform:translateY(0);
-      }
-
-    }
-
-    .project-info{
-      max-width:1200px;
-      margin:auto;
-      padding:20px 8vw 60px;
-
-      display:grid;
-      grid-template-columns:
-        repeat(3,1fr);
-
-      gap:60px;
-    }
-
-    .project-info h3{
-      font-size:.8rem;
-      text-transform:uppercase;
-      letter-spacing:.18em;
-      opacity:.45;
-      margin-bottom:14px;
-    }
-
-    .project-info p{
-      line-height:1.7;
-    }
-
-    .hero-render-section{
-      max-width:1400px;
-      margin:auto;
-      padding:0 8vw 120px;
-    }
-
-    .hero-render{
-      width:100%;
-      display:block;
-      border-radius:14px;
-
-      box-shadow:
-        0 20px 50px rgba(0,0,0,.08);
-    }
-
-    .split-section{
-
-      max-width:1200px;
-      margin:auto;
-      padding:0 8vw 120px;
-
-      display:grid;
-      grid-template-columns:
-        1.2fr 1fr;
-
-      gap:80px;
-      align-items:center;
-
-    }
-
-    .reverse{
-      grid-template-columns:
-        1fr 1.2fr;
-    }
-
-    .split-text h2{
-      font-size:2rem;
-      font-weight:400;
-      margin-bottom:25px;
-    }
-
-    .split-text p{
-      line-height:1.9;
-      opacity:.85;
-    }
-
-    .split-image img{
-      width:100%;
-      display:block;
-      border-radius:14px;
-
-      box-shadow:
-        0 20px 50px rgba(0,0,0,.08);
-    }
-
-    .section{
-      max-width:1200px;
-      margin:auto;
-      padding:0 8vw 120px;
-    }
-
-    .section h2{
-      font-size:2rem;
-      font-weight:400;
-      margin-bottom:25px;
-    }
-
-    .section p{
-      max-width:760px;
-      line-height:1.9;
-      opacity:.85;
-    }
-
-    .footer{
-      text-align:center;
-      padding:120px 40px;
-      opacity:.4;
-      font-size:.9rem;
-    }
-
-    @media (max-width:900px){
-
-      .hero-logo{
-        width:250px;
-      }
-
-      .project-info{
-        grid-template-columns:1fr;
-        gap:30px;
-      }
-
-      .split-section,
-      .reverse{
-        grid-template-columns:1fr;
-      }
-
-    }
-
-  </style>
-
+</style>
 <style id="nav-phone">
 /* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
    it scrolls sideways rather than cutting items off. */
@@ -425,6 +158,68 @@
 }
 </style>
 </head>
+
+<body class="project-page">
+
+<nav class="project-nav">
+
+  <span class="nav-bubble"></span>
+
+  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
+  <a href="/Comh.html">Experiences</a>
+  <a href="/ARGlasses.html">Product</a>
+  <a href="/Commercial.html"class="active">Commercial</a>
+  <a href="/Archive.html">Archive</a>
+  <a href="/about">About</a>
+
+</nav>
+<script src="/charm-nav.js"></script>
+
+<main class="project">
+
+    <div class="project-name">
+      <img src="/projects/subzero-logo.png" alt="SubZero Engineering" style="--logo:64px">
+      <p>Data centre cooling and infrastructure</p>
+    </div>
+
+    <section class="project-idea">
+      <div>
+        <h1>Modular systems for data centres</h1>
+        <p>I made the CAD, drawings and renders.</p>
+      </div>
+      <img class="project-picture" src="/projects/subzero.jpg" alt="Render of the Polar Grid system">
+    </section>
+
+    <section class="project-more">
+      <figure>
+        <img class="project-picture" src="/projects/subzero-cage.jpg" alt="Render of a data centre cage wall">
+        <figcaption>Cage wall</figcaption>
+      </figure>
+      <details class="folder">
+        <summary>
+          <span class="folder-art" aria-hidden="true">
+            <span class="folder-back"></span>
+            <img src="/projects/cage-3.jpg" alt="">
+            <img src="/projects/cage-2.jpg" alt="">
+            <span class="folder-front"></span>
+          </span>
+          <span class="folder-caption">Cage wall drawings <span class="folder-hint"><span class="when-shut">Open folder</span><span class="when-open">Close folder</span></span></span>
+        </summary>
+        <div class="folder-sheets" tabindex="0" role="region" aria-label="Cage wall drawings, scroll sideways">
+          <img src="/projects/cage-1.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: floor plan">
+          <img src="/projects/cage-2.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: isometric">
+          <img src="/projects/cage-3.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: orthographic views">
+          <img src="/projects/cage-4.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: door">
+          <img src="/projects/cage-5.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: base footplate">
+          <img src="/projects/cage-6.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: post fixing detail">
+          <img src="/projects/cage-7.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: panel detail">
+          <img src="/projects/cage-8.jpg" width="1530" height="990" loading="lazy" alt="Cage wall drawing: standard mesh panel">
+        </div>
+      </details>
+    </section>
+
+</main>
+
 <script>
 
 function moveBubble(){
@@ -510,176 +305,15 @@ window.addEventListener("load", () => {
 });
 
 </script>
-<body>
-  <nav class="project-nav">
 
-  <span class="nav-bubble"></span>
-
-  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
-  <a href="/Comh.html">Experiences</a>
-  <a href="/ARGlasses.html">Product</a>
-  <a href="/Commercial.html"class="active">Commercial</a>
-  <a href="/Archive.html">Archive</a>
-  <a href="/about">About</a>
-
-</nav>
-<script src="/charm-nav.js"></script>
-
-  
-  <section class="hero">
-
-    <div class="logo-wrap">
-
-      <img
-        src="/subzero-logo.png"
-        alt="SubZero Engineering Logo"
-        class="hero-logo"
-      >
-
-      <div class="logo-sheen"></div>
-
-    </div>
-
-  </section>
-
-  <div class="page-content">
-
-    <section class="project-info">
-
-      <div>
-        <h3>Project</h3>
-        <p>
-          Data Centre Infrastructure Systems
-        </p>
-      </div>
-
-      <div>
-        <h3>Company</h3>
-        <p>
-          SubZero Engineering
-        </p>
-      </div>
-
-      <div>
-        <h3>Focus</h3>
-        <p>
-          CAD Design,
-          Product Development &
-          Technical Documentation
-        </p>
-      </div>
-
-    </section>
-
-    <section class="hero-render-section">
-
-      <img
-        src="/subzero-render.png"
-        alt="Polar Grid Data Centre"
-        class="hero-render"
-      >
-
-    </section>
-
-    <section class="split-section">
-
-      <div class="split-text">
-
-        <h2>Overview</h2>
-
-        <p>
-
-          During my time at SubZero Engineering,
-          I worked on the design, development and
-          communication of engineered systems for
-          mission-critical data centre environments.
-
-          Projects involved CAD modelling,
-          technical detailing, technical
-          documentation and visual communication
-          materials used in client presentations,
-          tender packages and product launches.
-
-        </p>
-
-      </div>
-
-      <div class="split-image">
-
-        <img
-          src="/subzero-spec-sheet.png"
-          alt="Polar Grid Specification Sheet"
-        >
-
-      </div>
-
-    </section>
-
-    <section class="split-section reverse">
-
-      <div class="split-image">
-
-        <img
-          src="/subzero-cage-render.png"
-          alt="Data Centre Cage Design"
-        >
-
-      </div>
-
-      <div class="split-text">
-
-        <h2>
-          Engineering &
-          Documentation
-        </h2>
-
-        <p>
-
-          My role combined technical design and
-          visual communication, producing detailed
-          manufacturing drawings, assembly
-          documentation, product specifications
-          and high-quality 3D visualisations.
-
-          This work supported both internal
-          product development and external
-          communication throughout the design
-          process.
-
-        </p>
-
-      </div>
-
-    </section>
-
-    <section class="section">
-
-      <h2>Polar Grid™ System</h2>
-
-      <p>
-
-        Polar Grid™ is a modular containment and
-        infrastructure system engineered for
-        large-scale data centre applications.
-
-        The project required consideration of
-        structural performance, fabrication,
-        installation workflows and visual
-        communication, resulting in a complete
-        package of engineering documentation,
-        product development and presentation
-        materials.
-
-      </p>
-
-    </section>
-
-  </div>
-
-  <div class="footer">
-    SubZero Engineering • Product Development & Technical Design
-  </div>
+<script>
+// bring the drawings into view when the folder opens
+document.querySelector('.folder').addEventListener('toggle', ({ target }) => {
+  if (!target.open) return
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches
+  target.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' })
+})
+</script>
 
 </body>
-
 </html>

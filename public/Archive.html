@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
 
+<link rel="stylesheet" href="/project.css">
 <style>
 *{
     margin:0;
@@ -13,9 +17,9 @@
 }
 
 body{
-    background:#f3f0ea;
+    background:#fff;
     color:#222;
-    font-family:Arial,sans-serif;
+    font-family:'DM Sans', system-ui, sans-serif;
     overflow-x:hidden;
 }
 
@@ -130,214 +134,116 @@ body{
     pointer-events:none;
 }
 
-/* PAGE */
-.container{
-    width:min(1400px,92vw);
-    margin:auto;
-    padding-top:112px;
-    padding-bottom:300px;
-}
+/* COVERFLOW: the pictures, with one caption underneath for whichever is in the middle */
 
-.archive-title{
-    font-size:1.4rem;
-    font-weight:500;
-    text-align:center;
-    margin-bottom:25px;
-    color:#222;
+.gallery{
+    --card:min(540px, 76vw);
+    font-family:'DM Sans', system-ui, sans-serif;
 }
-
-.description{
-    width:90%;
-    max-width:700px;
-    margin:0 auto 80px;
-    text-align:center;
-    line-height:1.8;
-}
-
-/* COVERFLOW */
 
 .coverflow-wrapper{
-    position:relative;
-    width:100%;
-    height:calc(min(300px, 57vw) * 1.3 + 30px);
+    /* wide enough for the pictures at the sides to run off the page */
+    margin:0 calc(50% - 50vw);
+    padding:10px 0 34px;
+    overflow:hidden;
 }
 
 .coverflow{
     position:relative;
-    width:100%;
-    height:100%;
-
-    perspective:1400px;
+    height:calc(var(--card) * .75);
 }
 
 .cover-card{
     position:absolute;
     left:50%;
-    top:12px;
-    width:min(300px,57vw);
-    height:calc(min(300px, 57vw) * 1.3);
+    top:0;
+    width:var(--card);
+    aspect-ratio:4 / 3;
     padding:0;
-    border:1px solid rgba(255,255,255,.55);
-    border-radius:20px;
-    background:rgba(99,96,98,.78);
-    box-shadow:0 16px 35px rgba(0,0,0,.2);
-    color:white;
+    border:0;
+    border-radius:16px;
+    background:#fff;
+    box-shadow:0 0 0 1px rgba(60,48,34,.07), 0 14px 30px rgba(60,48,34,.1);
     cursor:pointer;
     overflow:hidden;
-    transform-style:preserve-3d;
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
-    transition:
-        transform .6s cubic-bezier(.22,1,.36,1),
-        opacity .6s ease;
+    transition:transform .6s cubic-bezier(.22,1,.36,1), opacity .5s ease;
 }
+.cover-card.active{ cursor:default; }
 
-.cover-art{
-    display:block;
-    width:calc(100% - 12px);
-    aspect-ratio:1;
-    margin:6px;
-    overflow:hidden;
-    border-radius:14px;
-    background:#fff;
-}
-
-.cover-card img{
+.cover-card :is(img, video){
     width:100%;
     height:100%;
+    object-fit:cover;
+    display:block;
+}
+.cover-card.is-whole img{
     object-fit:contain;
-    display:block;
+    padding:9%;
 }
 
-.cover-title,
-.cover-caption{
-    display:block;
-    overflow:hidden;
-    padding:0 10px;
-    text-overflow:ellipsis;
-    white-space:nowrap;
-    text-align:center;
+.flow-foot{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:20px;
+    width:var(--card);
+    margin:0 auto;
 }
-
-.cover-title{
-    margin-top:8px;
-    font:500 clamp(.9rem, 1.6vw, 1.2rem)/1.2 Arial,sans-serif;
+.flow-title{
+    font-family:'Instrument Serif', Georgia, serif;
+    font-size:1.75rem;
+    font-weight:400;
+    line-height:1.1;
+    color:#22201c;
 }
-
-.cover-caption{
+.flow-text{
     margin-top:4px;
-    color:rgba(255,255,255,.7);
-    font:400 clamp(.65rem, 1vw, .78rem)/1.2 Arial,sans-serif;
-}
-
-.cover-card:focus-visible,
-.flow-arrow:focus-visible{
-    outline:2px solid #555;
-    outline-offset:4px;
+    min-height:3em;
+    font-size:.94rem;
+    line-height:1.5;
+    color:#6b6760;
 }
 
 .flow-controls{
     display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:16px;
-    width:max-content;
-    margin:0 auto;
-    padding:5px 10px;
-    border:1px solid rgba(255,255,255,.45);
-    border-radius:999px;
-    background:rgba(78,75,77,.76);
-    box-shadow:0 8px 20px rgba(0,0,0,.12);
-    backdrop-filter:blur(16px);
-    -webkit-backdrop-filter:blur(16px);
+    flex:none;
+    gap:8px;
 }
-
 .flow-arrow{
-    width:42px;
-    height:42px;
-    border:0;
+    display:grid;
+    place-items:center;
+    width:44px;
+    height:44px;
+    border:1px solid #d9d2c7;
     border-radius:50%;
     background:transparent;
-    color:#fff;
-    font-size:1.75rem;
-    line-height:1;
+    color:#22201c;
     cursor:pointer;
-    transition:background .2s ease;
+    transition:background .2s ease, border-color .2s ease;
 }
-
-.flow-arrow:hover{
-    background:rgba(255,255,255,.18);
+.flow-arrow svg{
+    width:18px;
+    height:18px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.5;
+    stroke-linecap:round;
+    stroke-linejoin:round;
 }
+.flow-arrow[hidden]{ display:none; }
+.flow-arrow:hover{ background:#f6f3ee; border-color:#b9b0a2; }
 
-.flow-count{
-    min-width:48px;
-    color:rgba(255,255,255,.9);
-    font-size:.8rem;
-    letter-spacing:.08em;
-    text-align:center;
-}
-
-/* INFO */
-
-.project-info{
-    position:absolute;
-    width:1px;
-    height:1px;
-    padding:0;
-    margin:-1px;
-    overflow:hidden;
-    clip-path:inset(50%);
-    white-space:nowrap;
-    border:0;
+.cover-card:focus-visible,
+.flow-arrow:focus-visible{
+    outline:2px solid #22201c;
+    outline-offset:3px;
 }
 
 @media (prefers-reduced-motion:reduce){
     .cover-card, .flow-arrow{ transition:none; }
 }
-.motion-showcase{
-    width:100%;
 
-    margin-top:-80px;
-
-    position:relative;
-    z-index:1;
-}
-
-.motion-video{
-    width:100%;
-    display:block;
-
-    border-radius:18px;
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,.12);
-}.motion-showcase{
-    margin:0 0 120px;
-    display:flex;
-    justify-content:center;
-}
-
-.motion-video{
-    width:min(900px,85vw);
-
-    display:block;
-
-    border-radius:18px;
-
-    box-shadow:
-        0 25px 60px rgba(0,0,0,.12);
-}
-
-/* FOOTER */
-
-.footer{
-  text-align:center;
-  padding:120px 40px;
-  opacity:.4;
-  font-size:.9rem;
-  color:#333 !important;
-}
-
+.gallery{ padding-top:20px; border-top:1px solid #e6e1d9; }
 </style>
 <style id="nav-phone">
 /* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
@@ -383,7 +289,7 @@ body{
 </style>
 </head>
 
-<body>
+<body class="project-page">
 
 <nav class="project-nav">
 
@@ -400,90 +306,72 @@ body{
 <script src="/charm-nav.js"></script>
 
 
-<div class="container">
+<main class="project">
 
-    <h1 class="archive-title">Archive</h1>
+    <section class="project-idea" style="padding-top:0">
+      <div>
+        <h1>Logos, motion and experiments</h1>
+        <p>Smaller things I’ve made along the way.</p>
+      </div>
+      <video class="project-picture" style="aspect-ratio:16 / 9" autoplay muted loop playsinline poster="/motion-graphics.jpg">
+        <source src="/motion-graphics-small.mp4" type="video/mp4">
+      </video>
+    </section>
 
-<p class="description">
-    A collection of experimental projects exploring
-    logo design, motion graphics, creative coding
-    and interactive digital experiences.
-</p>
-
-<section class="motion-showcase">
-
-    <video
-        class="motion-video"
-        autoplay
-        muted
-        loop
-        playsinline
-    >
-        <source
-    src="/motion-graphics.mp4"
-    type="video/mp4"
->
-    </video>
-
-</section>
-
-    <section aria-label="Archive graphics carousel">
+    <section class="gallery" aria-label="Archive graphics carousel">
     <div class="coverflow-wrapper">
         <div id="coverflow" class="coverflow"></div>
     </div>
 
-    <div class="flow-controls">
-        <button id="prevBtn" class="flow-arrow" type="button" aria-label="Previous project">‹</button>
-        <span id="flowCount" class="flow-count" aria-hidden="true"></span>
-        <button id="nextBtn" class="flow-arrow" type="button" aria-label="Next project">›</button>
+    <div class="flow-foot">
+        <div aria-live="polite" aria-atomic="true">
+            <h2 id="projectTitle" class="flow-title"></h2>
+            <p id="projectDescription" class="flow-text"></p>
+        </div>
+        <div class="flow-controls">
+            <button id="playBtn" class="flow-arrow" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+            <button id="prevBtn" class="flow-arrow" type="button" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button id="nextBtn" class="flow-arrow" type="button" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
     </div>
-
-    <div class="project-info" aria-live="polite" aria-atomic="true">
-
-    <h2 id="projectTitle"></h2>
-
-    <p id="projectDescription"></p>
-
-</div>
     </section>
 
-</div>
-
-<div class="footer">
-  Website made using: Blender . ThreeJs . Vite
-</div>
+</main>
 
 <script>
 
 const projects = [
 
 {
-    title:"Friday Night",
-    image:"./friday-night-phone.png",
+    title:"Quiz Night Friday",
+    image:"./quiz-night.jpg",
+    video:"./quiz-night.mp4",
     description:"Social campaign and promotional graphics."
 },
 
 {
     title:"Garden Party",
-    image:"./garden-party.png",
+    image:"./garden-party.jpg",
     description:"Poster series and promotional graphics."
 },
 
 {
-    title:"LS Logo",
-    image:"./ls-logo.jpg",
-    description:"Identity development and logo exploration."
+    title:"Linda AI inbox",
+    image:"./linda-inbox.jpg",
+    description:"A dashboard redesign concept: each patient’s calls and messages in one thread."
 },
 
 {
     title:"School Logo",
     image:"./our-ladys-school.jpg",
+    whole:true,
     description:"Branding and visual identity development."
 }
 
 ];
 
 let current = 0;
+const stillOnly = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 const flow =
 document.getElementById("coverflow");
@@ -580,22 +468,17 @@ window.addEventListener("load", () => {
 
 const cards = projects.map((project, index) => {
     const card = document.createElement("button");
-    const artwork = document.createElement("span");
-    const image = document.createElement("img");
-    const cardTitle = document.createElement("span");
-    const caption = document.createElement("span");
+    const image = document.createElement(project.video ? "video" : "img");
     card.type = "button";
-    card.className = "cover-card";
+    card.className = project.whole ? "cover-card is-whole" : "cover-card";
     card.setAttribute("aria-label", `Show ${project.title}`);
-    artwork.className = "cover-art";
-    image.src = project.image;
-    image.alt = "";
-    artwork.appendChild(image);
-    cardTitle.className = "cover-title";
-    cardTitle.textContent = project.title;
-    caption.className = "cover-caption";
-    caption.textContent = project.description;
-    card.append(artwork, cardTitle, caption);
+    if(project.video){
+        Object.assign(image, { muted:true, loop:true, playsInline:true, preload:"metadata", poster:project.image, src:project.video });
+    } else {
+        image.src = project.image;
+        image.alt = "";
+    }
+    card.append(image);
     card.addEventListener("click", () => {
         current = index;
         renderFlow();
@@ -613,15 +496,48 @@ function renderFlow(){
         const active = offset === 0;
         card.classList.toggle("active", active);
         card.setAttribute("aria-current", active ? "true" : "false");
-        card.style.transform = `translateX(calc(-50% + ${offset} * clamp(90px, 18vw, 165px))) rotateY(${Math.sign(offset) * -22}deg) scale(${active ? 1 : Math.abs(offset) === 1 ? .94 : .86})`;
-        card.style.opacity = active ? "1" : Math.abs(offset) === 1 ? ".95" : ".85";
-        card.style.zIndex = String(3 - Math.abs(offset));
+        const side = Math.abs(offset);
+        // an animated piece plays only while it's the one in the middle
+        const film = card.querySelector("video");
+        if(film){
+            if(!active) film.pause();
+            else if(!stillOnly) film.play().catch(() => {});
+        }
+        card.style.transform = `translateX(calc(-50% + ${offset} * var(--card) * .95)) scale(${active ? 1 : .86})`;
+        card.style.opacity = active ? "1" : side === 1 ? ".5" : "0";
+        card.style.zIndex = String(3 - side);
+        // the one waiting out of sight can't be clicked or tabbed to
+        card.style.visibility = side > 1 ? "hidden" : "visible";
     });
 
     title.textContent = projects[current].title;
     description.textContent = projects[current].description;
-    document.getElementById("flowCount").textContent = `${current + 1} / ${projects.length}`;
+    showPlayState();
 }
+
+/* PLAY / PAUSE, for the animated pieces. With animations turned off on the visitor's
+   computer nothing starts by itself, but they can still press play. */
+const playBtn = document.getElementById("playBtn");
+const currentFilm = () => cards[current].querySelector("video");
+
+function showPlayState(){
+    const film = currentFilm();
+    playBtn.hidden = !film;
+    if(!film) return;
+    playBtn.setAttribute("aria-label", film.paused ? "Play the animation" : "Pause the animation");
+    playBtn.querySelector("path").setAttribute("d", film.paused ? "M8 5.5v13l10.5-6.5z" : "M9 6v12M15 6v12");
+}
+
+playBtn.addEventListener("click", () => {
+    const film = currentFilm();
+    if(film.paused) film.play().catch(() => {});
+    else film.pause();
+});
+cards.forEach((card) => {
+    const film = card.querySelector("video");
+    film?.addEventListener("play", showPlayState);
+    film?.addEventListener("pause", showPlayState);
+});
 
 document.getElementById("prevBtn").addEventListener("click", () => {
     current = (current - 1 + projects.length) % projects.length;
