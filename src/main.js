@@ -832,7 +832,7 @@ contactToggle.addEventListener('click', (event) => {
 // label) or step back out (Back, Escape, Work again, or a click away from the charms).
 const WORK_CHARMS = [
   { id: 'keychain', title: 'Comh', kind: 'Exhibition', href: '/Comh.html' },
-  { id: 'horse', title: 'Art', kind: 'Paintings &amp; sculpture', href: '/Art.html' },
+  { id: 'horse', title: 'Artwork', kind: 'Paintings &amp; sculpture', href: '/Art.html' },
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
   { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
@@ -1153,10 +1153,63 @@ const projectPanel = createProjectPanel({
   },
 })
 
-// AUTOPLAY (see tour.js), from the name's links or a project's own window
+// THE END OF AUTOPLAY: with the window closed, "How I built this" opens and its notes drift down to the
+// end, then its three cards are turned over one at a time to show their pictures, each turning back for the next. It closes, the bag is back, and the business card comes up. Any click, key or scroll from the visitor
+// stops it where it is and leaves them in charge.
+const ENDING = { open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300, card: 2000 }
+let endingTimers = []
+let endingRaf = 0
+const ENDING_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
+function cancelEnding() {
+  endingTimers.forEach(clearTimeout)
+  endingTimers = []
+  cancelAnimationFrame(endingRaf)
+  ENDING_STOPS.forEach((type) => window.removeEventListener(type, cancelEnding, true))
+}
+function driftNotes() {
+  const started = performance.now()
+  const step = (now) => {
+    const t = THREE.MathUtils.clamp((now - started) / ENDING.drift, 0, 1)
+    designPanel.scrollTop = (designPanel.scrollHeight - designPanel.clientHeight) * t * t * (3 - 2 * t)
+    if (t < 1) endingRaf = requestAnimationFrame(step)
+  }
+  endingRaf = requestAnimationFrame(step)
+}
+function playEnding() {
+  cancelEnding()
+  let at = 0
+  const then = (wait, go) => endingTimers.push(setTimeout(go, at += wait))
+  then(ENDING.open, () => {
+    designPanel.scrollTop = 0
+    setDesignMode(true)
+  })
+  then(ENDING.read, driftNotes)
+  // on a screen tall enough to show all the notes there is no scroll to wait for
+  const scrolls = designPanel.scrollHeight - designPanel.clientHeight > 8
+  designAnnotationRecords.forEach((record, i) => {
+    then(i ? ENDING.turn : scrolls ? ENDING.drift + 500 : 800, () => designAnnotationRecords.forEach((other) => setCharmCardFlipped(other, other === record)))
+  })
+  then(ENDING.rest, () => setDesignMode(false))
+  // the bag fades back in, stands on its own for a moment, then the card comes up
+  const showCard = () => {
+    if (document.body.classList.contains('design-mode')) {
+      endingTimers.push(setTimeout(showCard, 50))
+      return
+    }
+    endingTimers.push(setTimeout(() => {
+      cancelEnding()
+      bagStory.showDetail('contact', null)
+    }, ENDING.card))
+  }
+  then(100, showCard)
+  ENDING_STOPS.forEach((type) => window.addEventListener(type, cancelEnding, { capture: true, passive: true }))
+}
+
+// AUTOPLAY (see tour.js), from the name's links
 tour = createTour({
+  finish: playEnding,
   panel: projectPanel,
-  buttons: [nameTag.querySelector('.name-tour'), projectPanel.tourButton],
+  buttons: [nameTag.querySelector('.name-tour')],
   begin: (go) => {
     if (designMode || designProgress > 0.001 || bagStory.active || workView?.phase === 'leaving') return
     if (!workView) return go()
@@ -1283,15 +1336,13 @@ const bagMenu = document.createElement('div')
 bagMenu.className = 'bag-menu'
 bagMenu.setAttribute('aria-hidden', 'true')
 document.body.append(bagMenu)
-const BAG_MENU_HINT = 'Pick another charm'
-bagMenu.textContent = BAG_MENU_HINT
 const CHARM_PROJECT = {
   keychain: 'comh', sunglasses: 'usk', subzero: 'subzero', leisure: 'commercial', trivet: 'trivet', archive: 'archive',
   cord: 'emrld', horse: 'art',
 }
 function nameBagMenu(hit) {
   const id = hit ? CHARM_PROJECT[getCharmName(hit)] : null
-  const text = id ? PROJECTS[id].title : BAG_MENU_HINT
+  const text = id ? PROJECTS[id].title : ''
   if (bagMenu.textContent !== text) bagMenu.textContent = text
   bagMenu.classList.toggle('is-named', !!id)
 }
@@ -1322,7 +1373,7 @@ designLayer.innerHTML = `
       <span class="design-annotation__icon design-annotation__icon--leisure" aria-hidden="true"></span>
       <span>Leisure Charm</span>
     </div>
-    <p class="design-annotation__subtitle">Commercial<br>Client work</p>
+    <p class="design-annotation__subtitle">Client work</p>
       </div>
       <div class="design-annotation__back" aria-hidden="true">
         <img class="design-annotation__image" src="/leisure-card-back.png" alt="Blender view of the Leisure charm on the bag">
@@ -1343,7 +1394,7 @@ designLayer.innerHTML = `
       </svg>
       <span>AR Glasses</span>
     </div>
-    <p class="design-annotation__subtitle">USK<br>AR glasses</p>
+    <p class="design-annotation__subtitle">USK</p>
       </div>
       <div class="design-annotation__back design-annotation__back--pair" aria-hidden="true">
         <img class="design-annotation__image" src="/ar-card-solidworks.png" alt="SolidWorks view of the AR glasses frame">
@@ -1364,7 +1415,7 @@ designLayer.innerHTML = `
       </svg>
       <span>Archive Lock</span>
     </div>
-    <p class="design-annotation__subtitle">Archive<br>Experiments</p>
+    <p class="design-annotation__subtitle">Experiments &amp; motion/graphics</p>
       </div>
       <div class="design-annotation__back" aria-hidden="true">
         <img class="design-annotation__image" src="/archive-card-back.png" alt="SolidWorks view of the Archive lock">
@@ -1667,8 +1718,10 @@ const horseReady = loader.loadAsync('/horse-charm.glb')
   .then(({ scene: model }) => model.getObjectByProperty('isMesh', true))
   .catch((error) => { console.warn('Horse charm not loaded', error); return null })
 
-const HORSE_TOP = new THREE.Vector3(-0.1115, 0.1635, 0.056) // the outer side of the carabiner
-const HORSE_SIZE = 0.025 // nose to tail, in the bag's own units
+const HORSE_TOP = new THREE.Vector3(-0.1066, 0.1645, 0.0457) // the middle of the carabiner's wire, on its outer side
+const HORSE_WIRE = new THREE.Vector3(0, -0.8, 0.6) // the way that wire runs there: down and towards you
+const HORSE_BACK = new THREE.Vector3(-0.0049, -0.0155, 0.0103) // from there to the horse's back, clear of the leather
+const HORSE_SIZE = 0.017 // nose to tail, in the bag's own units
 function hangHorse(horse) {
   // pale, like the sculpture, so it stands out against the dark leather
   const ivory = new THREE.MeshStandardMaterial({ color: 0xe6dac4, roughness: 0.42, metalness: 0 })
@@ -1682,21 +1735,29 @@ function hangHorse(horse) {
     group.add(mesh)
     return mesh
   }
-  // a ring through the carabiner, then a short chain down to the horse's back
+  // a ring round the carabiner's wire, hanging out to the side, then a short chain down to the horse's back
+  const RING = 0.0043
+  const hang = new THREE.Vector3(-0.75, -0.6, 0.3).normalize()
+  const facing = HORSE_WIRE.clone().addScaledVector(hang, -HORSE_WIRE.dot(hang)).normalize()
+  const ring = add(new THREE.TorusGeometry(RING, 0.0005, 10, 36), steel, 'Horse_ring')
+  ring.position.copy(hang).multiplyScalar(0.0014)
+  ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), facing)
   const LINKS = 4
-  const LINK_DROP = 0.0033
-  add(new THREE.TorusGeometry(0.0034, 0.0005, 10, 32), steel, 'Horse_ring').rotation.y = 0.9
+  const chainTop = hang.clone().multiplyScalar(0.0014 + RING)
+  const chain = HORSE_BACK.clone().sub(chainTop)
+  const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), chain.clone().normalize())
+  const turn = new THREE.Quaternion()
   for (let i = 0; i < LINKS; i++) {
     const link = add(new THREE.TorusGeometry(0.0017, 0.00042, 8, 20), steel, 'Horse_link')
-    link.scale.y = 1.3
-    link.position.y = -0.0048 - i * LINK_DROP
-    link.rotation.y = i % 2 ? 0.2 : Math.PI / 2
+    link.scale.y = 1.35
+    link.position.copy(chainTop).addScaledVector(chain, (i + 0.5) / LINKS)
+    turn.setFromAxisAngle(new THREE.Vector3(0, 1, 0), i % 2 ? 0.2 : Math.PI / 2)
+    link.quaternion.copy(along).multiply(turn)
   }
-  const drop = 0.0048 + (LINKS - 1) * LINK_DROP + 0.0012
   horseCharm = add(horse.geometry, ivory, 'Horse_charm')
   horseCharm.scale.setScalar(HORSE_SIZE)
   // the back, midway along, is .344 of its length above its middle
-  horseCharm.position.set(-0.004, -drop - 0.344 * HORSE_SIZE, 0)
+  horseCharm.position.copy(HORSE_BACK).add(new THREE.Vector3(-0.16 * HORSE_SIZE, -0.344 * HORSE_SIZE, 0))
   horseCharm.rotation.y = -0.18
   bagModel.add(group)
 }
@@ -1954,7 +2015,7 @@ function isSunglassesHit(hit) {
 function getCharmDestination(hit) {
   if (isLeisureHit(hit)) return 'Commercial'
   const name = hit.object.name
-  if (name.startsWith('Horse_')) return 'Art'
+  if (name.startsWith('Horse_')) return 'Artwork'
   if (isCordHit(hit)) return 'Product'
   if (isKeychainMesh(name)) return 'Experiences'
   if (isSubzeroHit(hit)) return 'Commercial'

@@ -191,17 +191,27 @@
     </section>
 
     <section class="project-more">
-      <figure>
-        <img class="project-picture" src="/projects/emrld-close.jpg" alt="Chambers 01 and 02">
-        <figcaption>Chambers 01 and 02</figcaption>
+      <figure class="wipe">
+        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Chambers 01 and 02. Show the photo: Prototype in use">
+          <img class="project-picture" src="/projects/emrld-close.jpg" alt="Chambers 01 and 02" draggable="false">
+          <img class="project-picture wipe-photo" src="/projects/emrld-in-use.jpg?v=2" alt="Someone with dark curly hair and a yellow jumper opening the wooden prototype" draggable="false">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <figcaption data-other="Prototype in use">Chambers 01 and 02</figcaption>
       </figure>
-      <figure>
-        <img class="project-picture" src="/projects/emrld-drawings.jpg" alt="Engineering drawings">
-        <figcaption>Engineering drawings</figcaption>
+      <figure class="wipe">
+        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Engineering drawings. Show the photo: Full-size prototype">
+          <img class="project-picture" src="/projects/emrld-drawings.jpg" alt="Engineering drawings" draggable="false">
+          <img class="project-picture wipe-photo" src="/projects/emrld-prototype.jpg" alt="The wooden EMRLD prototype on its stand in a garden" draggable="false">
+          <canvas aria-hidden="true"></canvas>
+        </button>
+        <figcaption data-other="Full-size prototype">Engineering drawings</figcaption>
       </figure>
     </section>
 
 </main>
+
+<script src="/wipe.js?v=7"></script>
 
 <script>
 

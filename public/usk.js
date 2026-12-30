@@ -1,5 +1,5 @@
-// THE FILM plays while it is on screen and has its own button. If animations are turned off on the
-// computer it waits for the button, unless it is a quiet loop that always plays.
+// THE FILMS play while they are on screen. The one at the top has its own button, and waits for it if
+// animations are turned off on the computer; the quiet loop has none and always plays.
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z'
 const PAUSE_ICON = 'M9 6v12M15 6v12'
 function playOnScreen(box, name, always = false) {
@@ -9,15 +9,17 @@ function playOnScreen(box, name, always = false) {
   let wanted = always || !still.matches
   let seen = false
   function show() {
-    button.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the ${name}`)
-    button.querySelector('path').setAttribute('d', wanted ? PAUSE_ICON : PLAY_ICON)
+    button?.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the ${name}`)
+    button?.querySelector('path').setAttribute('d', wanted ? PAUSE_ICON : PLAY_ICON)
     if (!wanted || !seen) film.pause()
     // scrolling away while it starts also ends the play request; only a real refusal turns it off
     else film.play().catch((error) => { if (error.name === 'NotAllowedError') { wanted = false; show() } })
   }
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; show() }, { threshold: .2 }).observe(box)
-  button.hidden = false
-  button.addEventListener('click', () => { wanted = !wanted; show() })
+  if (button) {
+    button.hidden = false
+    button.addEventListener('click', () => { wanted = !wanted; show() })
+  }
   still.addEventListener('change', () => { wanted = always || !still.matches; show() })
   // a film that doesn't loop goes back to its first picture and waits there for the button
   film.addEventListener('ended', () => { wanted = false; film.currentTime = 0; show() })
@@ -30,19 +32,19 @@ function playOnScreen(box, name, always = false) {
   const hero = document.querySelector('.usk-hero')
   const hud = hero.querySelector('.usk-hud')
   const metres = hud.querySelector('b')
-  const HUD_FROM = 5.3, HUD_TO = 7.8   // seconds into the film
+  const HUD_FROM = 4.6, HUD_TO = 6.1   // seconds into the film
   const film = playOnScreen(hero, 'film')
   function tick() {
     const t = film.currentTime
     hud.classList.toggle('is-on', t > HUD_FROM && t < HUD_TO)
-    metres.textContent = `${Math.round((200 - Math.max(0, t - HUD_FROM) * 50) / 10) * 10} m`
+    metres.textContent = `${Math.round((200 - Math.max(0, t - HUD_FROM) * 100) / 10) * 10} m`
     if (!film.paused) requestAnimationFrame(tick)
   }
   film.addEventListener('play', () => requestAnimationFrame(tick))
 })();
 
 // IN THE LENS: soft ripples of cold and heat rolling in from above and below, with film grain.
-// They move whenever they are on screen, and the button stops them. If animations are turned off on
+// They move whenever they are on screen. If animations are turned off on
 // the computer they still roll, but slower and without the flickering grain.
 (() => {
   const box = document.querySelector('.usk-lens')
@@ -97,7 +99,6 @@ function playOnScreen(box, name, always = false) {
   const size = at('size'), time = at('time'), dpr = at('dpr'), flicker = at('flicker')
 
   let raf = 0
-  let playing = true
   let clock = 1, last = 0
   let seen = false
   function draw(now) {
@@ -107,13 +108,12 @@ function playOnScreen(box, name, always = false) {
     gl.viewport(0, 0, w, h)
     gl.uniform2f(size, w, h)
     gl.uniform1f(dpr, ratio)
-    // the clock only runs while playing, so pausing holds the ripples where they are
-    if (playing && last) clock += Math.min(now - last, 100) / 1000 * (still.matches ? .6 : 1)
-    last = playing ? now : 0
+    if (last) clock += Math.min(now - last, 100) / 1000 * (still.matches ? .6 : 1)
+    last = now
     gl.uniform1f(time, clock)
     gl.uniform1f(flicker, still.matches ? 1 : clock % 7)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    raf = seen && playing ? requestAnimationFrame(draw) : 0
+    raf = seen ? requestAnimationFrame(draw) : 0
   }
   const start = () => { if (!raf) raf = requestAnimationFrame(draw) }
   new IntersectionObserver(([entry]) => {
@@ -123,21 +123,9 @@ function playOnScreen(box, name, always = false) {
   }).observe(box)
   new ResizeObserver(start).observe(box)
 
-  const button = box.querySelector('.usk-play')
-  function setPlaying(on) {
-    playing = on
-    last = 0
-    button.setAttribute('aria-label', on ? 'Pause the animation' : 'Play the animation')
-    button.querySelector('path').setAttribute('d', on ? PAUSE_ICON : PLAY_ICON)
-    start()
-  }
-  button.addEventListener('click', () => setPlaying(!playing))
-  button.hidden = false
-  setPlaying(true)
-
   let n = 0
   setInterval(() => {
-    if (!seen || !playing) return
+    if (!seen) return
     n = (n + 1) % turns.length
     turn.textContent = turns[n]
   }, 1700)

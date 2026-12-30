@@ -308,14 +308,11 @@ body{
 
 <main class="project">
 
-    <section class="project-idea" style="padding-top:0">
+    <section class="project-idea" style="padding-top:0; grid-template-columns:1fr">
       <div>
         <h1>Logos, motion and experiments</h1>
         <p>Smaller things I’ve made along the way.</p>
       </div>
-      <video class="project-picture" style="aspect-ratio:16 / 9" autoplay muted loop playsinline poster="/motion-graphics.jpg">
-        <source src="/motion-graphics-small.mp4" type="video/mp4">
-      </video>
     </section>
 
     <section class="gallery" aria-label="Archive graphics carousel">
@@ -343,6 +340,13 @@ body{
 const projects = [
 
 {
+    title:"Motion graphics",
+    image:"./motion-graphics.jpg",
+    video:"./motion-graphics-small.mp4",
+    description:"A short reel of 3D and animated pieces."
+},
+
+{
     title:"Quiz Night Friday",
     image:"./quiz-night.jpg",
     video:"./quiz-night.mp4",
@@ -353,12 +357,6 @@ const projects = [
     title:"Garden Party",
     image:"./garden-party.jpg",
     description:"Poster series and promotional graphics."
-},
-
-{
-    title:"Linda AI inbox",
-    image:"./linda-inbox.jpg",
-    description:"A dashboard redesign concept: each patient’s calls and messages in one thread."
 },
 
 {

@@ -5,7 +5,7 @@
 
 export const PROJECTS = {
   comh: { title: 'Comh', kind: '', href: '/Comh.html', exhibition: true },
-  art: { title: 'Art', kind: '', href: '/Art.html' },
+  art: { title: 'Artwork', kind: '', href: '/Art.html' },
   // these pages open on their own logo, so the panel says what the thing is instead of its name
   usk: { title: 'USK', heading: 'AR glasses', kind: '', href: '/ARGlasses.html' },
   emrld: { title: 'EMRLD', heading: 'Composter', kind: '', href: '/EMRLD.html' },
@@ -41,7 +41,6 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
           <span class="project-panel__kind"></span>
           <h2 class="project-panel__title" id="project-panel-title"></h2>
         </div>
-        <button class="tour-button project-panel__tour" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg><span></span></button>
         <button class="project-panel__close" type="button" aria-label="Close and go back to the bag">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -71,6 +70,10 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
             </section>
           </div>
         </div>
+        <div class="project-panel__walk" hidden>
+          <video muted playsinline preload="none" poster="/projects/comh-walk.jpg" src="/projects/comh-walk.mp4" aria-label="A walk through the Comh exhibition: up the street, into the gallery and along each artist's wall"></video>
+          <a class="project-panel__enter" href="/Comh.html">Enter exhibition</a>
+        </div>
         <div class="project-panel__loading" aria-hidden="true"></div>
       </div>
     </section>
@@ -80,10 +83,11 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
   const sheet = root.querySelector('.project-panel__sheet')
   const kind = root.querySelector('.project-panel__kind')
   const title = root.querySelector('.project-panel__title')
-  const tourButton = root.querySelector('.project-panel__tour')
   const progress = root.querySelector('.project-panel__progress')
   let frame = root.querySelector('.project-panel__frame')
   const exhibition = root.querySelector('.project-panel__exhibition')
+  const walk = root.querySelector('.project-panel__walk')
+  const walkFilm = walk.querySelector('video')
   const closeButton = root.querySelector('.project-panel__close')
 
   let current = null
@@ -189,11 +193,11 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     hide()
   }
 
-  root.querySelector('.project-panel__enter').addEventListener('click', (event) => {
+  root.querySelectorAll('.project-panel__enter').forEach((link) => link.addEventListener('click', (event) => {
     if (!onEnterExhibition || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
     onEnterExhibition()
-  })
+  }))
 
   closeButton.addEventListener('click', close)
   window.addEventListener('keydown', (event) => {
@@ -214,6 +218,7 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
 
   for (const type of ['wheel', 'touchstart', 'pointerdown']) {
     exhibition.addEventListener(type, () => onTouch?.(), { passive: true })
+    walk.addEventListener(type, () => onTouch?.(), { passive: true })
   }
 
   // a shared link to a project opens it straight away over the bag
@@ -231,12 +236,23 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     get isOpen() { return current !== null },
     sheet,
     root,
-    tourButton,
     get isLoading() { return root.classList.contains('is-loading') },
     // whatever scrolls in the open project: its page, or Comh's own panel
     scroller() {
       if (current === null) return null
       return PROJECTS[current].exhibition ? exhibition : frame.contentDocument?.scrollingElement ?? null
+    },
+    // Comh's walk-through on film, for autoplay: the exhibition itself is far too big to load in passing
+    readyFilm() { walkFilm.preload = 'auto' },
+    showFilm() {
+      if (current === null || !PROJECTS[current].exhibition) return null
+      walk.hidden = false
+      walkFilm.currentTime = 0
+      return walkFilm
+    },
+    hideFilm() {
+      walk.hidden = true
+      walkFilm.pause()
     },
     setProgress(share) { progress.style.transform = `scaleX(${share})` },
   }
