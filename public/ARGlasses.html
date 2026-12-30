@@ -188,12 +188,14 @@ if (moved) location.replace(moved + location.search)
 <main class="usk">
 
     <section class="usk-hero">
-      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted loop playsinline preload="auto" aria-label="The glasses lift off dark rock, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
+      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted loop playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
       <p class="usk-hud" aria-hidden="true"><b>200 m</b><span>then left</span></p>
       <img class="usk-logo" src="/usk-logo-trim.png" alt="USK">
       <h1>Navigate without looking down.</h1>
       <button class="usk-play usk-film-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </section>
+
+    <section class="usk-break"></section>
 
     <section class="usk-lens" aria-label="What you see in the lens">
       <canvas aria-hidden="true"></canvas>
@@ -201,7 +203,7 @@ if (moved) location.replace(moved + location.search)
         <p class="usk-turn">Left in 200 m</p>
         <p class="usk-note">Your route, shown inside the lens as you move.</p>
       </div>
-      <button class="usk-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+      <button class="usk-play" type="button" hidden aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </section>
 
     <section class="usk-pair">

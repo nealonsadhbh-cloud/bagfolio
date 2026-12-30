@@ -113,22 +113,29 @@ function playOnScreen(box, name) {
     raf = seen && playing ? requestAnimationFrame(draw) : 0
   }
   const start = () => { if (!raf) raf = requestAnimationFrame(draw) }
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) start() }).observe(box)
+  // Auto-play when in view: intersection observer with auto-play enabled
+  new IntersectionObserver(([entry]) => { 
+    seen = entry.isIntersecting
+    if (seen) {
+      playing = !still.matches
+      start()
+    }
+  }).observe(box)
   new ResizeObserver(start).observe(box)
 
   const button = box.querySelector('.usk-play')
   function setPlaying(on) {
     playing = on
     last = 0
-    button.setAttribute('aria-label', on ? 'Pause the animation' : 'Play the animation')
-    button.querySelector('path').setAttribute('d', on ? PAUSE_ICON : PLAY_ICON)
+    if (!button.hasAttribute('aria-hidden')) {
+      button.setAttribute('aria-label', on ? 'Pause the animation' : 'Play the animation')
+      button.querySelector('path').setAttribute('d', on ? PAUSE_ICON : PLAY_ICON)
+    }
     start()
   }
-  button.hidden = false
   button.addEventListener('click', () => setPlaying(!playing))
   still.addEventListener('change', () => setPlaying(!still.matches))
-  setPlaying(playing)
-
+  
   let n = 0
   setInterval(() => {
     if (!seen || !playing) return

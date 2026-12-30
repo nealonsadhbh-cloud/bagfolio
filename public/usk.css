@@ -36,6 +36,12 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
   color:#fff;
 }
 
+/* BLACK BREAK between hero and lens */
+.usk-break{
+  height:140px;
+  background:#000;
+}
+
 /* the distance to the turn, shown while the film looks through the lens */
 .usk-hud{
   position:absolute;
