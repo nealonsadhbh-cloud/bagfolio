@@ -13,7 +13,9 @@ if (moved) location.replace(moved + location.search)
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/project.css">
+<link rel="stylesheet" href="/usk.css">
 
 <style>
 .project-nav{
@@ -167,7 +169,7 @@ if (moved) location.replace(moved + location.search)
 </style>
 </head>
 
-<body class="project-page">
+<body class="project-page usk-page">
 
 <nav class="project-nav">
 
@@ -183,30 +185,41 @@ if (moved) location.replace(moved + location.search)
 </nav>
 <script src="/charm-nav.js"></script>
 
-<main class="project">
+<main class="usk">
 
-    <div class="project-name">
-      <img src="/usk-logo-trim.png" alt="USK" style="--logo:176px">
-      <p>Navigation eyewear for winter</p>
-    </div>
-
-    <section class="project-idea">
-      <div>
-        <h1>Navigate without looking down</h1>
-        <p>USK shows your route inside the lens.</p>
-      </div>
-      <img class="project-picture" src="/glasses-render.jpg" alt="USK glasses standing in snow, with a forest reflected in the lenses" style="--at:44% 60%">
+    <section class="usk-hero">
+      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted loop playsinline preload="auto" aria-label="The glasses lift off dark rock, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
+      <p class="usk-hud" aria-hidden="true"><b>200 m</b><span>then left</span></p>
+      <img class="usk-logo" src="/usk-logo-trim.png" alt="USK">
+      <h1>Navigate without looking down.</h1>
+      <button class="usk-play usk-film-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </section>
 
-    <section class="project-more">
-      <div>
-        <h3>Live directions</h3>
-        <p>In your field of view as you move.</p>
+    <section class="usk-lens" aria-label="What you see in the lens">
+      <canvas aria-hidden="true"></canvas>
+      <div class="usk-turns">
+        <p class="usk-turn">Left in 200 m</p>
+        <p class="usk-note">Your route, shown inside the lens as you move.</p>
       </div>
-      <div>
-        <h3>Hands free</h3>
-        <p>No stopping to check a phone.</p>
-      </div>
+      <button class="usk-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+    </section>
+
+    <section class="usk-pair">
+      <img src="/usk/front.jpg" width="1920" height="1080" alt="The glasses from the front, lit from behind">
+      <img src="/usk/side.jpg" width="1440" height="1080" alt="The glasses from the side">
+    </section>
+
+    <section class="usk-people">
+      <img src="/usk/portrait.jpg" width="1040" height="1300" loading="lazy" alt="A woman smiling in glasses with amber lenses">
+      <figure>
+        <img src="/usk/print.jpg" width="1200" height="900" loading="lazy" alt="The glasses laid out on a 3D printer's plate">
+        <figcaption>Modelled in CAD, then 3D printed.</figcaption>
+      </figure>
+    </section>
+
+    <section class="usk-facts">
+      <p>Live directions, in your field of view.</p>
+      <p>Hands free. No stopping to check a phone.</p>
     </section>
 
 </main>
@@ -296,6 +309,8 @@ window.addEventListener("load", () => {
 });
 
 </script>
+
+<script src="/usk.js"></script>
 
 </body>
 </html>

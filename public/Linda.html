@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linda AI</title>
+  <!-- DRAFT case study: not linked from the site yet. Replace the dashed "Add ..." boxes before publishing. -->
+  <style>
+    .project-nav{
+    position:fixed;
+    top:30px;
+    left:30px;
+    z-index:1000;
+
+    display:flex;
+    align-items:center;
+    gap:4px;
+
+    height:55px;      /* ADD THIS */
+    padding:8px;
+
+    background:rgba(0,0,0,.14);
+
+    border-radius:999px;
+    overflow:hidden;
+
+    backdrop-filter:blur(10px);
+}
+
+.project-nav a{
+    position:relative;
+    z-index:2;
+
+    text-decoration:none;
+    color:#111;
+
+    font-size:.8rem;
+    line-height:1;    /* ADD THIS */
+
+    padding:12px 18px;
+
+    border-radius:999px;
+
+    transition:color .3s ease;
+}
+
+
+.project-nav a:hover{
+    color:#000;
+}
+
+.project-nav a.active{
+    background:none;
+}
+
+.nav-bubble{
+    position:absolute;
+    top:4px;
+    left:0;
+    z-index:1;
+
+    height:calc(100% - 8px);
+
+    background:rgba(255,255,255,.45);
+
+    backdrop-filter:
+        blur(24px)
+        saturate(180%);
+
+    -webkit-backdrop-filter:
+        blur(24px)
+        saturate(180%);
+
+    border-radius:999px;
+
+    border:1px solid rgba(255,255,255,.65);
+
+    box-shadow:
+        0 2px 6px rgba(0,0,0,.08),
+        0 10px 20px rgba(255,255,255,.15),
+        inset 0 1px 1px rgba(255,255,255,.95);
+
+    transition:
+        left .55s cubic-bezier(.34,1.56,.64,1),
+        width .55s cubic-bezier(.34,1.56,.64,1),
+        transform .25s ease,
+        opacity .3s ease,
+        filter .3s ease;
+}
+
+.nav-bubble::before{
+    content:"";
+
+    position:absolute;
+
+    top:2px;
+    left:8px;
+
+    width:70%;
+    height:45%;
+
+    border-radius:999px;
+
+    background:
+    linear-gradient(
+        to bottom,
+        rgba(255,255,255,.75),
+        rgba(255,255,255,0)
+    );
+
+    pointer-events:none;
+}
+
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:#f3f0ea; color:#222; font-family:Arial, sans-serif; min-height:100vh; }
+    .container { max-width:1200px; margin:0 auto; padding:140px 40px 80px; }
+    .eyebrow { text-align:center; font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:#6d28d9; margin-bottom:18px; }
+    .title { text-align:center; font-size:2.6rem; line-height:1.15; font-weight:600; color:#1c1430; margin-bottom:34px; }
+    .description { width:650px; max-width:100%; margin:0 auto 40px; text-align:center; line-height:1.9; font-size:1rem; }
+    .facts { display:flex; justify-content:center; flex-wrap:wrap; gap:14px 48px; margin:0 auto 70px; text-align:center; }
+    .facts dt { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#777; margin-bottom:6px; }
+    .facts dd { font-size:.95rem; }
+    figure { margin:0; }
+    figcaption { text-align:center; font-size:.85rem; color:#666; margin-top:16px; line-height:1.6; }
+    .project-image { display:flex; flex-direction:column; align-items:center; margin:50px 0 70px; }
+    .project-image img { width:650px; max-width:100%; border-radius:4px; box-shadow:0 20px 40px rgba(0,0,0,.15); display:block; }
+    .project-image.wide img { width:1000px; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:36px; max-width:1000px; margin:50px auto 30px; align-items:start; }
+    .pair img { width:100%; border-radius:4px; box-shadow:0 20px 40px rgba(0,0,0,.15); display:block; }
+    .section { margin-top:120px; }
+    .section h2 { text-align:center; font-size:1.6rem; margin-bottom:34px; color:#4c1d95; }
+    .insights { list-style:none; width:650px; max-width:100%; margin:0 auto; display:grid; gap:12px; }
+    .insights li { background:#fff; border-radius:10px; padding:14px 18px; line-height:1.6; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+    .insights b { display:inline-block; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:#6d28d9; background:#f1ebff; border-radius:999px; padding:3px 9px; margin-right:10px; vertical-align:2px; }
+    .swatches { display:flex; justify-content:center; flex-wrap:wrap; gap:14px 30px; }
+    .swatches span { display:inline-flex; align-items:center; gap:10px; font-size:.95rem; }
+    .swatches i { width:22px; height:22px; border-radius:50%; display:inline-block; }
+    .learned { list-style:none; width:650px; max-width:100%; margin:0 auto; display:grid; gap:22px; line-height:1.8; }
+    .learned b { display:block; color:#1c1430; }
+    .todo { width:650px; max-width:100%; margin:20px auto; border:1.5px dashed #b9a6e8; color:#5b21b6; border-radius:10px; padding:14px 18px; font-size:.9rem; text-align:center; background:rgba(255,255,255,.5); }
+    .note { width:650px; max-width:100%; margin:30px auto 0; text-align:center; font-size:.85rem; color:#777; line-height:1.7; }
+    .footer-space { height:140px; }
+    .section.first { margin-top:80px; }
+    .description.small { font-size:.88rem; color:#666; margin-top:34px; }
+    .facts dd { line-height:1.5; }
+    .areas { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; max-width:1000px; margin:0 auto 50px; }
+    .areas > div { background:#fff; border-radius:12px; padding:18px 20px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+    .areas h3 { font-size:.95rem; color:#4c1d95; margin-bottom:8px; }
+    .areas p { font-size:.9rem; line-height:1.6; color:#444; }
+    .change { margin:70px auto 0; max-width:1000px; }
+    .change-title { display:flex; align-items:center; gap:12px; font-size:1.2rem; color:#1c1430; margin-bottom:18px; }
+    .change-title span { width:30px; height:30px; border-radius:50%; background:#ede9fe; color:#6d28d9; font-size:.85rem; display:inline-flex; align-items:center; justify-content:center; }
+    .trio h4 { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#777; margin-bottom:10px; }
+    .change .project-image { margin:34px 0 0; }
+    @media (max-width:900px){ .areas { grid-template-columns:1fr 1fr; } }
+
+    .num { text-align:center; font-size:.8rem; letter-spacing:.14em; color:#8b5cf6; margin-bottom:10px; }
+    .section[id] { scroll-margin-top:110px; }
+    .map { max-width:1000px; margin:0 auto; background:#fff; border-radius:14px; box-shadow:0 2px 10px rgba(0,0,0,.05); overflow:hidden; }
+    .map-head, .map-row { display:grid; grid-template-columns:1fr 40px 1fr; gap:12px; align-items:center; padding:16px 24px; }
+    .map-head { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#777; background:#faf8f4; padding-top:12px; padding-bottom:12px; }
+    .map-row { color:#222; text-decoration:none; border-top:1px solid #f0ece4; line-height:1.55; font-size:.95rem; transition:background .2s; }
+    .map-row:hover { background:#faf7ff; }
+    .map-row i { font-style:normal; color:#8b5cf6; text-align:center; font-size:1.1rem; }
+    .map-row span:last-child { font-weight:600; color:#1c1430; }
+    .tag { display:inline-block; font-size:.62rem; letter-spacing:.08em; text-transform:uppercase; border-radius:999px; padding:3px 8px; margin-right:10px; vertical-align:2px; font-weight:700; }
+    .tag.ui { background:#f1ebff; color:#6d28d9; }
+    .tag.obs { background:#efece6; color:#555; }
+    .trio { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:1000px; margin:0 auto 10px; }
+    .trio > div { background:#fff; border-radius:12px; padding:20px 22px; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+    .trio > div:nth-child(1) { border-top:3px solid #c9c2b5; }
+    .trio > div:nth-child(2) { border-top:3px solid #f59e0b; }
+    .trio > div:nth-child(3) { border-top:3px solid #8b5cf6; }
+    .trio h3 { font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:#777; margin-bottom:10px; }
+    .trio p { line-height:1.7; font-size:.95rem; }
+    @media (max-width:900px){
+      .trio { grid-template-columns:1fr; }
+      .map-head { display:none; }
+      .map-row { grid-template-columns:1fr; gap:4px; }
+      .map-row i { text-align:left; transform:rotate(90deg); width:20px; }
+    }
+
+    @media (max-width:900px){
+      .container { padding:110px 25px 60px; }
+      .title { font-size:1.9rem; }
+      .pair { grid-template-columns:1fr; }
+      .project-image.wide img { width:100%; }
+    }
+
+  </style>
+<style id="nav-phone">
+/* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
+   it scrolls sideways rather than cutting items off. */
+@media (max-width:600px){
+  .project-nav{
+    top:14px;
+    left:12px;
+    max-width:calc(100vw - 24px);
+    height:46px;
+    padding:5px;
+    gap:0;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+  }
+  .project-nav::-webkit-scrollbar{ display:none; }
+  .project-nav a{
+    flex:none;
+    padding:10px 7px;
+    font-size:.68rem;
+  }
+}
+/* Home is a small house icon */
+.project-nav a.nav-home{
+  display:flex;
+  align-items:center;
+  padding:9px 16px;
+}
+.project-nav a.nav-home svg{
+  width:18px;
+  height:18px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+@media (max-width:600px){
+  .project-nav a.nav-home{ padding:8px 9px; }
+  .project-nav a.nav-home svg{ width:17px; height:17px; }
+}
+</style>
+</head>
+<script>
+
+function moveBubble(){
+
+    const active =
+    document.querySelector(".project-nav a.active");
+
+    const bubble =
+    document.querySelector(".nav-bubble");
+
+    if(!active || !bubble) return;
+
+    bubble.style.width =
+    (active.offsetWidth + 24) + "px";
+
+    bubble.style.left =
+    (active.offsetLeft - 12) + "px";
+}
+
+window.addEventListener("load", () => {
+
+    const bubble =
+    document.querySelector(".nav-bubble");
+
+    bubble.style.transition = "none";
+
+    moveBubble();
+
+    requestAnimationFrame(() => {
+
+        bubble.style.transition =
+        `left .55s cubic-bezier(.34,1.56,.64,1),
+         width .55s cubic-bezier(.34,1.56,.64,1),
+         transform .25s ease,
+         opacity .3s ease,
+         filter .3s ease`;
+
+    });
+
+    document
+    .querySelectorAll(".project-nav a")
+    .forEach(link => {
+
+        link.addEventListener("click", e => {
+
+            e.preventDefault();
+
+            bubble.style.opacity = "0.75";
+            bubble.style.filter = "blur(3px)";
+            bubble.style.transform = "scale(1.03)";
+
+            const targetWidth =
+            link.offsetWidth + 24;
+
+            bubble.style.width =
+            (targetWidth + 20) + "px";
+
+            bubble.style.left =
+            (link.offsetLeft - 12) + "px";
+
+            setTimeout(() => {
+
+                bubble.style.width =
+                targetWidth + "px";
+
+                bubble.style.opacity = "1";
+                bubble.style.filter = "blur(0px)";
+                bubble.style.transform = "scale(1)";
+
+            }, 300);
+
+            setTimeout(() => {
+
+                window.location.href =
+                link.href;
+
+            }, 650);
+
+        });
+
+    });
+
+});
+
+</script>
+<body>
+  <nav class="project-nav">
+
+  <span class="nav-bubble"></span>
+
+  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
+  <a href="/Comh.html">Experiences</a>
+  <a href="/ARGlasses.html"class="active">Product</a>
+  <a href="/Commercial.html">Commercial</a>
+  <a href="/Archive.html">Archive</a>
+  <a href="/about">About</a>
+
+</nav>
+<script src="/charm-nav.js"></script>
+
+  <div class="container">
+
+  <p class="eyebrow">Interface Redesign | UI/UX Design</p>
+  <h1 class="title">Linda AI</h1>
+
+  <dl class="facts">
+    <div><dt>Project</dt><dd>Linda AI</dd></div>
+    <div><dt>Role</dt><dd>UI/UX Redesign Concept,<br>alongside Client Onboarding</dd></div>
+    <div><dt>Tools</dt><dd>Figma</dd></div>
+    <div><dt>Status</dt><dd>Redesign proposal under review</dd></div>
+  </dl>
+
+  <!-- 01 -->
+  <section class="section first">
+    <p class="num">01</p>
+    <h2>Overview</h2>
+    <p class="description">
+      Linda AI is an AI-powered receptionist designed to help dental practices manage patient communications and appointments.
+      <br><br>
+      While onboarding and training dental practices, I became familiar with the platform and observed how users navigated its interface.
+      Recurring questions and points of confusion highlighted opportunities to make the experience more intuitive.
+      <br><br>
+      Following an invitation from the founder to explore improvements, I developed an updated interface concept informed by these observations.
+    </p>
+    <figure class="project-image wide">
+      <img src="/linda/inbound-outbound-match.jpg" alt="The proposed Inbound and Outbound pages, side by side">
+      <figcaption>The proposed Inbound and Outbound pages, side by side.</figcaption>
+    </figure>
+    <div class="todo">Swap in a full-width screenshot of the redesigned interface.</div>
+  </section>
+
+  <!-- 02 -->
+  <section class="section">
+    <p class="num">02</p>
+    <h2>Identifying Opportunities</h2>
+    <p class="description">
+      Training sessions provided direct exposure to how dental practice staff interacted with the platform.
+      <br><br>
+      I began identifying areas where users needed additional guidance, where information could be clearer, and where workflows might benefit from simplification.
+      <br><br>
+      Rather than treating these as isolated training questions, I considered how changes to the interface itself could address some of the underlying usability issues.
+    </p>
+    <ul class="insights">
+      <li><b class="tag ui">From training</b>Clinics mixed up Inbound and Outbound.</li>
+      <li><b class="tag obs">Observation</b>"Required" didn't say whose turn it was.</li>
+      <li><b class="tag obs">Observation</b>The Dashboard framed Linda as analytics, not a receptionist.</li>
+      <li><b class="tag obs">Observation</b>Daily tasks weren't first; reporting was split across three pages.</li>
+      <li><b class="tag obs">Observation</b>Some text had too little contrast.</li>
+    </ul>
+    <figure class="project-image">
+      <img src="/linda/inbound-before.jpg" alt="The existing Inbound table, with Required labels">
+      <figcaption>The existing Inbound list: "Required" flags a call, but not who needs to act.</figcaption>
+    </figure>
+    <div class="todo">Add screenshots of the existing interface, with your annotated observations.</div>
+  </section>
+
+  <!-- 03 -->
+  <section class="section">
+    <p class="num">03</p>
+    <h2>Design Approach</h2>
+    <p class="description">
+      My approach focused on making the interface easier to understand and navigate. I explored improvements to:
+    </p>
+    <div class="areas">
+      <div><h3>Information hierarchy</h3><p>Making important information easier to identify.</p></div>
+      <div><h3>Navigation</h3><p>Clarifying how users move between functions.</p></div>
+      <div><h3>Visual consistency</h3><p>Creating a more cohesive interface.</p></div>
+      <div><h3>Interaction clarity</h3><p>Making available actions and system feedback easier to understand.</p></div>
+    </div>
+    <p class="description">
+      For visual consistency, one rule runs through every page: colour shows whose turn it is.
+    </p>
+    <div class="swatches">
+      <span><i style="background:#7c3aed"></i>Purple · Linda</span>
+      <span><i style="background:#f59e0b"></i>Amber · the team's turn</span>
+      <span><i style="background:#16a34a"></i>Green · done</span>
+      <span><i style="background:#dc2626"></i>Red · urgent only</span>
+    </div>
+    <p class="description small">
+      These were proposed improvements informed by training observations, rather than findings from formal usability testing.
+    </p>
+    <div class="pair">
+      <figure><img src="/linda/follow-up-options.jpg" alt="Three options for the follow-up column"><figcaption>Early exploration: three ways to show who follows up a call.</figcaption></figure>
+      <figure><img src="/linda/menu.jpg" alt="Three visual directions for the menu"><figcaption>Early exploration: three directions for the menu.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="section">
+    <p class="num">04</p>
+    <h2>The Redesign</h2>
+    <p class="description">
+      The proposed redesign brings together the interface improvements into a more cohesive experience.
+      This section highlights the most significant changes and explains the reasoning behind them.
+    </p>
+
+    <article class="change">
+      <h3 class="change-title"><span>A</span>Say whose turn it is</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Every call needing a person was marked "Required", mixed in with calls Linda had finished.</p></div>
+        <div><h4>Observed issue</h4><p>Staff couldn't tell whether Linda was still on it or whether it was waiting for them.</p></div>
+        <div><h4>Proposed solution</h4><p>Calls for the team sit at the top under <strong>Over to your team</strong>, in amber, each with a tick box to mark it done. Finished calls fold away.</p></div>
+      </div>
+      <div class="todo">Add a before/after comparison of the Inbound list here.</div>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>B</span>Make Inbound and Outbound work the same</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Two call lists with different toolbars, columns and labels.</p></div>
+        <div><h4>Observed issue</h4><p>Clinics mixed up Inbound and Outbound during training.</p></div>
+        <div><h4>Proposed solution</h4><p>The same layout on both, a <strong>Retry</strong> button for patients Linda couldn't reach, and short outcomes like "No answer · 2 tries".</p></div>
+      </div>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>C</span>Start the day on today</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Staff signed in to a Dashboard of charts.</p></div>
+        <div><h4>Observed issue</h4><p>It framed Linda as an analytics tool rather than a receptionist on the team.</p></div>
+        <div><h4>Proposed solution</h4><p>A <strong>Needs you</strong> list of patients waiting, today's numbers and the Lindas on shift. Charts move to one Insights page.</p></div>
+      </div>
+      <figure class="project-image wide"><img src="/linda/needs-you.jpg" alt="Options for the Needs you card once everything is ticked off"><figcaption>The Needs you card, and options for when everything is ticked off.</figcaption></figure>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>D</span>A menu in the order of the day</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Set-up and reporting pages mixed in with daily work.</p></div>
+        <div><h4>Observed issue</h4><p>Daily tasks weren't first, and reporting was split across three pages.</p></div>
+        <div><h4>Proposed solution</h4><p>Daily work at the top, set-up at the bottom, reports merged into <strong>Insights</strong>, and an amber dot on Inbound while follow-ups wait.</p></div>
+      </div>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>E</span>A call panel that answers questions in order</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Every section of a call had the same weight; patient details sat behind a closed row.</p></div>
+        <div><h4>Observed issue</h4><p>Staff had to hunt for the patient's ID and couldn't see notes from earlier calls.</p></div>
+        <div><h4>Proposed solution</h4><p>Who is this (the ID copies in one click, for WhatsApp), what to do, what happened, and what we know, including earlier notes.</p></div>
+      </div>
+      <figure class="project-image wide"><img src="/linda/call-panel-options.jpg" alt="Call panel layout options"><figcaption>Directions I explored before settling on a clearer order of information.</figcaption></figure>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>F</span>Agents as a team</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Each Linda was a large card among jobs she could take on.</p></div>
+        <div><h4>Observed issue</h4><p>It was hard to see which Lindas were working right now.</p></div>
+        <div><h4>Proposed solution</h4><p>"3 on shift · 1 paused" up top, Lindas as a list with status in its own column, and new jobs in four groups.</p></div>
+      </div>
+      <figure class="project-image wide"><img src="/linda/agents.jpg" alt="Agents page as a list with grouped jobs"><figcaption>Your team as a list, and jobs to add grouped by what they do.</figcaption></figure>
+    </article>
+
+    <article class="change">
+      <h3 class="change-title"><span>G</span>Accessibility</h3>
+      <div class="trio">
+        <div><h4>Existing interface</h4><p>Faint grey text, light tick boxes and unlabelled icons.</p></div>
+        <div><h4>Observed issue</h4><p>Some text had too little contrast, and screen readers missed some controls.</p></div>
+        <div><h4>Proposed solution</h4><p>Seven fixes to meet WCAG contrast and screen-reader guidelines, while keeping the look.</p></div>
+      </div>
+      <figure class="project-image"><img src="/linda/accessibility.jpg" alt="Accessibility fixes before and after"><figcaption>Each fix, before and after.</figcaption></figure>
+    </article>
+
+    <div class="todo">Optional: link to an interactive prototype.</div>
+  </section>
+
+  <!-- 05 -->
+  <section class="section">
+    <p class="num">05</p>
+    <h2>Feedback &amp; Development</h2>
+    <p class="description">
+      The redesign was developed as an independent initiative alongside my onboarding responsibilities.
+      <br><br>
+      The next stage involves reviewing the proposed changes with the team and determining which improvements are suitable for implementation.
+      <br><br>
+      The project is presented as a design proposal. Any implemented changes, testing results or measurable outcomes will be documented separately as they become available.
+    </p>
+    <div class="todo">Add selected design iterations or feedback-driven revisions, once available.</div>
+  </section>
+
+  <!-- 06 -->
+  <section class="section">
+    <p class="num">06</p>
+    <h2>Reflection</h2>
+    <p class="description">
+      This project allowed me to connect direct user interactions with interface design.
+      <br><br>
+      Working with dental practice staff gave me a different perspective on usability: the gap between how a system is intended to work and how people understand it in practice.
+      <br><br>
+      It reinforced my interest in designing digital experiences that are not only visually considered, but intuitive to interact with.
+    </p>
+  </section>
+
+  <div class="footer-space"></div>
+</div>
+
+</body>
+</html>

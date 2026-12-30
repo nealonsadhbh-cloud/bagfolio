@@ -1041,7 +1041,7 @@ body.bag-story-inside .name-tag{
   flex-direction:column;
   background:#fff;
   border-radius:18px;
-  box-shadow:0 24px 60px rgba(40,30,22,.18), 0 2px 8px rgba(40,30,22,.08);
+  box-shadow:0 12px 40px rgba(40,30,22,.1), 0 1px 4px rgba(40,30,22,.06);
   overflow:hidden;
   pointer-events:auto;
   transform:translateX(calc(100% + 30px));
@@ -1053,8 +1053,7 @@ body.bag-story-inside .name-tag{
   display:flex;
   align-items:center;
   gap:16px;
-  padding:16px 14px 14px 26px;
-  border-bottom:1px solid #eeeae4;
+  padding:10px 10px 6px 26px;
   flex:none;
 }
 .project-panel__titles{ flex:1; min-width:0; }
@@ -1071,10 +1070,10 @@ body.bag-story-inside .name-tag{
 .project-panel__title{
   margin:2px 0 0;
   font-family:'Instrument Serif', Georgia, serif;
-  font-size:1.9rem;
+  font-size:1.35rem;
   font-weight:400;
-  line-height:1.05;
-  color:#22201c;
+  line-height:1.1;
+  color:#4a463f;
 }
 .project-panel__full{
   font-family:'DM Sans', system-ui, sans-serif;
@@ -1098,7 +1097,7 @@ body.bag-story-inside .name-tag{
   padding:0;
   border:0;
   border-radius:50%;
-  background:#f4f1ec;
+  background:none;
   color:#4a463f;
   cursor:pointer;
   transition:background .2s, color .2s;
@@ -1147,6 +1146,23 @@ body.bag-story-inside .name-tag{
 }
 .project-panel.is-loading .project-panel__loading{ opacity:1; }
 @keyframes project-spin{ to{ transform:rotate(360deg); } }
+
+/* USK's page is black, so its panel is too */
+.project-panel[data-project="usk"] :is(.project-panel__sheet, .project-panel__frame){ background:#000; }
+/* with no bar of its own: the title floats over the picture, which runs to the top of the panel */
+.project-panel[data-project="usk"] .project-panel__head{
+  position:absolute;
+  inset:0 0 auto;
+  z-index:2;
+  background:linear-gradient(rgba(0,0,0,.55), transparent);
+  pointer-events:none;
+}
+.project-panel[data-project="usk"] .project-panel__head :is(a, button){ pointer-events:auto; }
+.project-panel[data-project="usk"] .project-panel__title{ color:#f1f8f9; }
+.project-panel[data-project="usk"] .project-panel__full{ color:#dfeef0; }
+.project-panel[data-project="usk"] .project-panel__full:is(:hover, :focus-visible){ color:#fff; }
+.project-panel[data-project="usk"] .project-panel__close{ color:#f1f8f9; }
+.project-panel[data-project="usk"] .project-panel__close:is(:hover, :focus-visible){ background:rgba(214,234,238,.2); color:#fff; }
 
 .project-panel__exhibition{
   height:100%;
@@ -1199,7 +1215,7 @@ body.bag-story-inside .name-tag{
     transform:translateY(calc(100% + 30px));
   }
   .project-panel__head{ padding:10px 10px 8px 20px; }
-  .project-panel__title{ font-size:1.6rem; }
+  .project-panel__title{ font-size:1.3rem; }
   /* the bag has the strip to itself */
   .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
   .bag-menu{

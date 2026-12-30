@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createBagStory } from './bagStory.js'
+import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 
 
@@ -1200,6 +1201,9 @@ function resetCharmClicks() {
 // upright, in the strip above it) so every charm stays in reach
 const stackedPanel = window.matchMedia('(max-width: 899px) and (orientation: portrait)')
 let panelShift = 0
+// and it turns into a pencil drawing, so the project is the only thing in colour
+const bagSketch = createBagSketch({ renderer, scene, camera, paper: galleryBackground })
+if (projectPanel.isOpen) bagSketch.finish()
 function updatePanelShift() {
   const target = projectPanel.isOpen ? 1 : 0
   panelShift += (target - panelShift) * (reducedMotion.matches ? 1 : 0.09)
@@ -1783,6 +1787,9 @@ loader.load(
     if (!designAnchors.leisure) designAnchors.leisure = bagModel
     if (!designAnchors.ar) designAnchors.ar = sunglassesLens || bagModel
     if (!designAnchors.archive) designAnchors.archive = lockShackle || bagModel
+    bagModel.traverse((child) => {
+      if (child.isMesh && isCharmMesh(child.name)) bagSketch.addCharm(child)
+    })
     bagStory.attachModel(bagModel)
     prepareBlueprintMeshes()
 
@@ -1800,6 +1807,12 @@ loader.load(
   }
 
 )
+// the meshes the charms are made of, which the drawing keeps in colour
+function isCharmMesh(name) {
+  return isKeychainMesh(name) || /^(Sunglasses|Lock_Body|Triskele_2|Torus009|BézierCurve004|Тело[13]-1)/.test(name) ||
+    name.includes('Carabiner') || name.includes('Latch')
+}
+
 // HOVER
 
 function isLeisureHit(hit) {
@@ -2346,6 +2359,13 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
 
   updateDesignReveal(performance.now())
   updatePanelShift()
+  bagSketch.update(projectPanel.isOpen)
+  // the drawing sits further back than the bag did; on a phone the charms need more of their size
+  const sketchZoom = 1 - (stackedPanel.matches ? 0.1 : 0.25) * bagSketch.amount
+  if (camera.zoom !== sketchZoom) {
+    camera.zoom = sketchZoom
+    camera.updateProjectionMatrix()
+  }
 
   if (bagModel && designProgress > 0.001) {
     camera.position.set(
@@ -2362,10 +2382,10 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
 
   updateDesignAnnotations()
 
-  renderer.render(
-    scene,
-    camera
-  )
+  const beside = window.innerWidth - Math.min(780, window.innerWidth * 0.58) + 10
+  bagSketch.render(bagModel, stackedPanel.matches
+    ? { y: window.innerHeight * 0.6, width: window.innerWidth, height: window.innerHeight * 0.4 }
+    : { y: 0, width: beside, height: window.innerHeight })
 
   const now = performance.now()
   if (hoverPointer && now - lastHoverCheck >= 150) {

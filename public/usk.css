@@ -1,0 +1,153 @@
+/* USK: cold light, black ground, amber lenses. Small typewriter words; the pictures do the talking. */
+body.usk-page{ background:#000; color:#dfeef0; }
+html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
+
+.usk{ font-family:'Courier Prime', 'Courier New', monospace; line-height:1.5; }
+.usk *{ box-sizing:border-box; }
+.usk h1, .usk p{ margin:0; font-weight:400; }
+.usk img{ display:block; }
+
+/* HERO */
+.usk-hero{ position:relative; overflow:hidden; height:min(92vh, 62vw); min-height:480px; }
+.usk-shot{ width:100%; height:100%; object-fit:cover; object-position:52% 78%; }
+.usk-hero::after{ /* the ground runs into the black below */
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:14%;
+  background:linear-gradient(transparent, #000);
+}
+.usk-logo{
+  position:absolute;
+  top:clamp(108px, 17vh, 170px);
+  left:clamp(22px, 5vw, 72px);
+  width:clamp(120px, 13vw, 190px);
+  height:auto;
+  filter:brightness(0) invert(1);
+}
+.usk-hero h1{
+  position:absolute;
+  top:clamp(108px, 17vh, 170px);
+  right:clamp(22px, 5vw, 72px);
+  max-width:17ch;
+  font-size:clamp(.95rem, 1.25vw, 1.1rem);
+  line-height:1.4;
+  text-align:right;
+  color:#fff;
+}
+
+/* the distance to the turn, shown while the film looks through the lens */
+.usk-hud{
+  position:absolute;
+  top:43%;
+  left:50%;
+  translate:-50% 0;
+  display:grid;
+  justify-items:center;
+  color:#eafffd;
+  text-align:center;
+  text-shadow:0 0 22px rgba(4,40,46,.75);
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+.usk-hud.is-on{ opacity:1; }
+.usk-hud b{
+  font-family:'Archivo', 'DM Sans', sans-serif;
+  font-stretch:125%;
+  font-weight:800;
+  font-size:clamp(1.6rem, 4vw, 3rem);
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.usk-hud span{ margin-top:6px; font-size:1rem; }
+.usk-film-play{ z-index:1; }
+
+/* IN THE LENS: ripples of heat and cold, drawn by usk.js */
+.usk-lens{
+  position:relative;
+  display:grid;
+  place-items:center;
+  height:clamp(460px, 84vh, 780px);
+  margin-top:6px;
+  background:#0a0d0e;
+  overflow:hidden;
+}
+.usk-lens canvas{ position:absolute; inset:0; width:100%; height:100%; }
+.usk-turns{ position:relative; padding:0 24px; text-align:center; color:#ffb469; }
+.usk .usk-turn{
+  font-family:'Archivo', 'DM Sans', sans-serif;
+  font-stretch:125%;
+  font-weight:800;
+  font-size:clamp(1.7rem, 4.6vw, 3.4rem);
+  line-height:1.1;
+  letter-spacing:-.01em;
+}
+.usk-note{ max-width:32ch; margin:18px auto 0 !important; font-size:1rem; }
+
+.usk-play{
+  position:absolute;
+  right:16px;
+  bottom:16px;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:rgba(6,10,11,.72);
+  color:#f1f8f9;
+  cursor:pointer;
+}
+.usk-play[hidden]{ display:none; }
+.usk-play:hover{ background:#000; }
+.usk-play:focus-visible{ outline:2px solid #ffb469; outline-offset:3px; }
+.usk-play svg{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+/* TWO MORE SHOTS */
+.usk-pair{ display:grid; grid-template-columns:4fr 3fr; gap:6px; padding:6px 0; }
+.usk-pair img{ width:100%; height:clamp(220px, 31vw, 520px); object-fit:cover; }
+
+/* WORN, AND PRINTED */
+.usk-people{ display:grid; grid-template-columns:1fr 1.6fr; gap:6px; }
+.usk-people > img{ width:100%; height:100%; aspect-ratio:4 / 5; object-fit:cover; }
+.usk-people figure{ position:relative; margin:0; }
+.usk-people figure img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.usk-people figcaption{ position:absolute; left:18px; bottom:14px; color:#dfeef0; }
+
+.usk-facts{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:10px 40px;
+  padding:34px clamp(22px, 5vw, 72px) 56px;
+  font-size:1rem;
+  color:#a9bfc3;
+}
+
+/* the page's nav, on black */
+.usk-page .project-nav{ background:rgba(214,234,238,.2); }
+.usk-page .project-nav a{ color:#f1f8f9; }
+.usk-page .project-nav a.active{ color:#0b1112; }
+
+/* inside the bag's panel */
+html.is-embedded .usk-hero{ height:max(400px, min(82vh, 88vw)); }
+html.is-embedded .usk-logo,
+html.is-embedded .usk-hero h1{ top:84px; }
+html.is-embedded .usk-lens{ height:clamp(400px, 92vh, 620px); }
+
+@media (max-width:560px){
+  /* the words sit on black, above the glasses, which fit the width of the phone */
+  .usk-hero, html.is-embedded .usk-hero{ height:calc(96vw + 150px); min-height:0; }
+  html.is-embedded .usk-hero{ height:calc(96vw + 90px); }
+  .usk-shot{ position:absolute; bottom:0; height:96vw; object-position:53% 50%; -webkit-mask-image:linear-gradient(transparent, #000 34%); mask-image:linear-gradient(transparent, #000 34%); }
+  .usk-logo, .usk-hero h1{ top:92px; }
+  .usk-hero h1{ max-width:15ch; }
+  .usk-pair{ grid-template-columns:1fr; }
+  .usk-pair img{ height:62vw; }
+  .usk-people{ grid-template-columns:1fr; }
+  .usk-people figure img{ position:static; height:auto; }
+  .usk-people figcaption{ position:static; padding:12px 20px 0; }
+  .usk-facts{ flex-direction:column; }
+}
