@@ -937,10 +937,12 @@ if (viewport && walkthrough) {
     })
   }
 
+  const onPhone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600
   const loader = new GLTFLoader()
   loader.setMeshoptDecoder(MeshoptDecoder)
   loader.load(
-    '/comh-exhibition.glb',
+    // phones get a light copy: the same rooms and names, smaller pictures and fewer polygons
+    onPhone ? '/comh-exhibition-phone.glb' : '/comh-exhibition.glb',
     (gltf) => {
       const model = gltf.scene
       const bounds = new THREE.Box3().setFromObject(model)

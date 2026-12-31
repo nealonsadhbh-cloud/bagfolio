@@ -639,7 +639,14 @@ export function createAbout({ onBack } = {}) {
     onBack?.()
   }
 
+  let pressedOn = null
+  window.addEventListener('pointerdown', (event) => { pressedOn = event.target }, true)
   layer.addEventListener('click', (event) => {
+    // on a touch screen the tap that opened it also lands here as a click, and would shut it again
+    if (event.detail && pressedOn && !layer.contains(pressedOn)) {
+      event.preventDefault()
+      return
+    }
     if (event.target.closest('[data-back-to-bag]')) {
       event.preventDefault()
       backToBag()

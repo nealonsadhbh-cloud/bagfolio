@@ -37,6 +37,11 @@ const renderer = new THREE.WebGLRenderer({
   antialias: true
 })
 
+// a phone's screen is small but very sharp, and at one dot per css pixel the bag looks soft on it
+if (Math.min(window.innerWidth, window.innerHeight) < 600) {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+}
+
 renderer.setSize(
   window.innerWidth,
   window.innerHeight
@@ -111,7 +116,7 @@ charmPrompt.innerHTML = `
     </svg>
   </div>
   <div class="prompt-line2">
-    Click a bagcharm
+    ${window.matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} a bagcharm
   </div>
 `
 
@@ -475,7 +480,7 @@ const promptLine1 =
 
 const promptLine2 =
   charmPrompt.querySelector('.prompt-line2')
-const defaultPromptText = 'Click a bagcharm'
+const defaultPromptText = promptLine2.textContent.trim()
 
 let promptStarted = window.location.pathname !== '/' &&
   window.location.pathname !== '/index.html'
@@ -2202,9 +2207,10 @@ window.addEventListener(
         true
       )
 
-    // the charms are small beside an open project, so a near miss still counts
-    if (projectPanel.isOpen && !(intersects[0] && getCharmDestination(intersects[0]))) {
-      search: for (const reach of [7, 14]) {
+    // the charms are small beside an open project, and under a thumb, so a near miss still counts
+    const thumb = event.pointerType === 'touch'
+    if ((projectPanel.isOpen || thumb) && !(intersects[0] && getCharmDestination(intersects[0]))) {
+      search: for (const reach of thumb ? [7, 14, 21] : [7, 14]) {
         for (let turn = 0; turn < 8; turn++) {
           const angle = turn * Math.PI / 4
           raycaster.setFromCamera(new THREE.Vector2(
@@ -2568,7 +2574,10 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   updatePanelShift()
   bagSketch.update(projectPanel.isOpen)
   // the drawing sits further back than the bag did; on a phone the charms need more of their size
-  const sketchZoom = 1 - (stackedPanel.matches ? 0.1 : 0.25) * bagSketch.amount
+  // held upright, a phone is narrower than the bag: it steps back until its sides are on the screen.
+  // Going in through the zip has its own framing (bagStory.js).
+  const narrowZoom = THREE.MathUtils.lerp(Math.min(camera.aspect < 0.7 ? 0.84 : 1, camera.aspect * 1.8), 1, Math.min(1, bagStory.progress * 4))
+  const sketchZoom = narrowZoom * (1 - (stackedPanel.matches ? 0 : 0.25) * bagSketch.amount)
   if (camera.zoom !== sketchZoom) {
     camera.zoom = sketchZoom
     camera.updateProjectionMatrix()

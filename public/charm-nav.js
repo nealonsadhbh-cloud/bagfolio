@@ -53,8 +53,11 @@
     .project-nav a:hover .charm-icon{ opacity:1; }
     /* phones are tight for six items: the words stay, the drawings go */
     @media (max-width:600px){
-      .project-nav a.has-charm{ gap:0; }
+      .project-nav{ left:10px; right:10px; max-width:none; justify-content:space-between; padding:3px 6px; height:50px; }
+      .project-nav a.has-charm{ gap:0; min-height:44px; box-sizing:border-box; padding:0 clamp(1px, 1.5vw, 7px); font-size:clamp(.6rem, 3vw, .8rem); }
       .project-nav .charm-icon{ display:none; }
+      /* the bubble keeps off the words either side */
+      .project-nav .nav-bubble{ transform:scaleX(.84); }
     }
   `
   document.head.append(style)

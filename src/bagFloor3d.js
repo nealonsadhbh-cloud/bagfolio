@@ -34,7 +34,7 @@ const LAYOUTS = {
     perfume: [-2.2, 5.75, 0.4],
     pens: [1.4, 7.0, -0.5],
     cards: [-2.3, 8.6, 0.12],
-    lipstick: [0.4, 9.3, 1.1],
+    lipstick: [4.2, 6.9, 0.35],
     cap: [1.8, 2.9, -0.3],
     earbuds: [2.0, -1.5, 0.4],
   }
@@ -1626,7 +1626,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.domElement.className = 'bag-floor__canvas'
-  renderer.domElement.style.touchAction = 'pan-y'
+  renderer.domElement.style.touchAction = 'none' // nothing scrolls here, and things are dragged
   container.prepend(renderer.domElement)
 
   const scene = new THREE.Scene()
@@ -1929,7 +1929,6 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     drag = {
       ...picked,
       pointerId: event.pointerId,
-      touch: event.pointerType === 'touch',
       x: event.clientX,
       y: event.clientY,
       offset: start ? picked.item.root.position.clone().sub(start) : new THREE.Vector3(),
@@ -1939,12 +1938,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
 
   window.addEventListener('pointermove', (event) => {
     if (drag && event.pointerId === drag.pointerId) {
-      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 5) return
-      // Touch keeps scrolling the page; things are only tapped there.
-      if (drag.touch) {
-        drag = null
-        return
-      }
+      if (!drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < (event.pointerType === 'touch' ? 9 : 5)) return
       if (!drag.moved) {
         drag.moved = true
         canvas.setPointerCapture?.(event.pointerId)

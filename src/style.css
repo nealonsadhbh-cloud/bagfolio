@@ -61,10 +61,22 @@ canvas {
     margin-top: 6px;
   }
 
-  .name-subtitle.name-links {
-    margin-top: 10px;
-    gap: 16px;
+  body .name-subtitle.name-links {
+    margin-top: 5px;
+    gap: 4px;
   }
+
+  /* room for a thumb, with the words where they were */
+  body .name-subtitle.name-links .name-link {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  body .name-subtitle.name-links .name-link:first-child {
+    margin-left: -8px;
+  }
+
+  /* the drawing has its own title in this corner */
+  body.design-mode .name-role { display: none; }
 }
 
 .name-title a {
@@ -898,8 +910,8 @@ body.design-mode .charm-prompt{
   }
 
   .design-system-map__step{
-    max-width:58px;
-    font-size:.43rem;
+    max-width:64px;
+    font-size:.6rem;
     letter-spacing:.04em;
     line-height:1.35;
     text-align:center;
@@ -1261,6 +1273,9 @@ body.bag-story-inside .name-tag{
   }
   .project-panel__head{ padding:10px 10px 8px 20px; }
   .project-panel__title{ font-size:1.3rem; }
+  /* the exhibition has the whole screen */
+  .project-panel.is-walking .project-panel__sheet{ top:0; border-radius:0; }
+  body:has(.project-panel.is-walking) :is(.charm-thread, .bag-menu){ display:none; }
   /* the bag has the strip to itself */
   .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
   .bag-menu{
