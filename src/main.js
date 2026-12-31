@@ -8,7 +8,6 @@ import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 import { createTour } from './tour.js'
 import { createIntro } from './intro.js'
-import { bagPacked } from './bagLoader.js'
 
 
 // SCENE
@@ -425,7 +424,7 @@ const controls =
 
 controls.enableDamping = true
 controls.autoRotate = true
-controls.autoRotateSpeed = 0 // still until the loading picture has given over to it (bagLoader.js)
+controls.autoRotateSpeed = 0.55
 
 const bagStory = createBagStory({ camera, renderer })
 
@@ -1406,26 +1405,24 @@ designLayer.innerHTML = `
     </div>
   </div>
   <aside class="design-panel" id="design-panel" aria-labelledby="design-panel-title" aria-hidden="true" inert>
-    <div class="design-panel__eyebrow">Portfolio · interaction system</div>
-    <h1 id="design-panel-title">How I built this</h1>
-    <p class="design-panel__question">Can a portfolio be explored rather than browsed?</p>
-    <p class="design-panel__intro">Traditional portfolios separate work into disciplines.<br>Bagfolio uses a collectable object as an alternative information architecture.</p>
+    <div class="design-panel__eyebrow">Design notes / Bagfolio</div>
+    <h1 id="design-panel-title">Behind the Bagfolio</h1>
+    <p class="design-panel__question">What if a portfolio could be explored rather than browsed?</p>
+    <p class="design-panel__intro">Bagfolio transforms a traditional portfolio into an interactive object. Projects become charms on a handbag, inviting visitors to discover work through curiosity rather than categories.</p>
     <section class="design-panel__section">
-      <h2>Design principles</h2>
-      <ol class="design-panel__decisions">
-        <li><strong>Curiosity-led.</strong> Projects are charms; the bag invites you to explore rather than scroll a list.</li>
-        <li><strong>Surprise &amp; delight.</strong> Every charm has its own micro-interaction, like the AR sunglasses' ski map. About me unzips the bag to reveal things I really carry: rearrange them however you like, and click one for its story, like the cap that holds all the hats I've worn.</li>
-        <li><strong>Accessible navigation.</strong> Work zooms in on the charms and labels each one as a real link, so projects can be scanned at a glance or viewed in depth.</li>
-      </ol>
+      <div class="design-panel__label">01 / The concept</div>
+      <h2>An evolving collection</h2>
+      <p>The handbag brings together projects across art, design and technology, without separating them into disciplines.</p>
     </section>
     <section class="design-panel__section">
-      <h2>Technical stack</h2>
-      <dl class="design-panel__stack">
-        <div><dt>SolidWorks</dt><dd>Object Design</dd></div>
-        <div><dt>Blender</dt><dd>Asset Pipeline</dd></div>
-        <div><dt>GLTF</dt><dd>Web Delivery</dd></div>
-        <div><dt>Three.js</dt><dd>Interaction &amp; raycasting</dd></div>
-      </dl>
+      <div class="design-panel__label">02 / The interaction</div>
+      <h2>Navigation through discovery</h2>
+      <p>Each charm leads to a project. Visitors can explore freely, following their curiosity.</p>
+    </section>
+    <section class="design-panel__section">
+      <div class="design-panel__label">03 / The making</div>
+      <h2>From object to interface</h2>
+      <p>Modelled in SolidWorks and Blender, then brought into an interactive web experience using Three.js.</p>
     </section>
   </aside>
 `
@@ -1923,16 +1920,12 @@ loader.load(
     })
     bagStory.attachModel(bagModel)
     prepareBlueprintMeshes()
-    // once it has been drawn, which is when its materials are made ready
-    requestAnimationFrame(() => requestAnimationFrame(() => bagPacked(() => { controls.autoRotateSpeed = 0.55 })))
 
   },
 
   undefined,
 
   (error) => {
-
-    bagPacked()
 
     console.error(
       'GLB ERROR:',

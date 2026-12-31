@@ -911,9 +911,9 @@ function perfume() {
       const away = smooth((t - 0.36) / 0.6)
       const small = g.userData.openable.narrow
       peel(0.8 * smooth(t / 0.42) * (1 - smooth((t - 0.44) / 0.36)))
-      card.position.set((small ? 0 : 84) * away, -8 - (small ? 10 : 2) * away, 19.25 + 34 * away + 24 * Math.sin(Math.PI * away))
+      card.position.set((small ? 0 : 91) * away, -8 - (small ? 10 : 2) * away, 19.25 + 34 * away + 24 * Math.sin(Math.PI * away))
       card.rotation.y = Math.PI * away
-      card.scale.setScalar(1 + 0.6 * away)
+      card.scale.setScalar(1 + (small ? 0.6 : 1.1) * away)
     },
     // the back of the label
     face: (narrow) => ({
@@ -924,7 +924,7 @@ function perfume() {
       width: 35,
       height: 34.4,
       size: 440,
-      margin: narrow ? [0.2, 1.2, 0.2, 0.9] : [2.05, 0.92, 0.45, 0.72]
+      margin: narrow ? [0.2, 1.2, 0.2, 0.9] : [1.4, 0.6, 0.3, 0.41]
     })
   }
 
@@ -964,18 +964,18 @@ function pens() {
   return g
 }
 
-// A closed laptop, with a few stickers on its lid: the main tools, then Adobe's as one set. The full list
-// is on its screen.
+// A closed laptop, with a few stickers on its lid, put on over time: at all angles, some over others and
+// some of the lid left bare. The full list is on its screen.
 const STICKERS = [
-  // [draw, x, z, size, turn]: x/z on the lid, size in units
-  ['blender', -1.65, -0.75, 1.2, -0.14],
-  ['solidworks', 0.05, -0.85, 1.4, 0.06],
-  ['three', 1.75, -0.7, 1.08, 0.12],
-  ['python', -1.6, 0.85, 0.86, 0.1],
-  ['ai', -0.05, 0.9, 0.66, -0.05],
-  ['ps', 0.67, 0.93, 0.66, -0.05],
-  ['id', 1.39, 0.96, 0.66, -0.05],
-  ['pr', 2.11, 0.99, 0.66, -0.05]
+  // [draw, x, z, size, turn]: x/z on the lid, size in units. Later ones lie over earlier ones
+  ['blender', -1.75, -0.62, 1.32, 0.22],
+  ['python', -0.98, 0.1, 0.8, -0.3],
+  ['three', 1.95, 0.72, 1.12, -0.16],
+  ['solidworks', 0.62, -1.12, 1.45, -0.13],
+  ['ps', 1.12, 0.3, 0.7, 0.24],
+  ['ai', -1.95, 1.12, 0.72, -0.12],
+  ['id', 0.3, 1.18, 0.64, 0.38],
+  ['pr', 2.2, -0.88, 0.68, 0.14]
 ]
 
 function sticker(kind) {
@@ -1037,7 +1037,7 @@ function sticker(kind) {
         break
       }
       case 'solidworks':
-        pill('#da291c', '#fff', 'SolidWorks', 40)
+        pill('#da291c', '#fff', 'SolidWorks', 36)
         break
       case 'three': {
         square('#111', '#fff', '')
@@ -1854,6 +1854,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     focus = null
   }
 
+  let openLater = 0
   function flyTo(goal, duration) {
     if (!duration) {
       flight = null
@@ -2018,7 +2019,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       }
       item.lift += (item.liftTarget - item.lift) * Math.min(1, dt * 14)
       if (item.openable && item.open !== item.openTarget) {
-        const step = (dt * 1000) / item.openable.duration * (item.openTarget ? 1 : 1.7)
+        const step = (dt * 1000) / (item.gently && item.openTarget ? Math.max(1900, item.openable.duration) : item.openable.duration) * (item.openTarget ? 1 : 1.7)
         item.open = THREE.MathUtils.clamp(item.open + (item.openTarget ? step : -step), 0, 1)
         item.openable.set(item.open)
       }
@@ -2108,13 +2109,18 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       material.color.set('#ffffff')
       material.needsUpdate = true
     },
-    // Open a thing and come in close. With calm, the camera cuts instead of flying.
-    open(name, { calm = false } = {}) {
+    // Open a thing and come in close. With calm, the camera cuts instead of flying. With rest (ms), it is
+    // left closed until the camera has got there and for that long after, and then opens gently.
+    open(name, { calm = false, rest = 0 } = {}) {
       const item = items.find((one) => one.name === name)
       if (!item?.openable) return false
       if (focus !== item) leaveFocus()
       dimmed = false
-      item.openTarget = 1
+      const flight = calm ? 0 : rest ? 1800 : Math.min(1600, item.openable.duration * 0.85)
+      clearTimeout(openLater)
+      item.gently = rest > 0
+      if (rest) openLater = setTimeout(() => { if (focus === item) item.openTarget = 1 }, flight + rest)
+      else item.openTarget = 1
       item.liftTarget = 0
       focus = item
       if (item.openable.plugsInto) measureCord(item)
@@ -2124,7 +2130,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
         object.updateWorldMatrix(true, false)
         item.openable.eye.copy(object.worldToLocal(goal.position.clone()))
       }
-      flyTo(goal, calm ? 0 : Math.min(1600, item.openable.duration * 0.85))
+      flyTo(goal, flight)
       return true
     },
     close({ calm = false } = {}) {

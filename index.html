@@ -16,24 +16,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Libre+Baskerville:ital@1&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Yellowtail&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/project.css" />
-    <link rel="preload" href="/bag-front.webp" as="image" type="image/webp" fetchpriority="high" />
-    <style>
-      /* while the bag loads (src/bagLoader.js): a picture of it, exactly where it will be, filling up from
-         the foot. The picture is 2:3 and as tall as the window, or on a phone as wide as the bag is there */
-      @property --fill{ syntax:'<percentage>'; inherits:true; initial-value:14%; }
-      html{ background:#f3f0ea; }
-      .bag-packing canvas{ opacity:0; }
-      .bag-packed canvas{ transition:opacity .5s ease; }
-      .bag-loader{ position:fixed; inset:0; z-index:5; container-type:size; pointer-events:none; --fill:78%; animation:loader-in .4s ease .25s backwards, loader-fill 7s cubic-bezier(.2,.6,.3,1) .25s backwards; }
-      .bag-packed .bag-loader{ opacity:0; transition:opacity .4s ease .4s; }
-      .project-open .bag-loader{ right:calc(min(780px, 58vw) - 10px); }
-      .bag-loader div{ position:absolute; top:50%; left:50%; width:min(66.667cqh, 120.5cqw); aspect-ratio:2 / 3; transform:translate(-50%, -50%); }
-      .project-open .bag-loader div{ width:min(50cqh, 100cqw); }
-      .bag-loader__shape{ background:#e3ddd1; -webkit-mask:url(/bag-front.webp) center / 100% 100% no-repeat; mask:url(/bag-front.webp) center / 100% 100% no-repeat; }
-      .bag-loader__leather{ background:url(/bag-front.webp) center / 100% 100% no-repeat; --soft:linear-gradient(to top, #000 calc(var(--fill) - 5%), transparent calc(var(--fill) + 5%)); -webkit-mask-image:var(--soft); mask-image:var(--soft); }
-      @keyframes loader-in{ from{ opacity:0; } }
-      @keyframes loader-fill{ from{ --fill:10%; } }
-    </style>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -42,12 +24,11 @@
     })(window,document,'script','dataLayer','GTM-WLT2J585');</script>
     <!-- End Google Tag Manager -->
   </head>
-  <body class="bag-packing">
+  <body>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WLT2J585"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <div class="bag-loader" role="status" aria-label="Loading the bag"><div class="bag-loader__shape"></div><div class="bag-loader__leather"></div></div>
     <div id="app"></div>
     <link rel="preload" href="/bag.glb" as="fetch" crossorigin="anonymous" />
     <script type="module" src="/src/main.js"></script>

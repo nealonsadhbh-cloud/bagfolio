@@ -404,7 +404,7 @@ export function createAbout({ onBack } = {}) {
     turning.onfinish = closeDetail
   }
 
-  function openDetail(key, opener, { turn = false } = {}) {
+  function openDetail(key, opener, { turn = false, rest = 0 } = {}) {
     if (key === 'music') {
       if (nowPlaying.hidden && scene) putEarbudsIn(() => takeEyesOffEarbuds())
       else toggleSong()
@@ -426,7 +426,7 @@ export function createAbout({ onBack } = {}) {
     // each note is made of the thing it came from
     note.dataset.material = MATERIAL[key] || ''
     // the notebook and the laptop open where they lie, and this is written on what's inside
-    const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches })
+    const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches, rest })
     // among the other things the business card has the same dark behind it; on the landing page, the bag
     const plain = !opened && wantActive && !!scene
     if (plain) scene.dim()
@@ -573,8 +573,9 @@ export function createAbout({ onBack } = {}) {
   // the visitor stops it where it is and leaves them in charge, except on the music player: the song can be
   // paused or closed and the rest carries on.
   const PLAY = [
-    ['music', 0], ['tools', 4500], ['about', 8000], ['experience', 9000], ['skills', 7000], ['cards', 5000], ['contact', 6000]
+    ['music', 0], ['tools', 6000], ['about', 11000], ['experience', 12000], ['skills', 12000], ['cards', 7000], ['contact', 7000]
   ] // how long each stays, in ms, once it has opened
+  const CLOSED = { tools: 1500, about: 1700, experience: 1700, skills: 1500, cards: 1000 } // and how long these are seen closed first
   const PLAY_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
   let playTimer = 0
   let playing = false
@@ -612,7 +613,7 @@ export function createAbout({ onBack } = {}) {
       else playFrom(n + 1) // they're in already
       return
     }
-    openDetail(key, null, { turn: key === 'contact' })
+    openDetail(key, null, { turn: key === 'contact', rest: CLOSED[key] })
     // the reading time counts from when the thing is open, however long that takes on this computer
     const asked = performance.now()
     const whenOpen = () => {
