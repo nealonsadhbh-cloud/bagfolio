@@ -965,6 +965,7 @@ function workAnchors() {
     leisure: leisure && new THREE.Vector3(0.11, 0.141, leisure.z),
     trivet: centre(charmPivots.get('trivet')),
     cord: new THREE.Vector3(0.122, 0.18, 0.052),
+    cordEnd: new THREE.Vector3(0.143, 0.133, 0.056), // clear of the padlock and the sun, for the introduction
     archive: centre(charmPivots.get('archive')),
   }
 }

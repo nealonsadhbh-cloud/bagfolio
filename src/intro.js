@@ -5,8 +5,8 @@
 
 const SHOWN = [
   { charm: 'sunglasses', id: 'usk', title: 'AR glasses' },
-  { charm: 'leisure', id: 'commercial', title: 'Client work' },
-  { charm: 'trivet', id: 'trivet', title: 'Coaster' },
+  { charm: 'keychain', id: 'comh', title: 'Comh exhibition' },
+  { charm: 'cordEnd', id: 'emrld', title: 'EMRLD composter' },
 ]
 const WAIT = 1.6 // seconds after the bag's own invitation has come up
 const EACH = 2.7 // how long each charm's turn is
