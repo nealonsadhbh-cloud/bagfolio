@@ -7,6 +7,7 @@ import { createBagStory } from './bagStory.js'
 import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 import { createTour } from './tour.js'
+import { createIntro } from './intro.js'
 
 
 // SCENE
@@ -1274,6 +1275,29 @@ tour = createTour({
       afterWorkExit = go
       leaveWorkView()
     }
+  },
+})
+
+// THE FIRST VISIT (see intro.js), for someone who has come in by the front door
+const introPoint = new THREE.Vector3()
+let introAnchors = null
+const intro = promptStarted || projectPanel.isOpen ? null : createIntro({
+  prompt: charmPrompt,
+  tourButton: nameTag.querySelector('.name-tour'),
+  startTour: () => nameTag.querySelector('.name-tour').click(),
+  openProject: (id) => projectPanel.open(id),
+  sway: (charm) => swayCharm(charm),
+  atRest: () => bagModel && promptStarted && !projectPanel.isOpen && panelShift === 0 && !designMode && designProgress <= 0.001 &&
+    !bagStory.active && !workView && tour.state === 'off' && !endingTimers.length && document.querySelector('.bag-note-layer')?.hidden !== false &&
+    !(leisureClicked || archiveClicked || emrldClicked || comhClicked || subzeroClicked || sunglassesClicked || trivetClicked),
+  // where a charm is on the screen, as the bag turns
+  pointOf: (charm) => {
+    introAnchors ??= workAnchors()
+    if (!introAnchors[charm]) return null
+    bagModel.updateMatrixWorld(true)
+    camera.updateMatrixWorld()
+    bagModel.localToWorld(introPoint.copy(introAnchors[charm])).project(camera)
+    return { x: (introPoint.x + 1) / 2 * window.innerWidth, y: (1 - introPoint.y) / 2 * window.innerHeight }
   },
 })
 
@@ -2598,6 +2622,7 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
 
   updateDesignAnnotations()
   updateCharmThread()
+  intro?.tick(performance.now())
 
   const beside = window.innerWidth - Math.min(780, window.innerWidth * 0.58) + 10
   bagSketch.render(bagModel, stackedPanel.matches

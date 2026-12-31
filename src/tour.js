@@ -19,6 +19,8 @@ const SPEED = 260 // pixels a second, within the limits below
 const MIN_SCROLL = 3
 const MAX_SCROLL = 8
 const QUICK = { art: 1.6 } // scrolls that are over sooner, whatever their length
+const STOP_SPEED = 170 // slower where there is a film to stop at on the way down (data-tour-stop), here the shoppers,
+const STOP_REST = 0.9 // with a moment on its last picture before moving on
 const SHOW_LIMIT = 14 // a page's own demonstration, loading included
 const LOAD_LIMIT = 8 // a page that is slow to arrive doesn't hold the rest up for ever
 
@@ -37,17 +39,18 @@ export function createTour({ panel, buttons, begin, finish }) {
   let opener = null // USK's opening film, until it has been shown
   let shown = 0 // how long the page has been showing something of its own before it scrolls
   let wiped = false // the pictures at the foot of the page have been painted over
+  let stopped = false // the film on the way down has been started
   let last = 0
   let raf = 0
 
   function draw() {
     const playing = state === 'playing'
-    const name = playing ? 'Pause autoplay' : state === 'paused' ? 'Carry on with autoplay' : 'Autoplay the portfolio'
+    const name = playing ? 'Pause the tour' : state === 'paused' ? 'Carry on with the tour' : 'Tour the portfolio'
     buttons.forEach((button) => {
       button.setAttribute('aria-label', name)
       button.title = name
       button.querySelector('path').setAttribute('d', playing ? PAUSE : PLAY)
-      button.querySelector('span').textContent = state === 'off' ? 'Autoplay' : `${index + 1} of ${ORDER.length}`
+      button.querySelector('span').textContent = state === 'off' ? 'Tour' : `${index + 1} of ${ORDER.length}`
     })
     panel.root.classList.toggle('is-touring', state !== 'off')
   }
@@ -61,6 +64,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     film = null
     slides = null
     wiped = false
+    stopped = false
     opener = null
     panel.hideFilm()
     if (ORDER[index] === 'comh' || ORDER[index + 1] === 'comh') panel.readyFilm()
@@ -119,6 +123,34 @@ export function createTour({ panel, buttons, begin, finish }) {
     playSlide()
   }
 
+  const ease = (t) => t * t * (3 - 2 * t)
+
+  // the way down the open page: how long it takes, and how far down it is at a given moment
+  function wayDown(page) {
+    const id = ORDER[index]
+    const top = HOLD[id] ?? (distance > 8 ? HOLD_TOP : HOLD_SHORT)
+    if (!page || distance <= 8) return { top, scroll: 0, at: () => 0 }
+    const stop = page.ownerDocument.querySelector('[data-tour-stop]')
+    if (!stop) {
+      const scroll = QUICK[id] ?? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED))
+      return { top, scroll, at: (time) => distance * ease(Math.min(1, Math.max(0, (time - top) / scroll))) }
+    }
+    const box = stop.getBoundingClientRect()
+    const y = Math.min(distance, Math.max(0, page.scrollTop + box.top + box.height / 2 - page.clientHeight / 2))
+    const first = Math.max(2.5, y / STOP_SPEED)
+    const second = Math.max(2.5, (distance - y) / STOP_SPEED)
+    const there = top + first
+    return {
+      top,
+      scroll: first + STOP_REST + second,
+      stop,
+      there,
+      at: (time) => time <= there + STOP_REST
+        ? y * ease(Math.min(1, Math.max(0, (time - top) / first)))
+        : y + (distance - y) * ease(Math.min(1, (time - there - STOP_REST) / second))
+    }
+  }
+
   function tick(now) {
     if (state !== 'playing') return
     raf = requestAnimationFrame(tick)
@@ -149,8 +181,8 @@ export function createTour({ panel, buttons, begin, finish }) {
     }
     // read every time: pictures lower down can still be arriving, which makes the page longer
     distance = page ? Math.max(0, page.scrollHeight - page.clientHeight) : 0
-    const top = HOLD[ORDER[index]] ?? (distance > 8 ? HOLD_TOP : HOLD_SHORT)
-    const scroll = distance > 8 ? QUICK[ORDER[index]] ?? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED)) : 0
+    const way = wayDown(page)
+    const { top, scroll } = way
     const wipes = page?.ownerDocument.querySelector('.wipe')
     const folder = page?.ownerDocument.querySelector('.folder:not([open])')
     const total = top + scroll + (wipes ? HOLD_WIPE : folder ? HOLD_FOLDER : HOLD_END)
@@ -159,6 +191,16 @@ export function createTour({ panel, buttons, begin, finish }) {
     const busy = page?.ownerDocument.documentElement.classList.contains('is-showing') && shown < SHOW_LIMIT
     if (busy) shown += step
     time = busy ? Math.min(time + step, Math.max(time, top - 0.4)) : time + step
+    // nearly at the film on the way: it starts, and the page stays until it is over
+    if (way.stop && !stopped && time > way.there - 0.5) {
+      stopped = true
+      page.ownerDocument.dispatchEvent(new Event('autoplay-stop'))
+    }
+    const stuck = way.stop?.paused && shown > 2
+    if (way.stop && time > way.there && !way.stop.ended && !way.stop.error && !stuck && shown < SHOW_LIMIT) {
+      shown += step
+      time = way.there
+    }
     if (opener) {
       // the film's own clock, so a slow start doesn't cut it short; its button stops it on the valley
       const shown = opener.currentTime >= OPENER_TO
@@ -170,8 +212,7 @@ export function createTour({ panel, buttons, begin, finish }) {
       } else time = Math.min(time, top + LOAD_LIMIT + 1)
     }
     if (page && scroll && !opener) {
-      const t = Math.min(1, Math.max(0, (time - top) / scroll))
-      page.scrollTop = distance * t * t * (3 - 2 * t)
+      page.scrollTop = way.at(time)
     }
     // up as the page comes to rest, and back down before moving on
     folder?.classList.toggle('is-peeked', time >= top + scroll + 0.2 && time < total - 0.7)
@@ -231,11 +272,11 @@ export function createTour({ panel, buttons, begin, finish }) {
     else if (state === 'paused') {
       // carry on from wherever the visitor has scrolled to
       const page = panel.scroller()
-      const top = HOLD[ORDER[index]] ?? HOLD_TOP
       if (!slides && page && distance > 8 && page.scrollTop > 4) {
-        const scroll = Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED))
-        const at = Math.min(1, page.scrollTop / distance)
-        time = top + scroll * (0.5 - Math.sin(Math.asin(1 - 2 * at) / 3))
+        const way = wayDown(page)
+        const from = page.scrollTop - 1
+        time = way.top
+        while (time < way.top + way.scroll && way.at(time) < from) time += 0.02
       }
       run()
     } else start()

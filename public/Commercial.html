@@ -199,7 +199,7 @@
         <figcaption>The corner sign</figcaption>
       </figure>
       <figure>
-        <video class="project-picture" id="shoppers" src="/projects/choice-shoppers.mp4" poster="/projects/choice-shoppers.jpg" muted playsinline preload="auto" aria-label="Render of a shelving run with a patterned blue header, stocked at one end. One shopper looks along the shelves while another puts their phone down and picks up a bottle"></video>
+        <video class="project-picture" id="shoppers" data-tour-stop src="/projects/choice-shoppers.mp4" poster="/projects/choice-shoppers.jpg" muted playsinline preload="auto" aria-label="Render of a shelving run with a patterned blue header, stocked at one end. One shopper looks along the shelves while another puts their phone down and picks up a bottle"></video>
         <figcaption>Patterned shelf header</figcaption>
       </figure>
       <figure class="is-wide">
@@ -218,12 +218,27 @@
 // THE SHOPPERS: played once, when they come into view, then left on the last frame
 {
   const shoppers = document.getElementById('shoppers')
+  const play = () => shoppers.play().catch(() => {}) // if it can't play, the picture stays
   const seen = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return
     seen.disconnect()
-    shoppers.play().catch(() => {}) // if it can't play, the picture stays
+    play()
   }, { threshold: 0.6 })
   seen.observe(shoppers)
+  // autoplay (src/tour.js) scrolls down to them and stays for the film, so it waits for that. If the
+  // visitor takes over before then, it plays anyway
+  document.addEventListener('autoplay', () => {
+    seen.disconnect()
+    shoppers.pause()
+    shoppers.currentTime = 0
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      play()
+    }
+    for (const type of ['autoplay-stop', 'wheel', 'touchstart', 'pointerdown', 'keydown']) document.addEventListener(type, start, { once: true, passive: true })
+  })
 }
 </script>
 
