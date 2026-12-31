@@ -1091,6 +1091,47 @@ body.bag-story-inside .name-tag{
   stroke-linejoin:round;
 }
 
+/* the tour's controls, in the window while it is on */
+.project-panel__tour{
+  display:flex;
+  align-items:center;
+  flex:none;
+  margin-left:auto;
+  font-family:'DM Sans', system-ui, sans-serif;
+  font-size:.85rem;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  color:#4a463f;
+}
+.project-panel__tour[hidden]{ display:none; }
+.project-panel__tour span{ min-width:3.2em; text-align:center; }
+.project-panel__tour button{
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  cursor:pointer;
+}
+.project-panel__tour button:is(:hover, :focus-visible){ background:#ebe6de; }
+.project-panel__tour button:disabled{ opacity:.3; background:none; cursor:default; }
+.project-panel__tour svg{
+  width:20px;
+  height:20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.project-panel[data-project="usk"] .project-panel__tour{ color:#f1f8f9; }
+.project-panel[data-project="usk"] .project-panel__tour button:is(:hover, :focus-visible):not(:disabled){ background:rgba(214,234,238,.2); }
+.project-panel[data-project="usk"] .project-panel__tour:not([hidden]) + .project-panel__close{ margin-left:0; }
+
 /* how far autoplay is through the open project */
 .project-panel__progress{
   position:absolute;

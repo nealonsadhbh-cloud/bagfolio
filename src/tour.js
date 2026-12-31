@@ -1,7 +1,8 @@
 // AUTOPLAY: a hands-off skim through the portfolio, for someone with a minute to spare. Each project
 // opens beside the bag, its page drifts down to the end, then the next charm's project takes over. After
 // the last one the window closes, "How I built this" is shown and the business card comes up (see main.js).
-// Scrolling, tapping or typing in the page pauses it; closing the window ends it.
+// Scrolling, tapping or typing in the page pauses it; closing the window ends it. The window has its own
+// controls meanwhile, to pause or to go to another project.
 
 const ORDER = ['usk', 'emrld', 'subzero', 'commercial', 'trivet', 'comh', 'art', 'archive']
 const HOLD_TOP = 2.4 // seconds on the opening picture
@@ -21,6 +22,8 @@ const MAX_SCROLL = 8
 const QUICK = { art: 1.6 } // scrolls that are over sooner, whatever their length
 const STOP_SPEED = 170 // slower where there is a film to stop at on the way down (data-tour-stop), here the shoppers,
 const STOP_REST = 0.9 // with a moment on its last picture before moving on
+const PAUSE_REST = 1.6 // on a phone, where little fits at once, a moment at each moving picture on the way (data-tour-pause)
+const PHONE = 700 // pages narrower than this
 const SHOW_LIMIT = 14 // a page's own demonstration, loading included
 const LOAD_LIMIT = 8 // a page that is slow to arrive doesn't hold the rest up for ever
 
@@ -28,6 +31,10 @@ const PLAY = 'M8 5.5v13l10.5-6.5z'
 const PAUSE = 'M9 6v12M15 6v12'
 
 export function createTour({ panel, buttons, begin, finish }) {
+  // in the window itself while the tour is on: pause, and on or back a project
+  const controls = panel.tourControls
+  const [back, toggle, forward] = controls.querySelectorAll('button')
+  const count = controls.querySelector('span')
   let state = 'off' // 'off' | 'playing' | 'paused'
   let index = 0
   let time = 0
@@ -40,6 +47,8 @@ export function createTour({ panel, buttons, begin, finish }) {
   let shown = 0 // how long the page has been showing something of its own before it scrolls
   let wiped = false // the pictures at the foot of the page have been painted over
   let stopped = false // the film on the way down has been started
+  let left = 0 // where the tour last scrolled the page to
+  let halted = [] // films in the page that the pause button stopped, to carry on with
   let last = 0
   let raf = 0
 
@@ -53,6 +62,16 @@ export function createTour({ panel, buttons, begin, finish }) {
       button.querySelector('span').textContent = state === 'off' ? 'Tour' : `${index + 1} of ${ORDER.length}`
     })
     panel.root.classList.toggle('is-touring', state !== 'off')
+    controls.hidden = state === 'off'
+    if (state === 'off') return
+    toggle.setAttribute('aria-label', name)
+    toggle.title = name
+    toggle.querySelector('path').setAttribute('d', playing ? PAUSE : PLAY)
+    count.textContent = `${index + 1} of ${ORDER.length}`
+    back.disabled = index === 0
+    const onward = index + 1 < ORDER.length ? 'Next project' : 'Finish the tour'
+    forward.setAttribute('aria-label', onward)
+    forward.title = onward
   }
 
   function show(at) {
@@ -65,6 +84,8 @@ export function createTour({ panel, buttons, begin, finish }) {
     slides = null
     wiped = false
     stopped = false
+    left = 0
+    halted = []
     opener = null
     panel.hideFilm()
     if (ORDER[index] === 'comh' || ORDER[index + 1] === 'comh') panel.readyFilm()
@@ -105,8 +126,12 @@ export function createTour({ panel, buttons, begin, finish }) {
 
   function tickSlides(page) {
     distance = Math.max(0, page.scrollHeight - page.clientHeight)
-    const down = Math.min(1, Math.max(0, (time - 1) / 2))
-    if (time < 3.5) page.scrollTop = distance * down * down * (3 - 2 * down)
+    if (time < 3.5) {
+      // to the foot, unless that would cut off the top of the slide
+      const card = slides.page.querySelector('.cover-card.active')
+      const foot = card ? Math.min(distance, Math.max(0, page.scrollTop + card.getBoundingClientRect().top - 14)) : distance
+      page.scrollTop = foot * ease(Math.min(1, Math.max(0, (time - 1) / 2)))
+    }
     const total = REEL_TO + SLIDE * (slides.count - 1)
     // the reel's own clock, so a slow start doesn't cut it short, up to a point
     const played = slides.at ? REEL_TO + SLIDE * (slides.at - 1) + time - slides.since : slides.reel?.currentTime ?? time
@@ -125,29 +150,50 @@ export function createTour({ panel, buttons, begin, finish }) {
 
   const ease = (t) => t * t * (3 - 2 * t)
 
+  // how far down puts something in the middle of the window
+  function centred(page, part) {
+    const box = part.getBoundingClientRect()
+    return Math.min(distance, Math.max(0, page.scrollTop + box.top + box.height / 2 - page.clientHeight / 2))
+  }
+
   // the way down the open page: how long it takes, and how far down it is at a given moment
   function wayDown(page) {
     const id = ORDER[index]
     const top = HOLD[id] ?? (distance > 8 ? HOLD_TOP : HOLD_SHORT)
     if (!page || distance <= 8) return { top, scroll: 0, at: () => 0 }
-    const stop = page.ownerDocument.querySelector('[data-tour-stop]')
-    if (!stop) {
-      const scroll = QUICK[id] ?? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED))
-      return { top, scroll, at: (time) => distance * ease(Math.min(1, Math.max(0, (time - top) / scroll))) }
-    }
-    const box = stop.getBoundingClientRect()
-    const y = Math.min(distance, Math.max(0, page.scrollTop + box.top + box.height / 2 - page.clientHeight / 2))
-    const first = Math.max(2.5, y / STOP_SPEED)
-    const second = Math.max(2.5, (distance - y) / STOP_SPEED)
-    const there = top + first
+    const find = (name) => [...page.ownerDocument.querySelectorAll(`[${name}]`)]
+    // what the page opens with is brought into view first if the window is too short to show it all
+    const [opening] = find('data-tour-show')
+    const cut = opening && page.scrollTop + opening.getBoundingClientRect().bottom > page.clientHeight
+    const most = Number(opening?.dataset.tourShow) || Infinity // USK: no further, or its words run under the controls
+    const lead = cut ? Math.min(most, centred(page, opening)) : 0
+    const [stop] = find('data-tour-stop')
+    const places = stop ? [{ y: centred(page, stop), rest: STOP_REST }]
+      : page.clientWidth < PHONE ? find('data-tour-pause').map((part) => ({ y: centred(page, part), rest: PAUSE_REST })) : []
+    places.push({ y: distance, rest: 0 })
+    // each stretch: from one place to the next, then a rest there
+    let from = lead
+    let begins = top
+    const ways = places.map(({ y, rest }) => {
+      const far = Math.max(0, y - from)
+      const takes = stop ? Math.max(2.5, far / STOP_SPEED)
+        : places.length > 1 ? Math.max(1, far / SPEED)
+          : QUICK[id] ?? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, far / SPEED))
+      const way = { from, y, begins, takes, ends: begins + takes + rest }
+      from = y
+      begins = way.ends
+      return way
+    })
     return {
       top,
-      scroll: first + STOP_REST + second,
+      scroll: begins - top,
       stop,
-      there,
-      at: (time) => time <= there + STOP_REST
-        ? y * ease(Math.min(1, Math.max(0, (time - top) / first)))
-        : y + (distance - y) * ease(Math.min(1, (time - there - STOP_REST) / second))
+      there: stop ? ways[0].begins + ways[0].takes : 0,
+      at: (time) => {
+        if (time <= top) return lead * ease(Math.min(1, Math.max(0, time - 0.3)))
+        const way = ways.find((one) => time <= one.ends) ?? ways.at(-1)
+        return way.from + (way.y - way.from) * ease(Math.min(1, (time - way.begins) / way.takes))
+      }
     }
   }
 
@@ -211,8 +257,9 @@ export function createTour({ panel, buttons, begin, finish }) {
         time = top
       } else time = Math.min(time, top + LOAD_LIMIT + 1)
     }
-    if (page && scroll && !opener) {
-      page.scrollTop = way.at(time)
+    if (page && scroll) {
+      page.scrollTop = way.at(opener ? Math.min(time, top) : time)
+      left = page.scrollTop
     }
     // up as the page comes to rest, and back down before moving on
     folder?.classList.toggle('is-peeked', time >= top + scroll + 0.2 && time < total - 0.7)
@@ -236,6 +283,8 @@ export function createTour({ panel, buttons, begin, finish }) {
   function run() {
     state = 'playing'
     if (film && !film.ended) film.play().catch(() => {})
+    halted.forEach((video) => video.play().catch(() => {}))
+    halted = []
     last = performance.now()
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(tick)
@@ -267,12 +316,16 @@ export function createTour({ panel, buttons, begin, finish }) {
     })
   }
 
-  buttons.forEach((button) => button.addEventListener('click', () => {
-    if (state === 'playing') pause()
-    else if (state === 'paused') {
-      // carry on from wherever the visitor has scrolled to
+  function press() {
+    if (state === 'playing') {
+      // the page's own films stop too, unlike when the visitor takes hold of the page
+      if (started && !film) halted = [...panel.scroller()?.ownerDocument.querySelectorAll('video') ?? []].filter((video) => !video.paused && !video.ended)
+      halted.forEach((video) => video.pause())
+      pause()
+    } else if (state === 'paused') {
+      // carry on from wherever the visitor has scrolled to, if they have
       const page = panel.scroller()
-      if (!slides && page && distance > 8 && page.scrollTop > 4) {
+      if (started && !film && !slides && page && distance > 8 && Math.abs(page.scrollTop - left) > 4) {
         const way = wayDown(page)
         const from = page.scrollTop - 1
         time = way.top
@@ -280,7 +333,19 @@ export function createTour({ panel, buttons, begin, finish }) {
       }
       run()
     } else start()
-  }))
+  }
+
+  // to another project, playing or paused as the tour already is
+  function go(by) {
+    if (state === 'off' || index + by < 0) return
+    if (index + by < ORDER.length) show(index + by)
+    else next()
+  }
+
+  buttons.forEach((button) => button.addEventListener('click', press))
+  toggle.addEventListener('click', press)
+  back.addEventListener('click', () => go(-1))
+  forward.addEventListener('click', () => go(1))
   draw()
 
   return { pause, stop, get state() { return state } }

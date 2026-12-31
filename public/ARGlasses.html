@@ -188,7 +188,7 @@ if (moved) location.replace(moved + location.search)
 <main class="usk">
 
     <section class="usk-hero">
-      <video class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
+      <video data-tour-show="24" class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
       <p class="usk-hud" aria-hidden="true"><b>200 m</b><span>then left</span></p>
       <div class="usk-logo" role="img" aria-label="USK"></div>
       <h1>Navigate without looking down.</h1>
@@ -197,7 +197,7 @@ if (moved) location.replace(moved + location.search)
 
     <section class="usk-break"></section>
 
-    <section class="usk-lens" aria-label="What you see in the lens">
+    <section class="usk-lens" data-tour-pause aria-label="What you see in the lens">
       <canvas aria-hidden="true"></canvas>
       <div class="usk-turns">
         <p class="usk-turn">Left in 200 m</p>
@@ -207,7 +207,7 @@ if (moved) location.replace(moved + location.search)
 
     <section class="usk-people">
       <img src="/usk/portrait.jpg" width="1040" height="1300" loading="lazy" alt="A woman smiling in glasses with amber lenses">
-      <div class="usk-rider">
+      <div class="usk-rider" data-tour-pause>
         <video src="/usk/snowboarder.mp4" poster="/usk/snowboarder.jpg" width="1104" height="864" muted loop playsinline preload="metadata" aria-label="A snowboarder in amber-lensed USK glasses, riding across an open slope below a line of mountains"></video>
       </div>
       <figure>

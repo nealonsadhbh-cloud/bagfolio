@@ -41,6 +41,12 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
           <span class="project-panel__kind"></span>
           <h2 class="project-panel__title" id="project-panel-title"></h2>
         </div>
+        <div class="project-panel__tour" role="group" aria-label="Tour" hidden>
+          <button type="button" aria-label="Previous project" title="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+          <span></span>
+          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+        </div>
         <button class="project-panel__close" type="button" aria-label="Close and go back to the bag">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
@@ -255,6 +261,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
     get isWalking() { return walking },
     sheet,
     root,
+    tourControls: root.querySelector('.project-panel__tour'),
     get isLoading() { return root.classList.contains('is-loading') },
     // whatever scrolls in the open project: its page, or Comh's own panel
     scroller() {

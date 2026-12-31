@@ -149,7 +149,7 @@ export function createAbout({ onBack } = {}) {
       <div class="bag-floor__heading">
         <h2 class="bag-floor__title" id="bag-about-title" tabindex="-1">What’s in my bag</h2>
       </div>
-      <button class="bag-autoplay" type="button" aria-label="Autoplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Auto</button>
+      <button class="bag-autoplay" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>About Me Tour</button>
     </header>
 
     <div class="bag-floor" data-floor>
