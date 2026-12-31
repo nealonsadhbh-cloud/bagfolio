@@ -571,8 +571,8 @@ const LOCK_TIME = 0.75
 const LOCK_REST = new THREE.Vector3(0.105, 0.171, 0.056)
 const LOCK_LEG = new THREE.Vector3(0.0901, 0.16761, 0.04442) // the foot of the long leg
 const LOCK_UP = new THREE.Vector3(0.6148, 0.6707, -0.415).normalize() // the way the legs point
-const LOCK_LIFT = 0.009
-const LOCK_SWING = THREE.MathUtils.degToRad(-28)
+const LOCK_LIFT = 0.0042
+const LOCK_SWING = THREE.MathUtils.degToRad(-22)
 function updateLock(seconds) {
   if (!archiveLoop) return
   const open = archiveClicked || workLockTarget > 0 || projectPanel.current === 'archive'
@@ -580,9 +580,9 @@ function updateLock(seconds) {
   if (next === lockOpen) return
   lockOpen = next
   const t = lockOpen / LOCK_TIME
-  // up quickly, a touch too far, then settling
+  // up quickly, only just clear of the body, then settling
   const pop = Math.min(t / 0.5, 1)
-  const lift = LOCK_LIFT * (1 + 2.2 * (pop - 1) ** 3 + 1.2 * (pop - 1) ** 2)
+  const lift = LOCK_LIFT * (1 + (pop - 1) ** 3)
   archiveLoop.quaternion.setFromAxisAngle(LOCK_UP, LOCK_SWING * THREE.MathUtils.smootherstep(t, 0.3, 1))
   archiveLoop.position.copy(LOCK_REST).sub(LOCK_LEG).applyQuaternion(archiveLoop.quaternion)
     .add(LOCK_LEG).addScaledVector(LOCK_UP, lift)

@@ -1,5 +1,5 @@
-// THE FILMS play while they are on screen. The one at the top has its own button, and waits for it if
-// animations are turned off on the computer; the quiet loop has none and always plays.
+// THE FILMS play while they are on screen, from the moment the page opens. The one at the top has its
+// own button to pause it; the quiet loop has none.
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z'
 const PAUSE_ICON = 'M9 6v12M15 6v12'
 function playOnScreen(box, name, always = false) {
@@ -33,7 +33,7 @@ function playOnScreen(box, name, always = false) {
   const hud = hero.querySelector('.usk-hud')
   const metres = hud.querySelector('b')
   const HUD_FROM = 4.6, HUD_TO = 6.1   // seconds into the film
-  const film = playOnScreen(hero, 'film')
+  const film = playOnScreen(hero, 'film', true)
   function tick() {
     const t = film.currentTime
     hud.classList.toggle('is-on', t > HUD_FROM && t < HUD_TO)
