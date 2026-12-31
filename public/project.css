@@ -76,6 +76,9 @@ html.is-embedded .project-idea h1,
   max-width:44ch;
   color:#3d3a35;
 }
+/* where the work had more than one side to it: a small title and a line for each */
+.project-idea .project-parts h2{ margin-top:18px; font-family:inherit; font-size:1rem; font-weight:600; line-height:1.4; }
+.project-idea .project-parts p{ margin-top:3px; }
 .project-picture{
   aspect-ratio:4 / 3;
   object-fit:cover;

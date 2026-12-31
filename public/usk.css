@@ -165,9 +165,9 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
 /* the print, set out like the other projects: words on the left, rounded picture on the right */
 .usk-people figure{ grid-column:1 / -1; justify-self:center; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:24px clamp(24px, 4vw, 56px); width:min(90%, 1040px); margin:calc(var(--band) - 6px) 0 0; padding:clamp(28px, 4vw, 40px) 0; border-block:1px solid rgba(223,238,240,.2); }
 .usk-people figure img{ order:1; display:block; width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; border-radius:12px; }
-.usk-people figcaption{ display:grid; gap:16px; line-height:1.5; color:#b9cbce; }
+.usk-people figcaption{ display:grid; gap:10px; font-size:.85rem; line-height:1.5; color:#b9cbce; }
 .usk-people figcaption p{ margin:0; max-width:40ch; text-wrap:pretty; }
-.usk-people figcaption h2{ margin:0; font-family:inherit; font-weight:400; text-wrap:balance; font-size:clamp(1.1rem, 2vw, 1.45rem); line-height:1.35; color:#f1f8f9; }
+.usk-people figcaption h2{ margin:0; font-family:inherit; font-weight:400; text-wrap:balance; font-size:clamp(1rem, 1.5vw, 1.15rem); line-height:1.35; color:#f1f8f9; }
 @media (max-width:560px){ .usk-people figure{ grid-template-columns:1fr; } .usk-people figure img{ order:0; } }
 
 /* the page's nav, on black */
