@@ -964,20 +964,18 @@ function pens() {
   return g
 }
 
-// A closed laptop, its lid covered in stickers of the software I use.
+// A closed laptop, with a few stickers on its lid: the main tools, then Adobe's as one set. The full list
+// is on its screen.
 const STICKERS = [
   // [draw, x, z, size, turn]: x/z on the lid, size in units
-  ['blender', -1.85, -1.05, 1.05, -0.2],
-  ['solidworks', -0.35, -1.25, 1.15, 0.08],
-  ['three', 1.35, -1.0, 1.0, 0.16],
-  ['figma', 2.25, 0.25, 0.95, -0.12],
-  ['python', -1.95, 0.45, 0.72, 0.12],
-  ['ps', -1.05, 0.85, 0.66, -0.1],
-  ['ai', -0.3, 0.25, 0.66, 0.18],
-  ['id', 0.45, 0.95, 0.66, -0.06],
-  ['pr', 1.2, 0.35, 0.66, 0.1],
-  ['html', -0.15, -0.35, 1.25, -0.05],
-  ['gltf', 1.0, 1.35, 1.0, 0.05]
+  ['blender', -1.65, -0.75, 1.2, -0.14],
+  ['solidworks', 0.05, -0.85, 1.4, 0.06],
+  ['three', 1.75, -0.7, 1.08, 0.12],
+  ['python', -1.6, 0.85, 0.86, 0.1],
+  ['ai', -0.05, 0.9, 0.66, -0.05],
+  ['ps', 0.67, 0.93, 0.66, -0.05],
+  ['id', 1.39, 0.96, 0.66, -0.05],
+  ['pr', 2.11, 0.99, 0.66, -0.05]
 ]
 
 function sticker(kind) {
@@ -1060,21 +1058,6 @@ function sticker(kind) {
         ctx.fillText('three.js', w / 2, 214)
         break
       }
-      case 'figma': {
-        ctx.fillStyle = '#fff'
-        ctx.beginPath()
-        ctx.roundRect(62, 14, 132, 228, 60)
-        ctx.fill()
-        const r = 30
-        const dots = [['#f24e1e', 98, 50], ['#ff7262', 158, 50], ['#a259ff', 98, 110], ['#1abcfe', 158, 110], ['#0acf83', 98, 170]]
-        dots.forEach(([c, x, y]) => {
-          ctx.fillStyle = c
-          ctx.beginPath()
-          ctx.arc(x, y + 18, r, 0, Math.PI * 2)
-          ctx.fill()
-        })
-        break
-      }
       case 'python':
         square('#306998', '#ffd43b', 'Py')
         break
@@ -1089,12 +1072,6 @@ function sticker(kind) {
         break
       case 'pr':
         square('#00005b', '#9999ff', 'Pr')
-        break
-      case 'html':
-        pill('#f4e7dc', '#e44d26', '</> HTML·CSS', 34)
-        break
-      case 'gltf':
-        pill('#6aa84f', '#fff', 'glTF', 60)
         break
     }
   })
@@ -2161,30 +2138,6 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       leaveFocus()
       dimmed = true
       flyTo(home, 0)
-    },
-    // a thing's edges on the screen
-    edges(name) {
-      const item = items.find((one) => one.name === name)
-      if (!item) return null
-      const box = new THREE.Box3().setFromObject(item.root)
-      const rect = renderer.domElement.getBoundingClientRect()
-      const xs = []
-      const ys = []
-      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-        world.set(x, y, z).project(camera)
-        xs.push(rect.left + (world.x * 0.5 + 0.5) * rect.width)
-        ys.push(rect.top + (-world.y * 0.5 + 0.5) * rect.height)
-      }
-      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
-    },
-    // lifts a thing a little and sets it down again, to point it out
-    nudge(name) {
-      const item = items.find((one) => one.name === name)
-      if (!item || drag) return
-      item.liftTarget = 0.35
-      setTimeout(() => {
-        if (drag?.item !== item) item.liftTarget = hovered === item ? 0.12 : 0
-      }, 800)
     },
     // how far a thing has got with opening, 0 to 1
     progress: (name) => items.find((one) => one.name === name)?.open ?? 1,

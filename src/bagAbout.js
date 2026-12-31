@@ -177,7 +177,7 @@ export function createAbout({ onBack } = {}) {
 
     <p class="bag-rummage" hidden>
       <span class="bag-rummage__line1">Perfect fit?</span>
-      <span class="bag-rummage__line2"><span>Drag to rearrange</span><span>${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to inspect</span></span>
+      <span class="bag-rummage__line2"><span>Drag to rearrange</span><span>${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to explore</span></span>
     </p>
   `
 
@@ -700,30 +700,13 @@ export function createAbout({ onBack } = {}) {
   // THE FIRST VISIT (see intro.js): three of the things take turns, then the tour is offered
   let settledIn = false
   let shownFully = false
-  const middleOf = (thing) => {
-    const box = scene?.edges(thing)
-    return box && { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
-  }
   const intro = createIntro({
     key: 'bagfolio-intro-about',
-    shown: [
-      { charm: 'laptop', id: 'tools', title: 'My tools' },
-      { charm: 'notebook', id: 'about', title: 'About me' },
-      { charm: 'cap', id: 'experience', title: 'Experience' }
-    ],
-    how: 'an item to look inside',
+    shown: [],
     prompt: rummage,
     tourButton: section.querySelector('.bag-autoplay'),
     startTour: () => section.querySelector('.bag-autoplay').click(),
-    openProject: (id) => openDetail(id),
-    sway: (thing) => scene.nudge(thing),
-    pointOf: middleOf,
-    boxOf: (thing) => scene.edges(thing),
-    // on a phone the bag is taller than the screen
-    reveal: (thing) => {
-      const top = thing ? section.scrollTop + middleOf(thing).y - window.innerHeight * 0.4 : 0
-      section.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' })
-    },
+    reveal: () => section.scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }),
     atRest: () => shownFully && settledIn && !playing && layer.hidden && !document.body.classList.contains('bag-inside-thing')
   })
 

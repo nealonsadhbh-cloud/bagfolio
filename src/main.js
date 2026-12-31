@@ -8,6 +8,7 @@ import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 import { createTour } from './tour.js'
 import { createIntro } from './intro.js'
+import { bagPacked } from './bagLoader.js'
 
 
 // SCENE
@@ -424,7 +425,7 @@ const controls =
 
 controls.enableDamping = true
 controls.autoRotate = true
-controls.autoRotateSpeed = 0.55
+controls.autoRotateSpeed = 0 // still until the loading picture has given over to it (bagLoader.js)
 
 const bagStory = createBagStory({ camera, renderer })
 
@@ -1922,12 +1923,16 @@ loader.load(
     })
     bagStory.attachModel(bagModel)
     prepareBlueprintMeshes()
+    // once it has been drawn, which is when its materials are made ready
+    requestAnimationFrame(() => requestAnimationFrame(() => bagPacked(() => { controls.autoRotateSpeed = 0.55 })))
 
   },
 
   undefined,
 
   (error) => {
+
+    bagPacked()
 
     console.error(
       'GLB ERROR:',

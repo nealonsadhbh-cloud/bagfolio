@@ -63,7 +63,7 @@ export function createTour({ panel, buttons, begin, finish }) {
       button.setAttribute('aria-label', name)
       button.title = name
       button.querySelector('path').setAttribute('d', playing ? PAUSE : PLAY)
-      button.querySelector('span').textContent = state === 'off' ? 'Tour' : `${index + 1} of ${ORDER.length}`
+      button.querySelector('span').textContent = 'Tour'
     })
     panel.root.classList.toggle('is-touring', state !== 'off')
     controls.hidden = state === 'off'

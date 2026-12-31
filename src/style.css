@@ -1091,12 +1091,14 @@ body.bag-story-inside .name-tag{
   stroke-linejoin:round;
 }
 
-/* the tour's controls, in the window while it is on */
+/* the tour's controls, together in the window while it is on: back, pause, which project, on, and the
+   window's own close. The way in beside the name is put away meanwhile */
+body:has(.project-panel.is-touring) .name-tour{ visibility:hidden; }
 .project-panel__tour{
   display:flex;
   align-items:center;
   flex:none;
-  margin-left:auto;
+  margin:0 -12px 0 auto; /* close follows on as one of the row */
   font-family:'DM Sans', system-ui, sans-serif;
   font-size:.85rem;
   font-variant-numeric:tabular-nums;
@@ -1117,8 +1119,6 @@ body.bag-story-inside .name-tag{
   color:inherit;
   cursor:pointer;
 }
-/* pause and the count are beside the name, unless the name is away (portrait phones, below) */
-.project-panel__tour :is(span, .is-toggle){ display:none; }
 .project-panel__tour button:is(:hover, :focus-visible){ background:#ebe6de; }
 .project-panel__tour button:disabled{ opacity:.3; background:none; cursor:default; }
 .project-panel__tour svg{
@@ -1339,8 +1339,6 @@ body.bag-story-inside .name-tag{
   .project-panel.is-walking .project-panel__sheet{ top:0; border-radius:0; }
   body:has(.project-panel.is-walking) :is(.charm-thread, .bag-menu){ display:none; }
   /* the bag has the strip to itself */
-  .project-panel__tour :is(span, .is-toggle){ display:inline; }
-  .project-panel__tour .is-toggle{ display:grid; }
   .project-panel__scrub{ height:22px; }
   .project-panel__scrub::before, .project-panel__progress{ height:4px; }
   .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
