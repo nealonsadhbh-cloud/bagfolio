@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/project.css">
+<link rel="stylesheet" href="/project.css?v=2">
 
 <style>
 .project-nav{
@@ -160,6 +160,10 @@
   .project-nav a.nav-home svg{ width:17px; height:17px; }
 }
 </style>
+<style>
+/* from drawing to coaster: whole drawings, so the frames keep their shape, with an edge as they are on white */
+.project-more figure:not(.is-wide) .project-picture{ aspect-ratio:4 / 3; box-shadow:0 0 0 1px #e6e1d9; }
+</style>
 </head>
 
 <body class="project-page">
@@ -194,6 +198,22 @@
     </section>
 
     <section class="project-more">
+      <figure>
+        <img class="project-picture" src="/projects/trivet-sketch.jpg" alt="A triskele inked over a pencil construction of overlapping circles">
+        <figcaption>Hand-drawn geometric study</figcaption>
+      </figure>
+      <figure>
+        <img class="project-picture" src="/projects/trivet-cad.jpg" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
+        <figcaption>CAD geometric construction</figcaption>
+      </figure>
+      <figure>
+        <img class="project-picture" src="/projects/trivet-dimensions.jpg" alt="The triskele in SolidWorks, with the width and spacing of its spirals dimensioned">
+        <figcaption>Dimensioned spiral design</figcaption>
+      </figure>
+      <figure>
+        <img class="project-picture" src="/projects/trivet-coaster.jpg" alt="The triskele coaster in wood, lying beside its holder">
+        <figcaption>Finished wooden coaster</figcaption>
+      </figure>
       <figure class="is-wide">
         <img class="project-picture" src="/projects/trivet-packaging.jpg?v=2" alt="The open pink Trivet box, with the red Celtic pattern inside the lid and the coaster set in shredded paper">
         <figcaption>Packaging design</figcaption>
