@@ -212,15 +212,13 @@
 </main>
 
 <script>
-// THE COMPOSTER AT WORK: plays once and rests where it began; pointing at it or tapping it plays it
-// again. In autoplay the page is marked is-showing until it is done, so it isn't scrolled away
+// THE COMPOSTER AT WORK: plays once, when it's first seen, and rests where it began. In autoplay the page is marked is-showing until it is done, so it isn't scrolled away
 // (src/tour.js).
 {
   const crank = document.getElementById('crank')
   const page = document.documentElement
   const play = () => {
-    if (!crank.paused) return
-    if (crank.ended) crank.currentTime = 0
+    if (!crank.paused || crank.ended) return
     crank.play().catch(() => page.classList.remove('is-showing'))
   }
   const seen = new IntersectionObserver(([entry]) => {
@@ -229,13 +227,10 @@
     play()
   }, { threshold: 0.6 })
   seen.observe(crank)
-  crank.addEventListener('pointerenter', play)
-  crank.addEventListener('click', play)
   for (const type of ['ended', 'error']) crank.addEventListener(type, () => page.classList.remove('is-showing'))
   document.addEventListener('autoplay', () => {
-    if (crank.error) return
+    if (crank.error || crank.ended) return
     page.classList.add('is-showing')
-    if (crank.ended) crank.currentTime = 0
     play()
   })
 }
