@@ -187,31 +187,60 @@
         <h1>Composting that tells you what it needs</h1>
         <p>It lets you know when to add air, and helps you troubleshoot when something’s off.</p>
       </div>
-      <img class="project-picture" src="/projects/emrld.jpg" alt="The EMRLD composter on its wooden stand in long grass">
+      <video class="project-picture" id="crank" src="/projects/emrld-crank.mp4" poster="/projects/emrld-crank.jpg" muted playsinline preload="auto" aria-label="The EMRLD composter on its wooden stand in long grass. Its handle is cranked and the body turns over, then a smaller handle is fitted to the top and winds a sheet of cardboard into the shredder"></video>
     </section>
 
     <section class="project-more">
       <figure class="wipe">
-        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Chambers 01 and 02. Show the photo: Prototype in use">
+        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Chambers 01 and 02. Show the clip: Prototype in use">
           <img class="project-picture" src="/projects/emrld-close.jpg" alt="Chambers 01 and 02" draggable="false">
-          <img class="project-picture wipe-photo" src="/projects/emrld-in-use.jpg?v=2" alt="Someone with dark curly hair and a yellow jumper opening the wooden prototype" draggable="false">
+          <video class="project-picture wipe-photo" src="/projects/emrld-in-use.mp4?v=2" poster="/projects/emrld-in-use-poster.jpg" aria-label="Someone with dark curly hair and a yellow jumper filling the wooden prototype" muted playsinline preload="auto"></video>
           <canvas aria-hidden="true"></canvas>
         </button>
         <figcaption data-other="Prototype in use">Chambers 01 and 02</figcaption>
       </figure>
       <figure class="wipe">
-        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Engineering drawings. Show the photo: Full-size prototype">
+        <button class="wipe-pair" type="button" aria-pressed="false" aria-label="Engineering drawings. Show the photo: Full-scale prototype">
           <img class="project-picture" src="/projects/emrld-drawings.jpg" alt="Engineering drawings" draggable="false">
           <img class="project-picture wipe-photo" src="/projects/emrld-prototype.jpg" alt="The wooden EMRLD prototype on its stand in a garden" draggable="false">
           <canvas aria-hidden="true"></canvas>
         </button>
-        <figcaption data-other="Full-size prototype">Engineering drawings</figcaption>
+        <figcaption data-other="Full-scale prototype">Engineering drawings</figcaption>
       </figure>
     </section>
 
 </main>
 
-<script src="/wipe.js?v=7"></script>
+<script>
+// THE COMPOSTER AT WORK: plays once and rests where it began; pointing at it or tapping it plays it
+// again. In autoplay the page is marked is-showing until it is done, so it isn't scrolled away
+// (src/tour.js).
+{
+  const crank = document.getElementById('crank')
+  const page = document.documentElement
+  const play = () => {
+    if (!crank.paused) return
+    if (crank.ended) crank.currentTime = 0
+    crank.play().catch(() => page.classList.remove('is-showing'))
+  }
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    seen.disconnect()
+    play()
+  }, { threshold: 0.6 })
+  seen.observe(crank)
+  crank.addEventListener('pointerenter', play)
+  crank.addEventListener('click', play)
+  for (const type of ['ended', 'error']) crank.addEventListener(type, () => page.classList.remove('is-showing'))
+  document.addEventListener('autoplay', () => {
+    if (crank.error) return
+    page.classList.add('is-showing')
+    if (crank.ended) crank.currentTime = 0
+    play()
+  })
+}
+</script>
+<script src="/wipe.js?v=10"></script>
 
 <script>
 

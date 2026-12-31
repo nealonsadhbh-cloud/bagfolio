@@ -562,9 +562,52 @@ let archiveClicked = false
 let archiveClickedAt = 0
 let archiveNavigationScheduled = false
 let archiveLoop = null
-// in Work, the lock springs open while its tag or charm is hovered (0 shut, 1 open)
-let workLockOpen = 0
+// THE LOCK: it springs open when Archive is picked, and stays open for as long as Archive does. In Work
+// it also opens while its tag or charm is hovered. The hoop pops up out of the body, then swings
+// round on its long leg, clear of the strap.
 let workLockTarget = 0
+let lockOpen = 0 // seconds into the move, 0 shut
+const LOCK_TIME = 0.75
+const LOCK_REST = new THREE.Vector3(0.105, 0.171, 0.056)
+const LOCK_LEG = new THREE.Vector3(0.0901, 0.16761, 0.04442) // the foot of the long leg
+const LOCK_UP = new THREE.Vector3(0.6148, 0.6707, -0.415).normalize() // the way the legs point
+const LOCK_LIFT = 0.009
+const LOCK_SWING = THREE.MathUtils.degToRad(-28)
+function updateLock(seconds) {
+  if (!archiveLoop) return
+  const open = archiveClicked || workLockTarget > 0 || projectPanel.current === 'archive'
+  const next = THREE.MathUtils.clamp(lockOpen + (open ? seconds : -seconds), 0, LOCK_TIME)
+  if (next === lockOpen) return
+  lockOpen = next
+  const t = lockOpen / LOCK_TIME
+  // up quickly, a touch too far, then settling
+  const pop = Math.min(t / 0.5, 1)
+  const lift = LOCK_LIFT * (1 + 2.2 * (pop - 1) ** 3 + 1.2 * (pop - 1) ** 2)
+  archiveLoop.quaternion.setFromAxisAngle(LOCK_UP, LOCK_SWING * THREE.MathUtils.smootherstep(t, 0.3, 1))
+  archiveLoop.position.copy(LOCK_REST).sub(LOCK_LEG).applyQuaternion(archiveLoop.quaternion)
+    .add(LOCK_LEG).addScaledVector(LOCK_UP, lift)
+}
+// THE TRISKELE: a third of a turn on its own centre whenever Trivet is picked, so it lands looking as it began
+const TRISKELE_TIME = 1.8
+let triskeleTurn = TRISKELE_TIME // seconds into the turn
+let triskeleRest = null
+let triskeleShown = null // the project last seen open, so autoplay turns it too
+function spinTriskele() {
+  if (triskeleTurn >= TRISKELE_TIME) triskeleTurn = 0
+}
+function updateTriskele(seconds) {
+  if (!triskeleCharm) return
+  if (triskeleShown !== projectPanel.current) {
+    triskeleShown = projectPanel.current
+    if (triskeleShown === 'trivet') spinTriskele()
+  }
+  if (triskeleTurn >= TRISKELE_TIME) return
+  triskeleRest = triskeleTurn === 0 ? triskeleCharm.rotation.z : triskeleRest
+  triskeleTurn = Math.min(triskeleTurn + seconds, TRISKELE_TIME)
+  // an unhurried turn: easing in, then slowing to a stop
+  triskeleCharm.rotation.z = triskeleRest -
+    Math.PI * 2 / 3 * THREE.MathUtils.smoothstep(triskeleTurn / TRISKELE_TIME, 0, 1)
+}
 let emrldClicked = false
 let comhClicked = false
 let comhClickedAt = 0
@@ -757,7 +800,7 @@ function separateArchiveLoop(mesh) {
   mesh.parent.add(loop)
 
   archiveLoop = new THREE.Group()
-  archiveLoop.position.set(0.105, 0.171, 0.056)
+  archiveLoop.position.copy(LOCK_REST)
   mesh.parent.add(archiveLoop)
   archiveLoop.attach(loop)
 }
@@ -1107,13 +1150,6 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && workView?.phase === 'open') leaveWorkView()
 })
 
-// the fade Work leaves through: the same colour as the Comh page behind it
-const PAGE_FADE_TIME = 500
-const pageFade = document.createElement('div')
-pageFade.className = 'page-fade'
-pageFade.setAttribute('aria-hidden', 'true')
-document.body.append(pageFade)
-
 // A project picked inside the bag opens once the camera is back outside it.
 window.addEventListener('bagfolio:project', ({ detail: href }) => {
   const id = new URL(href, window.location.origin).searchParams.get('project')
@@ -1126,7 +1162,7 @@ window.addEventListener('bagfolio:project', ({ detail: href }) => {
 })
 
 // PROJECTS open over the bag (see projectPanel.js). Comh is a walk-through of its own, so its panel
-// is a doorway: Enter exhibition moves in on the keychain and fades into the exhibition page.
+// is a doorway: Enter exhibition fills the same window with the walk-through.
 let tour = null
 const projectPanel = createProjectPanel({
   onPick: () => tour?.stop(),
@@ -1143,20 +1179,13 @@ const projectPanel = createProjectPanel({
     designToggle.hidden = false
     charmPrompt.classList.remove('is-away')
   },
-  onEnterExhibition: () => {
-    projectPanel.dismiss()
-    startComhZoom()
-    setTimeout(() => {
-      pageFade.classList.add('is-on')
-      setTimeout(() => { window.location.href = '/Comh.html' }, PAGE_FADE_TIME)
-    }, reducedMotion.matches ? 0 : COMH_ZOOM_TIME - 400)
-  },
 })
 
 // THE END OF AUTOPLAY: with the window closed, "How I built this" opens and its notes drift down to the
 // end, then its three cards are turned over one at a time to show their pictures, each turning back for the next. It closes, the bag is back, and the business card comes up. Any click, key or scroll from the visitor
 // stops it where it is and leaves them in charge.
-const ENDING = { open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300, card: 2000 }
+// in ms; cardUp is how long the business card stays up
+const ENDING = { cardUp: 6500, open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300, card: 2000 }
 let endingTimers = []
 let endingRaf = 0
 const ENDING_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
@@ -1174,6 +1203,27 @@ function driftNotes() {
     if (t < 1) endingRaf = requestAnimationFrame(step)
   }
   endingRaf = requestAnimationFrame(step)
+}
+// The card is up long enough to read, then turns away and leaves the bag. It waits while the pointer is
+// moving over it, and stays for good once the visitor clicks, types or scrolls.
+function leaveCardUp() {
+  const note = document.querySelector('.bag-note')
+  let timer = 0
+  const wait = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      stay()
+      bagStory.hideDetail()
+    }, ENDING.cardUp)
+  }
+  const stay = () => {
+    clearTimeout(timer)
+    note.removeEventListener('pointermove', wait)
+    ENDING_STOPS.forEach((type) => window.removeEventListener(type, stay, true))
+  }
+  wait()
+  note.addEventListener('pointermove', wait)
+  ENDING_STOPS.forEach((type) => window.addEventListener(type, stay, { capture: true, passive: true }))
 }
 function playEnding() {
   cancelEnding()
@@ -1199,6 +1249,7 @@ function playEnding() {
     endingTimers.push(setTimeout(() => {
       cancelEnding()
       bagStory.showDetail('contact', null)
+      leaveCardUp()
     }, ENDING.card))
   }
   then(100, showCard)
@@ -1248,7 +1299,6 @@ function resetCharmClicks() {
   archiveClicked = false
   archiveNavigationScheduled = false
   arHud.style.opacity = '0'
-  archiveLoop?.position.set(0.105, 0.171, 0.056)
   carabinerParts.forEach((part) => {
     if (part.material) part.material.emissiveIntensity = 0
   })
@@ -2297,10 +2347,13 @@ window.addEventListener(
       ) {
 
         trivetClicked = true
+        spinTriskele()
 
         controls.autoRotate = false
 
-        goToProject('/Trivet.html', 1800)
+        // long enough to see it turn, with or without reduced motion
+        if (projectPanel.isOpen) goToProject('/Trivet.html', 0)
+        else setTimeout(() => goToProject('/Trivet.html', 0), 900)
 
         return
       }
@@ -2312,11 +2365,15 @@ window.addEventListener(
 
 // ANIMATE
 
+let walkingFrame = 0
 function animate() {
 
   requestAnimationFrame(
     animate
   )
+
+  // while the exhibition is running in its window the bag is drawn less often, leaving it the power
+  if (projectPanel.isWalking && (walkingFrame = (walkingFrame + 1) % 4)) return
 
   const swayNow = performance.now()
   const idleElapsed = Math.min((swayNow - lastIdleUpdate) / 1000, 0.05)
@@ -2420,34 +2477,17 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
 
   // ARCHIVE
 
-  // Work view: the shackle lifts as Archive is hovered, the same move as the click on the bag
-  if (!archiveClicked && archiveLoop && (workLockOpen > 0 || workLockTarget > 0)) {
-    const ease = reducedMotion.matches ? 1 : 0.14
-    workLockOpen += (workLockTarget - workLockOpen) * ease
-    if (Math.abs(workLockTarget - workLockOpen) < 0.002) workLockOpen = workLockTarget
-    const open = THREE.MathUtils.smoothstep(workLockOpen, 0, 1)
-    archiveLoop.position.set(
-      0.105 + 0.0035 * open,
-      0.171 + 0.0055 * open,
-      0.056 - 0.0015 * open
-    )
-  }
+  updateLock(idleElapsed)
+  updateTriskele(idleElapsed)
 
   if (
     archiveClicked
   ) {
+    // the lock springs open first, then the project
     const elapsed = (performance.now() - archiveClickedAt) / 1000
-    const progress = reducedMotion.matches ? 1 : THREE.MathUtils.smoothstep(elapsed, 0, 0.9)
-    if (archiveLoop) {
-      archiveLoop.position.set(
-        0.105 + 0.0035 * progress,
-        0.171 + 0.0055 * progress,
-        0.056 - 0.0015 * progress
-      )
-    }
-    if (progress === 1 && !archiveNavigationScheduled) {
+    if (!archiveNavigationScheduled && (projectPanel.isOpen || elapsed >= LOCK_TIME)) {
       archiveNavigationScheduled = true
-      goToProject('/Archive.html', 450)
+      goToProject('/Archive.html', 0)
     }
 
     camera.position.z -=
@@ -2521,11 +2561,6 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   if (trivetClicked && triskeleCharm) {
 
     camera.position.z -= 0.002
-
-    const targetRotation = 0.15
-
-    triskeleCharm.rotation.z +=
-      (targetRotation - triskeleCharm.rotation.z) * 0.08
 
   }
 

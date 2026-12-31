@@ -5,6 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Experiences | Sadhbh Nealon</title>
+  <script>
+    // the exhibition lives in the Comh window beside the bag; on its own, this address goes there
+    if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('is-walk')
+    else location.replace('/?project=comh')
+  </script>
   <meta name="description" content="Step inside Comh, an interactive virtual exhibition exploring portraiture and connection through painting and exhibition design. Featuring works by Sadhbh Nealon, Robert Coan, Orla Lynch, and Treasa Brownlee." />
   <meta name="keywords" content="Comh exhibition, virtual gallery, interactive exhibition, portraiture, Sadhbh Nealon, exhibition design, bagfolio" />
   <meta property="og:title" content="Experiences | Sadhbh Nealon" />
@@ -797,6 +802,15 @@
   .project-nav a.nav-home{ padding:8px 9px; }
   .project-nav a.nav-home svg{ width:17px; height:17px; }
 }
+</style>
+<style>
+/* in the window there is only the walk-through, edge to edge */
+html.is-walk, html.is-walk body{ height:100%; margin:0; padding:0; overflow:hidden; background:#e4e0d8; }
+html.is-walk body > :not(.walkthrough, script, style){ display:none !important; }
+html.is-walk .walkthrough{ width:100%; height:100%; min-height:0; margin:0; }
+/* the window's close button has the top right corner */
+html.is-walk .walkthrough-topline{ right:76px; min-height:24px; }
+html.is-walk .walkthrough.is-walking .walkthrough-topline{ opacity:0; }
 </style>
 </head>
 

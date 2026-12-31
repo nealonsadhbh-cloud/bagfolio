@@ -7,16 +7,19 @@ const ORDER = ['usk', 'emrld', 'subzero', 'commercial', 'trivet', 'comh', 'art',
 const HOLD_TOP = 2.4 // seconds on the opening picture
 const HOLD_END = 1.4 // and at the foot of the page
 const HOLD_WIPE = 6.6 // longer where the pictures at the foot are painted over to show others (see wipe.js)
+const HOLD_FOLDER = 3.4 // or where a folder's drawings jump up, as they do under a mouse
 const HOLD_SHORT = 4.4 // a page that fits without scrolling is simply held
 const OPENER_TO = 5.82 // USK opens on a film, played to here: still on the valley, before it fades back to the glasses
 const HOLD = { usk: OPENER_TO }
-const REEL_TO = 16.7 // Archive's reel plays to here, as the globe comes up on the old computer's screen,
-const REEL_SKIP = [7.33, 10.27] // leaving out the exhibition, which Comh has already shown,
+const REEL = '/motion-graphics-tour.mp4' // Archive's reel with the exhibition cut out, as Comh has already shown it: logo, then old computer
+const REEL_TO = 13.73 // it plays to here, as the globe comes up on the computer's screen,
 const SLIDE = 2.8 // then each of the other slides in its carousel gets this long
 const SLIDE_SKIP = ['School Logo'] // except these, which are left for visitors to find
 const SPEED = 260 // pixels a second, within the limits below
 const MIN_SCROLL = 3
 const MAX_SCROLL = 8
+const QUICK = { art: 1.6 } // scrolls that are over sooner, whatever their length
+const SHOW_LIMIT = 14 // a page's own demonstration, loading included
 const LOAD_LIMIT = 8 // a page that is slow to arrive doesn't hold the rest up for ever
 
 const PLAY = 'M8 5.5v13l10.5-6.5z'
@@ -32,6 +35,7 @@ export function createTour({ panel, buttons, begin, finish }) {
   let slides = null // Archive's carousel, clicked through a slide at a time
   let film = null // a project shown as a film, which sets its own length
   let opener = null // USK's opening film, until it has been shown
+  let shown = 0 // how long the page has been showing something of its own before it scrolls
   let wiped = false // the pictures at the foot of the page have been painted over
   let last = 0
   let raf = 0
@@ -52,6 +56,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     index = at
     time = 0
     waited = 0
+    shown = 0
     started = false
     film = null
     slides = null
@@ -75,6 +80,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     const page = panel.scroller()
     if (!page) return
     page.scrollTop = 0
+    page.ownerDocument.dispatchEvent(new Event('autoplay'))
     opener = page.ownerDocument.querySelector('.usk-hero video')
     if (opener?.currentTime >= OPENER_TO) opener.currentTime = 0
     if (opener?.paused) page.ownerDocument.querySelector('.usk-film-play')?.click()
@@ -83,6 +89,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     while (SLIDE_SKIP.some((name) => cards.at(-1)?.getAttribute('aria-label') === `Show ${name}`)) cards.pop()
     if (cards.length) {
       slides = { page: page.ownerDocument, reel: cards[0].querySelector('video'), count: cards.length, at: 0, since: 0 }
+      if (slides.reel) slides.reel.src = REEL
       playSlide()
     }
   }
@@ -96,13 +103,10 @@ export function createTour({ panel, buttons, begin, finish }) {
     distance = Math.max(0, page.scrollHeight - page.clientHeight)
     const down = Math.min(1, Math.max(0, (time - 1) / 2))
     if (time < 3.5) page.scrollTop = distance * down * down * (3 - 2 * down)
-    const reel = slides.at ? null : slides.reel
-    if (reel && !reel.seeking && reel.currentTime >= REEL_SKIP[0] && reel.currentTime < REEL_SKIP[1]) reel.currentTime = REEL_SKIP[1]
-    const skipped = REEL_SKIP[1] - REEL_SKIP[0]
-    const total = REEL_TO - skipped + SLIDE * (slides.count - 1)
+    const total = REEL_TO + SLIDE * (slides.count - 1)
     // the reel's own clock, so a slow start doesn't cut it short, up to a point
     const played = slides.at ? REEL_TO + SLIDE * (slides.at - 1) + time - slides.since : slides.reel?.currentTime ?? time
-    panel.setProgress(Math.min(1, (played < REEL_SKIP[1] ? Math.min(played, REEL_SKIP[0]) : played - skipped) / total))
+    panel.setProgress(Math.min(1, played / total))
     const done = slides.at ? time - slides.since >= SLIDE : played >= REEL_TO || time > REEL_TO + LOAD_LIMIT
     if (!done) return
     if (slides.at + 1 >= slides.count) {
@@ -146,10 +150,15 @@ export function createTour({ panel, buttons, begin, finish }) {
     // read every time: pictures lower down can still be arriving, which makes the page longer
     distance = page ? Math.max(0, page.scrollHeight - page.clientHeight) : 0
     const top = HOLD[ORDER[index]] ?? (distance > 8 ? HOLD_TOP : HOLD_SHORT)
-    const scroll = distance > 8 ? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED)) : 0
+    const scroll = distance > 8 ? QUICK[ORDER[index]] ?? Math.min(MAX_SCROLL, Math.max(MIN_SCROLL, distance / SPEED)) : 0
     const wipes = page?.ownerDocument.querySelector('.wipe')
-    const total = top + scroll + (wipes ? HOLD_WIPE : HOLD_END)
-    time += step
+    const folder = page?.ownerDocument.querySelector('.folder:not([open])')
+    const total = top + scroll + (wipes ? HOLD_WIPE : folder ? HOLD_FOLDER : HOLD_END)
+    // a page can ask for a moment first: Art shows its sculpture
+    // can be turned, EMRLD has its composter cranked. It has a limit too
+    const busy = page?.ownerDocument.documentElement.classList.contains('is-showing') && shown < SHOW_LIMIT
+    if (busy) shown += step
+    time = busy ? Math.min(time + step, Math.max(time, top - 0.4)) : time + step
     if (opener) {
       // the film's own clock, so a slow start doesn't cut it short; its button stops it on the valley
       const shown = opener.currentTime >= OPENER_TO
@@ -164,6 +173,8 @@ export function createTour({ panel, buttons, begin, finish }) {
       const t = Math.min(1, Math.max(0, (time - top) / scroll))
       page.scrollTop = distance * t * t * (3 - 2 * t)
     }
+    // up as the page comes to rest, and back down before moving on
+    folder?.classList.toggle('is-peeked', time >= top + scroll + 0.2 && time < total - 0.7)
     if (wipes && !wiped && time >= top + scroll) {
       wiped = true
       page.ownerDocument.dispatchEvent(new Event('autoplay-wipe'))

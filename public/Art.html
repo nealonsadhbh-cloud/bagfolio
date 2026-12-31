@@ -224,6 +224,26 @@ window.addEventListener('load', () => {
   viewer.src = 'https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js'
   document.head.append(viewer)
 })
+
+// AUTOPLAY waits at the top until the sculpture has shown the hand that says it can be turned. The hand is
+// the viewer's own; here it just comes sooner. The page is marked is-showing meanwhile (see src/tour.js)
+document.addEventListener('autoplay', () => {
+  const model = document.querySelector('.art-model')
+  const page = document.documentElement
+  page.classList.add('is-showing')
+  const show = () => {
+    model.interactionPromptThreshold = 0
+    model.resetInteractionPrompt?.()
+    // from the moment the hand is there, long enough for it to swing across and back
+    const waiting = setInterval(() => {
+      if (!model.shadowRoot.querySelector('.interaction-prompt.visible')) return
+      clearInterval(waiting)
+      setTimeout(() => page.classList.remove('is-showing'), 2800)
+    }, 100)
+  }
+  if (model.loaded) show()
+  else model.addEventListener('load', show, { once: true })
+})
 </script>
 
 <script>

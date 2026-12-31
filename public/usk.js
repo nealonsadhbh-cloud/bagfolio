@@ -54,6 +54,12 @@ function playOnScreen(box, name, always = false) {
 
   const turn = box.querySelector('.usk-turn')
   const turns = ['Left in 200 m', 'Left in 150 m', 'Left in 100 m', 'Left in 50 m', 'Turn left', 'Straight on']
+  // autoplay goes by once, straight after the film has counted down to 80 m, so it carries on from there
+  let touring = false
+  document.addEventListener('autoplay', () => {
+    touring = true
+    turn.textContent = 'Left in 70 m'
+  })
   if (!gl) return
 
   const shader = (type, source) => {
@@ -108,7 +114,7 @@ function playOnScreen(box, name, always = false) {
     gl.viewport(0, 0, w, h)
     gl.uniform2f(size, w, h)
     gl.uniform1f(dpr, ratio)
-    if (last) clock += Math.min(now - last, 100) / 1000 * (still.matches ? .6 : 1)
+    if (last) clock += Math.min(now - last, 100) / 1000 * (still.matches && !touring ? .6 : 1)
     last = now
     gl.uniform1f(time, clock)
     gl.uniform1f(flicker, still.matches ? 1 : clock % 7)
@@ -125,7 +131,7 @@ function playOnScreen(box, name, always = false) {
 
   let n = 0
   setInterval(() => {
-    if (!seen) return
+    if (!seen || touring) return
     n = (n + 1) % turns.length
     turn.textContent = turns[n]
   }, 1700)

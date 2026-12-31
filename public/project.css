@@ -93,6 +93,8 @@ html.is-embedded .project-idea h1,
 }
 .project-more figure{ margin:0; }
 .project-more .project-picture{ aspect-ratio:16 / 10; }
+.project-more .is-wide{ grid-column:1 / -1; }
+.project-more .is-wide .project-picture{ aspect-ratio:16 / 9; }
 .project-more .is-whole{ object-fit:contain; padding:14px; background:#f6f3ee; }
 .project-more :is(figcaption, a.project-link){
   display:block;
@@ -178,6 +180,10 @@ html.is-embedded .project-idea h1,
 }
 .folder summary:hover .folder-art img:nth-of-type(1){ transform:translateY(-5%) rotate(3deg); }
 .folder summary:hover .folder-art img:nth-of-type(2){ transform:translateY(-7%) rotate(-2deg); }
+/* autoplay, which has no mouse, makes them jump up itself (tour.js) */
+.folder.is-peeked .folder-art img{ transition:transform .55s cubic-bezier(.3, 1.7, .5, 1); }
+.folder.is-peeked .folder-art img:nth-of-type(1){ transform:translateY(-9%) rotate(4deg); }
+.folder.is-peeked .folder-art img:nth-of-type(2){ transform:translateY(-12%) rotate(-3deg); transition-delay:.09s; }
 .folder-caption{
   display:flex;
   flex-wrap:wrap;

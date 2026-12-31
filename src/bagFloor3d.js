@@ -411,7 +411,7 @@ function notebook() {
   // OPENING, 0 shut to 1 lying open
   g.userData.openable = {
     lift: 0.7,
-    duration: 1900,
+    duration: 1050,
     set(t) {
       hinge.rotation.z = Math.PI * smooth(t / 0.72)
       const flat = smooth((t - 0.1) / 0.5)
@@ -444,37 +444,28 @@ function wallet() {
   g.add(line)
   // business card: the same card as the Contact note, name and role above, details at the foot
   const card = canvasTexture(1240, 720, (ctx, w, h) => {
-    const left = 110
-    ctx.fillStyle = '#fdfdfb'
+    ctx.fillStyle = '#f8f8f6'
     ctx.fillRect(0, 0, w, h)
+    ctx.strokeStyle = 'rgba(42,38,34,.35)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.roundRect(30, 30, w - 60, h - 60, 26)
+    ctx.moveTo(662, 372)
+    ctx.lineTo(662, 600)
+    ctx.stroke()
     ctx.textBaseline = 'alphabetic'
     ctx.textAlign = 'start'
-    ctx.fillStyle = '#1b1b1b'
-    ctx.font = '400 104px "Instrument Serif", Georgia, serif'
-    ctx.fillText('Sadhbh Nealon', left, 190)
-    ctx.fillStyle = '#6b6b6b'
-    ctx.font = '500 30px "DM Sans", sans-serif'
+    ctx.fillStyle = '#2a2622'
+    ctx.font = '400 100px "Instrument Serif", Georgia, serif'
+    ctx.fillText('Sadhbh Nealon', 106, 290)
+    ctx.font = '500 28px "DM Sans", sans-serif'
     ctx.letterSpacing = '5px'
-    ctx.fillText('CREATIVE TECHNOLOGIST', left, 250)
+    ctx.fillText('CREATIVE TECHNOLOGIST', 106, 350)
     ctx.letterSpacing = '0px'
-    ctx.font = '400 32px "DM Sans", sans-serif'
-    ctx.fillText('Ireland · Open to relocation', left, 302)
-    const rows = [
-      ['EMAIL', 'nealon.sadhbh@gmail.com'],
-      ['LINKEDIN', 'linkedin.com/in/sadhbh-nealon'],
-      ['CV', 'Download PDF ↓'],
-    ]
-    rows.forEach(([label, value], i) => {
-      const y = 500 + i * 68
-      ctx.fillStyle = '#6b6b6b'
-      ctx.font = '600 24px "DM Sans", sans-serif'
-      ctx.letterSpacing = '5px'
-      ctx.fillText(label, left, y)
-      ctx.letterSpacing = '0px'
-      ctx.fillStyle = '#1b1b1b'
-      ctx.font = '400 36px "DM Sans", sans-serif'
-      ctx.fillText(value, left + 230, y)
-    })
+    ctx.font = 'italic 400 28px "Libre Baskerville", Georgia, serif'
+    ctx.fillText('Ireland · Open to relocation', 106, 412)
+    ctx.font = '400 31px "DM Sans", sans-serif'
+    ;['nealon.sadhbh@gmail.com', 'linkedin.com/in/sadhbh-nealon', 'Download CV ↓'].forEach((line, i) => ctx.fillText(line, 720, 424 + i * 70))
   })
   const cardGroup = new THREE.Group()
   cardGroup.add(mesh(box(2.0, 0.016, 1.16, 0.006, 1), paper('#fbfbf8'), 0, 0.008, 0))
@@ -489,9 +480,133 @@ function wallet() {
 // sized to sit where the cap goes, brim towards the front (+z).
 const CAP_LENGTH = 6.0 // about 27 cm, brim to back
 const CAP_TURN = 0
+const CAP_MIDDLE = 1.2
+const CAP_PRINT = { x: 0.15, y: 0.6, z: -0.44, width: 2.42, height: 2.72 } // what's printed on the lining
+
+// The inside of the cap, made to fit the scan, whose own inside is rough: a cotton lining in six panels
+// with taped seams meeting under the button, and a sweatband stitched round the edge.
+function capLining() {
+  const g = new THREE.Group()
+  const [CX, CZ, RX, RZ] = [0, -0.63, 1.85, 2.25] // the opening
+  // from the middle of the crown out to the edge: how far out, how deep
+  const PROFILE = [[0, 0.92], [0.2, 0.91], [0.4, 0.88], [0.56, 0.8], [0.67, 0.69], [0.75, 0.54], [0.81, 0.34], [0.855, 0.1], [0.89, -0.15], [0.92, -0.42]]
+  // the edge sits higher at the front, where the brim joins it
+  const edge = (angle) => -1.12 + 0.62 * smooth((Math.sin(angle) - 0.25) / 0.6)
+  const AROUND = 96
+  const surface = (rows, at, material) => {
+    const position = []
+    const uv = []
+    const index = []
+    for (let r = 0; r < rows; r++) {
+      for (let a = 0; a <= AROUND; a++) {
+        const point = at(r, (a / AROUND) * Math.PI * 2, a / AROUND)
+        position.push(...point.at)
+        uv.push(...point.uv)
+        if (r && a) {
+          const n = r * (AROUND + 1) + a
+          index.push(n, n - 1, n - AROUND - 1, n - 1, n - AROUND - 2, n - AROUND - 1)
+        }
+      }
+    }
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+    geometry.setIndex(index)
+    geometry.computeVertexNormals()
+    const m = new THREE.Mesh(geometry, material)
+    g.add(m)
+  }
+
+  const cotton = canvasTexture(1480, 1800, (ctx, w, h) => {
+    // olive ripstop with its yellow check
+    ctx.fillStyle = '#434d1d'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = 'rgba(20,26,4,.16)'
+    for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 1.6)
+    ctx.fillStyle = 'rgba(222,214,74,.26)'
+    for (let x = 12; x < w; x += 54) ctx.fillRect(x, 0, 2.4, h)
+    for (let y = 12; y < h; y += 54) ctx.fillRect(0, y, w, 2.4)
+    // the panels' seams, fading out towards the middle, where the words are
+    for (let n = 0; n < 6; n++) {
+      ctx.save()
+      ctx.translate(w / 2, h / 2)
+      ctx.scale(1, h / w)
+      ctx.rotate((n / 6) * Math.PI * 2 + Math.PI / 2)
+      const fade = (colour, alpha) => {
+        const run = ctx.createLinearGradient(w * 0.3, 0, w * 0.42, 0)
+        run.addColorStop(0, `rgba(${colour},0)`)
+        run.addColorStop(1, `rgba(${colour},${alpha})`)
+        return run
+      }
+      ctx.fillStyle = fade('18,24,4', 0.3)
+      ctx.fillRect(0, -22, w, 44)
+      ctx.setLineDash([11, 8])
+      ctx.lineWidth = 2.6
+      ctx.strokeStyle = fade('228,218,96', 0.75)
+      ctx.beginPath()
+      for (const y of [-15, 15]) { ctx.moveTo(0, y); ctx.lineTo(w, y) }
+      ctx.stroke()
+      ctx.restore()
+    }
+    // deeper where the crown turns down into its sides
+    ctx.save()
+    ctx.translate(w / 2, h / 2)
+    ctx.scale(1, h / w)
+    const shade = ctx.createRadialGradient(0, 0, w * 0.3, 0, 0, w * 0.5)
+    shade.addColorStop(0, 'rgba(14,18,2,0)')
+    shade.addColorStop(1, 'rgba(14,18,2,.6)')
+    ctx.fillStyle = shade
+    ctx.fillRect(-w, -w, w * 2, w * 2)
+    ctx.restore()
+  })
+  cotton.anisotropy = 8
+  surface(PROFILE.length, (r, angle) => {
+    const [out, y] = PROFILE[r]
+    // each panel sags a hair between its seams
+    const sag = 0.02 * Math.sin(angle * 3 + Math.PI / 2) ** 2 * out
+    return {
+      at: [CX + Math.cos(angle) * RX * out, Math.max(y, edge(angle)) + sag, CZ + Math.sin(angle) * RZ * out],
+      uv: [0.5 + Math.cos(angle) * out / 2, 0.5 - Math.sin(angle) * out / 2]
+    }
+  }, new THREE.MeshStandardMaterial({ map: cotton, roughness: 0.95, side: THREE.DoubleSide }))
+
+  const band = canvasTexture(2048, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#343c15'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = 'rgba(255,255,220,.06)'
+    for (let x = 0; x < w; x += 5) ctx.fillRect(x, 0, 2, h)
+    ctx.strokeStyle = '#d9cd4c'
+    ctx.lineWidth = 4
+    ctx.setLineDash([13, 9])
+    ctx.beginPath()
+    for (const y of [20, h - 20]) { ctx.moveTo(0, y); ctx.lineTo(w, y) }
+    ctx.stroke()
+  })
+  band.anisotropy = 8
+  // rolled over the edge, down the side, and standing a little way off it at the bottom
+  const BAND = [[1.03, 0.0, 0], [1.02, -0.05, 0.08], [0.985, -0.06, 0.2], [0.95, 0.02, 0.36], [0.915, 0.22, 0.7], [0.9, 0.42, 1]]
+  surface(BAND.length, (r, angle, round) => {
+    const [out, y, v] = BAND[r]
+    return {
+      at: [CX + Math.cos(angle) * RX * out, edge(angle) + y, CZ + Math.sin(angle) * RZ * out],
+      uv: [round, v]
+    }
+  }, new THREE.MeshStandardMaterial({ map: band, roughness: 0.9, side: THREE.DoubleSide }))
+  // measured on the scan at full length; the scan is set down a little smaller and off centre
+  g.scale.setScalar(0.865)
+  g.position.set(0.155, 0.865 * CAP_MIDDLE - CAP_MIDDLE, 0.040)
+  g.visible = false
+  return g
+}
 
 function cap() {
   const wrap = new THREE.Group()
+  // it turns over about its middle, brim end over crown, to show the underside
+  const turner = new THREE.Group()
+  turner.position.y = CAP_MIDDLE
+  wrap.add(turner)
+  const lining = capLining()
+  turner.add(lining)
   new GLTFLoader().load('/cap.glb', (gltf) => {
     const model = gltf.scene
     model.traverse((child) => {
@@ -514,10 +629,93 @@ function cap() {
     const centre = bounds.getCenter(new THREE.Vector3())
     model.position.x -= centre.x
     model.position.z -= centre.z
-    model.position.y -= bounds.min.y
-    wrap.add(model)
+    model.position.y -= bounds.min.y + CAP_MIDDLE
+    turner.add(model)
   })
+  wrap.userData.openable = {
+    lift: 0.6,
+    duration: 1000,
+    set(t) {
+      const over = smooth(t / 0.9)
+      lining.visible = over > 0.02 // out of sight while the cap is the right way up
+      turner.rotation.x = -Math.PI * over
+      turner.position.y = CAP_MIDDLE + Math.sin(Math.PI * over) * 2.2
+    },
+    // the inside of the crown, upside down: what was towards the brim is now at the top
+    face: (narrow) => ({
+      object: turner,
+      centre: [CAP_PRINT.x, CAP_PRINT.y, CAP_PRINT.z],
+      right: [1, 0, 0],
+      up: [0, 0, 1],
+      width: CAP_PRINT.width,
+      height: CAP_PRINT.height,
+      size: 440,
+      margin: narrow ? [0.12, 1.2, 0.12, 1.2] : [1.0, 0.32, 1.0, 0.49]
+    })
+  }
   return tagged(wrap, 'experience', [0, 1.4, 0])
+}
+
+// A spray of mist, two quick puffs, in the bottle's own millimetres. Each droplet shoots out, slows in
+// the air, spreads and fades; `set` takes how far through the spray it is, 0 to 1.
+function mist() {
+  const COUNT = 1100
+  const way = new Float32Array(COUNT * 3)
+  const kind = new Float32Array(COUNT * 3) // when it leaves, how far it gets, how big it is
+  const aim = new THREE.Vector3(0.8, -0.24, 0.56).normalize()
+  const v = new THREE.Vector3()
+  for (let i = 0; i < COUNT; i++) {
+    const soft = i % 4 === 0 // a few big soft ones make the cloud, the rest are fine droplets
+    v.randomDirection().multiplyScalar(0.36 * Math.sqrt(Math.random())).add(aim).normalize().toArray(way, i * 3)
+    kind.set([(i % 2) * 0.3 + Math.random() * 0.13, 45 + Math.random() * 95, soft ? 12 + Math.random() * 16 : 0.35 + Math.random() * 0.75], i * 3)
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(way, 3))
+  geometry.setAttribute('kind', new THREE.BufferAttribute(kind, 3))
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { spray: { value: 0 }, high: { value: 450 } }, // high: half the canvas, in pixels
+    vertexShader: `
+      attribute vec3 kind;
+      uniform float spray;
+      uniform float high;
+      varying float shown;
+      void main() {
+        float life = clamp((spray - kind.x) / 0.55, 0.0, 1.0);
+        vec3 at = position * kind.y * (1.0 - exp(-4.0 * life));
+        at.y -= 7.0 * life * life;
+        vec4 eye = modelViewMatrix * vec4(at, 1.0);
+        gl_Position = projectionMatrix * eye;
+        float soft = step(6.0, kind.z);
+        float across = kind.z * mix(1.0, 0.35 + 1.5 * life, soft) * length(modelMatrix[0].xyz);
+        gl_PointSize = max(1.2, across * projectionMatrix[1][1] * high / -eye.z);
+        shown = smoothstep(0.0, 0.05, life) * pow(1.0 - life, 1.4) * mix(0.8, 0.11, soft);
+      }`,
+    fragmentShader: `
+      varying float shown;
+      void main() {
+        float edge = 1.0 - smoothstep(0.1, 0.5, length(gl_PointCoord - 0.5));
+        gl_FragColor = vec4(1.0, 0.96, 0.89, shown * edge);
+      }`
+  })
+  const cloud = new THREE.Points(geometry, material)
+  cloud.frustumCulled = false
+  cloud.renderOrder = 8
+  cloud.raycast = () => {}
+  cloud.visible = false
+  const canvas = new THREE.Vector2()
+  cloud.onBeforeRender = (renderer) => { material.uniforms.high.value = renderer.getDrawingBufferSize(canvas).y / 2 }
+  let last = 0
+  return {
+    cloud,
+    set(t) {
+      // only on the way out: nothing goes back up the nozzle as the bottle is put away
+      cloud.visible = t > 0 && t < 1 && t >= last
+      last = t
+      material.uniforms.spray.value = t
+    }
+  }
 }
 
 // A perfume bottle lying on its back, from a CAD model by kathzerrato, converted for the web
@@ -573,6 +771,23 @@ function perfume() {
     tube: new THREE.MeshStandardMaterial({ color: '#f3dfae', roughness: 0.3, transparent: true, opacity: 0.35, depthWrite: false })
   }
   materials.inner = materials.glass
+  // how full it is: nothing is drawn above the level, and the surface shows as a paler line
+  const level = { value: 1e6 }
+  let full = 0
+  let depth = 0
+  const tint = materials.liquid.onBeforeCompile
+  materials.liquid.onBeforeCompile = (shader) => {
+    tint(shader)
+    shader.uniforms.level = level
+    shader.vertexShader = `varying float vHeight;\n${shader.vertexShader}`
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vHeight = position.y;')
+    shader.fragmentShader = `varying float vHeight;\nuniform float level;\n${shader.fragmentShader}`
+      .replace('#include <opaque_fragment>', `
+        if (vHeight > level) discard;
+        outgoingLight = mix(outgoingLight, vec3(1.0, 0.72, 0.36), 0.6 * smoothstep(level - 0.9, level - 0.2, vHeight));
+        #include <opaque_fragment>`)
+  }
+  materials.liquid.customProgramCacheKey = () => 'liquid-level'
   g.userData.shiny = [materials.stopper, materials.glass, materials.gold]
 
   const stand = new THREE.Group()
@@ -585,6 +800,12 @@ function perfume() {
     gltf.scene.traverse((child) => { if (child.isMesh) parts.push(child) })
     parts.forEach((part) => {
       part.material = materials[part.name] ?? materials.glass
+      if (part.name === 'liquid') {
+        part.geometry.computeBoundingBox()
+        const { min, max } = part.geometry.boundingBox
+        full = max.y
+        depth = max.y - min.y
+      }
       part.castShadow = part.name === 'gold' || part.name === 'stopper'
       part.renderOrder = { liquid: 2, tube: 1, stopper: 4 }[part.name] ?? (part.material === materials.glass ? 3 : 0)
       stand.add(part)
@@ -613,7 +834,7 @@ function perfume() {
     ctx.clearRect(0, 0, w, h)
     ctx.fillStyle = '#fdfcf9'
     ctx.beginPath()
-    ctx.roundRect(0, 0, w, h, 18)
+    ctx.roundRect(0, 0, w, h, 32)
     ctx.fill()
     ctx.fillStyle = '#0f0e0f'
     ctx.textAlign = 'center'
@@ -627,16 +848,85 @@ function perfume() {
       ctx.fillText(text, spacing / 2, 0)
       ctx.restore()
     }
-    line('N°5', 0.2, 168, 500, 4)
+    line('N°1', 0.2, 168, 500, 4)
     line('SADHBH', 0.42, 172, 800, 4, 1.18)
     line('IRELAND', 0.59, 84, 600, 10)
     line('EAU DE PARFUM', 0.82, 92, 600, 9)
   })
-  const card = new THREE.Mesh(new THREE.PlaneGeometry(40, 39.4), new THREE.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.75 }))
+  const LABEL_W = 40
+  const card = new THREE.Mesh(new THREE.PlaneGeometry(LABEL_W, 39.4, 48, 1), new THREE.MeshStandardMaterial({ map: label, transparent: true, roughness: 0.75 }))
   card.position.set(0, -8, 19.25)
   card.renderOrder = 6
   card.receiveShadow = true
   stand.add(card)
+
+  // its back: plain paper, where what I bring is written
+  const plain = canvasTexture(1024, 1008, (ctx, w, h) => {
+    ctx.fillStyle = '#fbf9f3'
+    ctx.beginPath()
+    ctx.roundRect(0, 0, w, h, 32)
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(15,14,15,.75)'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.roundRect(34, 34, w - 68, h - 68, 22)
+    ctx.stroke()
+  })
+  const reverse = new THREE.Mesh(card.geometry, new THREE.MeshStandardMaterial({ map: plain, transparent: true, roughness: 0.85, side: THREE.BackSide }))
+  reverse.renderOrder = 6
+  card.add(reverse)
+
+  // THE LABEL COMES OFF: it curls up from its left edge, lifts away, and turns over beside the
+  // bottle (on a phone, in front of it) to show its back
+  const flat = card.geometry.attributes.position.clone()
+  const peel = (amount) => {
+    const { position } = card.geometry.attributes
+    const line = -LABEL_W / 2 + amount * LABEL_W
+    const r = 5
+    for (let i = 0; i < flat.count; i++) {
+      const x = flat.getX(i)
+      const past = line - x // how far this strip is beyond the line where the label leaves the glass
+      if (past <= 0) position.setXYZ(i, x, flat.getY(i), 0)
+      else if (past < Math.PI * r) position.setXYZ(i, line - r * Math.sin(past / r), flat.getY(i), r * (1 - Math.cos(past / r)))
+      else position.setXYZ(i, line + past - Math.PI * r, flat.getY(i), 2 * r)
+    }
+    position.needsUpdate = true
+    card.geometry.computeVertexNormals()
+  }
+  // THE SPRAY comes first: the stopper lifts off, then the mist, from the hole in the nozzle
+  const spray = mist()
+  spray.cloud.position.set(0, 50.5, 6)
+  stand.add(spray.cloud)
+  g.userData.openable = {
+    lift: 0,
+    duration: 4300,
+    set(whole) {
+      const stopper = stand.children.find((part) => part.name === 'stopper')
+      if (stopper) stopper.position.y = 130 * smooth(whole / 0.24)
+      spray.set(THREE.MathUtils.clamp((whole - 0.16) / 0.5, 0, 1))
+      // each puff takes a little out of the bottle
+      const used = smooth((whole - 0.18) / 0.36)
+      level.value = used ? full + 1 - (depth * 0.13 + 1) * used : 1e6
+      const t = Math.max(0, (whole - 0.4) / 0.6)
+      const away = smooth((t - 0.36) / 0.6)
+      const small = g.userData.openable.narrow
+      peel(0.8 * smooth(t / 0.42) * (1 - smooth((t - 0.44) / 0.36)))
+      card.position.set((small ? 0 : 84) * away, -8 - (small ? 10 : 2) * away, 19.25 + 34 * away + 24 * Math.sin(Math.PI * away))
+      card.rotation.y = Math.PI * away
+      card.scale.setScalar(1 + 0.6 * away)
+    },
+    // the back of the label
+    face: (narrow) => ({
+      object: card,
+      centre: [0, 0, -0.1],
+      right: [-1, 0, 0],
+      up: [0, 1, 0],
+      width: 35,
+      height: 34.4,
+      size: 440,
+      margin: narrow ? [0.2, 1.2, 0.2, 0.9] : [2.05, 0.92, 0.45, 0.72]
+    })
+  }
 
   return tagged(g, 'skills', [0, BACK * 2 * MM, 0])
 }
@@ -984,6 +1274,8 @@ function laptop() {
     })
   }
   g.userData.openable.set(0)
+  const port = [W / 2, 0.1, -D * 0.12] // the headphone socket, in its right side
+  g.userData.port = port
   return tagged(g, 'tools', [0.69, 0.3, 2.1])
 }
 
@@ -994,10 +1286,13 @@ function studentCards() {
     ['ddi', 'Dublin Design Institute', 'QQI Graphic Design', '2022 – 2023', '#8a4a5c', -0.05, 0.05, -0.02],
     ['ncad', 'NCAD', 'CEAD Drawing & Visual Investigation', '2024 – 2025', '#2f6a55', -0.2, -0.14, -0.16]
   ]
+  const placed = []
   cards.forEach(([detail, school, course, years, colour, x, z, turn], i) => {
     const card = new THREE.Group()
     card.add(mesh(box(1.9, 0.016, 1.2, 0.006, 1), paper('#f6f3ee'), 0, 0.008, 0))
-    const print = canvasTexture(640, 404, (ctx, w, h) => {
+    const print = canvasTexture(1920, 1212, (ctx) => {
+      ctx.scale(3, 3) // drawn at 640 by 404, sharp enough to read close up
+      const [w, h] = [640, 404]
       ctx.fillStyle = '#f6f3ee'
       ctx.fillRect(0, 0, w, h)
       ctx.fillStyle = colour
@@ -1010,8 +1305,8 @@ function studentCards() {
       ctx.fillStyle = '#2d241e'
       ctx.font = '700 34px "DM Sans", sans-serif'
       ctx.fillText('Sadhbh Nealon', 212, 166)
-      ctx.font = '500 23px "DM Sans", sans-serif'
-      ctx.fillStyle = '#5a463b'
+      ctx.font = '600 25px "DM Sans", sans-serif'
+      ctx.fillStyle = '#3a2b22'
       const words = course.split(' ')
       let line = ''
       let y = 212
@@ -1033,8 +1328,34 @@ function studentCards() {
     card.add(decal(1.88, 1.18, print, 0.0165, { roughness: 0.45 }))
     card.position.set(x, i * 0.018, z)
     card.rotation.y = turn
+    placed.push({ detail, card, rest: { x, y: i * 0.018, z, turn } })
     g.add(tagged(card, detail, [0.4, 0.03, -0.3]))
   })
+
+  // OPENED: the three side by side, newest first (one above the other on a phone)
+  const ORDER = ['ncad', 'ddi', 'maynooth']
+  g.userData.openable = {
+    lift: 0.5,
+    duration: 900,
+    set(t) {
+      const out = smooth(t)
+      placed.forEach(({ detail, card, rest }) => {
+        const n = ORDER.indexOf(detail) - 1
+        const [x, z] = g.userData.openable.narrow ? [0, n * 1.45] : [n * 2.15, 0]
+        card.position.set(rest.x + (x - rest.x) * out, rest.y + (0.02 - rest.y) * out, rest.z + (z - rest.z) * out)
+        card.rotation.y = rest.turn * (1 - out)
+      })
+    },
+    face: (narrow) => ({
+      object: g,
+      centre: [0, 0.08, 0],
+      right: [1, 0, 0],
+      up: [0, 0, -1],
+      width: narrow ? 1.9 : 6.2,
+      height: narrow ? 4.1 : 1.2,
+      margin: narrow ? [0.3, 0.5, 0.3, 0.9] : [0.4, 0.5, 0.4, 0.6]
+    })
+  }
   g.userData.note = 'study'
   g.userData.anchor = [0, 0.05, 0]
   return g
@@ -1096,37 +1417,56 @@ function lipstick() {
   return g
 }
 
+// The earbuds' jack: its cord at the origin and its pin along +x.
+function headphoneJack(white) {
+  const jack = new THREE.Group()
+  const plug = new THREE.CylinderGeometry(0.075, 0.07, 0.42, 20)
+  plug.rotateZ(Math.PI / 2)
+  jack.add(mesh(plug, white, 0.21, 0, 0))
+  const pin = new THREE.CylinderGeometry(0.03, 0.03, 0.26, 16)
+  pin.rotateZ(Math.PI / 2)
+  jack.add(mesh(pin, metal('#c9c6c2', 0.2), 0.53, 0, 0))
+  return jack
+}
+
 // Wired white earbuds, the cord lying in loose loops.
 function earbuds() {
   const g = new THREE.Group()
   const white = gloss('#f6f5f2', 0.3)
-  const cord = (points) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0.04, z)), false, 'catmullrom', 0.5)
-    const tube = mesh(new THREE.TubeGeometry(curve, 220, 0.034, 8, false), white)
+  const cord = (points, segments) => {
+    const rest = points.map(([x, z]) => new THREE.Vector3(x, 0.04, z))
+    const curve = new THREE.CatmullRomCurve3(rest.map((point) => point.clone()), false, 'catmullrom', 0.5)
+    const tube = mesh(new THREE.BufferGeometry(), white)
+    tube.frustumCulled = false
     g.add(tube)
-    return curve
+    const draw = () => {
+      tube.geometry.dispose()
+      tube.geometry = new THREE.TubeGeometry(curve, segments, 0.034, 8, false)
+    }
+    draw()
+    return { rest, curve, draw }
   }
-  cord([[1.35, 1.0], [0.95, 1.18], [0.25, 0.92], [-0.5, 1.12], [-1.1, 0.62], [-0.92, -0.08], [-0.22, -0.3], [0.48, 0.08], [0.6, 0.66], [0.12, 0.5], [-0.3, -0.6]])
+  const lead = cord([[1.35, 1.0], [0.95, 1.18], [0.25, 0.92], [-0.5, 1.12], [-1.1, 0.62], [-0.92, -0.08], [-0.22, -0.3], [0.48, 0.08], [0.6, 0.66], [0.12, 0.5], [-0.3, -0.6]], 200)
   const left = [[-0.3, -0.6], [-0.66, -0.88], [-0.86, -1.3]]
   const right = [[-0.3, -0.6], [0.08, -0.92], [0.5, -1.12]]
-  cord(left)
-  const rightCurve = cord(right)
+  const leftCord = cord(left, 60)
+  const rightCord = cord(right, 60)
 
   // the volume remote, on the right-hand cord
   const remote = mesh(box(0.15, 0.1, 0.5, 0.05), white)
-  const at = rightCurve.getPoint(0.42)
-  const along = rightCurve.getTangent(0.42)
-  remote.position.set(at.x, 0.06, at.z)
-  remote.rotation.y = Math.atan2(along.x, along.z)
+  const AHEAD = new THREE.Vector3(0, 0, 1)
+  const placeRemote = () => {
+    remote.position.copy(rightCord.curve.getPoint(0.42))
+    remote.position.y += 0.02
+    remote.quaternion.setFromUnitVectors(AHEAD, rightCord.curve.getTangent(0.42))
+  }
+  placeRemote()
   g.add(remote)
 
-  // the jack
-  const plug = new THREE.CylinderGeometry(0.075, 0.07, 0.42, 20)
-  plug.rotateZ(Math.PI / 2)
-  g.add(mesh(plug, white, 1.56, 0.075, 0.98))
-  const pin = new THREE.CylinderGeometry(0.03, 0.03, 0.26, 16)
-  pin.rotateZ(Math.PI / 2)
-  g.add(mesh(pin, metal('#c9c6c2', 0.2), 1.88, 0.075, 0.98))
+  const jack = headphoneJack(white)
+  jack.position.set(1.35, 0.075, 0.98)
+  g.add(jack)
+  const jackRest = jack.position.clone()
 
   // the earbuds, carrying on from the end of each cord
   const bud = (points) => {
@@ -1149,9 +1489,128 @@ function earbuds() {
     b.position.set(x1, 0, z1)
     b.rotation.y = Math.atan2(-dx, -dz)
     g.add(b)
+    return { b, from: b.position.clone(), lying: b.quaternion.clone() }
   }
-  bud(left)
-  bud(right)
+  const buds = [{ ...bud(left), side: -1, cord: leftCord }, { ...bud(right), side: 1, cord: rightCord }]
+
+  const level = new THREE.Object3D() // the bag's own axes, for framing
+
+  // PLUGGED IN, THEN PUT ON: the jack goes over to the laptop's side and clicks in. The camera is the
+  // visitor's head, looking down into the bag, so next the buds lift off the lining, part, and come up past either side of the screen to the ears, drawing the cord up after them.
+  const EAR = 1.45 // half the width of a head, and a little
+  const UPRIGHT = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0))
+  const split = new THREE.Vector3()
+  const splitRest = leftCord.rest[0]
+  const foot = new THREE.Vector3()
+  const PLUG = 0.36 // the share of the time spent plugging in
+  const PIN_WAY = new THREE.Vector3(1, 0, 0)
+  const TURN_IN = new THREE.Quaternion()
+  const NO_TURN = new THREE.Quaternion()
+  const outside = new THREE.Vector3()
+  const slack = new THREE.Vector3()
+  const cordAt = lead.rest.map((point) => point.clone())
+  const loose = lead.rest.length - 5 // from here on the cord is drawn up to the ears
+  const plugIn = (t) => {
+    const { port, out, under } = g.userData.openable
+    const across = smooth(t / 0.78) // over to just outside the port
+    const push = smooth((t - 0.8) / 0.2) // and in
+    outside.copy(port).addScaledVector(out, 0.44 + 0.7 * (1 - push))
+    jack.position.lerpVectors(jackRest, outside, across)
+    jack.position.y += under ? 0 : Math.sin(Math.PI * across) * 0.9
+    TURN_IN.setFromUnitVectors(PIN_WAY, slack.copy(out).negate())
+    jack.quaternion.slerpQuaternions(NO_TURN, TURN_IN, across)
+    // the cord goes with it, lying in an easy wave between the laptop and where the buds are
+    lead.rest.forEach((point, i) => {
+      if (i >= loose) return
+      const along = i / loose
+      slack.lerpVectors(jack.position, lead.rest[loose], along)
+      slack.z += Math.sin(along * Math.PI * 2) * 0.45
+      // held up from the plug on, so it passes in front of whatever lies between, such as the notebook
+      if (under) slack.y = 0.04
+      else slack.y = jack.position.y + ((i === 1 ? 0.95 : 0.65) - jack.position.y) * Math.min(1, along * 6) * across
+      cordAt[i].lerpVectors(point, slack, across)
+    })
+    cordAt[0].copy(jack.position)
+  }
+  const putIn = (whole) => {
+    plugIn(Math.min(1, whole / PLUG))
+    const t = Math.max(0, (whole - PLUG) / (1 - PLUG))
+    const { eye, ears, route, settled } = g.userData.openable
+    const settle = smooth(settled)
+    const float = smooth(t / 0.38)
+    const rise = Math.max(0, (t - 0.3) / 0.7) ** 2.2
+    // where the two cords meet follows on behind
+    split.set(
+      THREE.MathUtils.lerp(splitRest.x, eye.x, float),
+      splitRest.y + float * 0.25 + rise * (eye.y * 0.6),
+      THREE.MathUtils.lerp(splitRest.z, eye.z + 0.9, float)
+    )
+    const { rest, curve, draw } = lead
+    rest.forEach((point, i) => {
+      const along = Math.max(0, (i - loose) / (rest.length - 1 - loose))
+      foot.lerpVectors(rest[loose], split, along ** 1.4)
+      if (i > loose) curve.points[i].lerpVectors(point, foot, float)
+      else curve.points[i].copy(cordAt[i])
+      if (i && settle) curve.points[i].lerp(route[i], settle)
+    })
+    if (settle) split.copy(curve.points[rest.length - 1])
+    draw()
+    buds.forEach(({ b, from, lying, side, cord: { curve: own, draw: redraw } }) => {
+      b.position.set(
+        THREE.MathUtils.lerp(from.x, eye.x + side * (0.75 + (EAR - 0.75) * rise), float),
+        from.y + float * 0.8 + rise * (eye.y + 0.6),
+        THREE.MathUtils.lerp(from.z, eye.z, float)
+      )
+      if (settle) b.position.lerp(foot.set(ears.x + side * EAR, ears.y + 1, ears.z), settle)
+      b.quaternion.slerpQuaternions(lying, UPRIGHT, float * 0.35 + 0.65 * smooth((t - 0.3) / 0.4))
+      b.updateMatrix()
+      const [start, middle, end] = own.points
+      start.copy(split)
+      end.set(0, 0.04, 0).applyMatrix4(b.matrix)
+      const own1 = (side < 0 ? leftCord : rightCord).rest[1]
+      foot.lerpVectors(start, end, 0.45)
+      foot.x += side * 0.12
+      foot.z += 0.35
+      middle.lerpVectors(own1, foot, float)
+      redraw()
+    })
+    placeRemote()
+  }
+
+  const bounds = new THREE.Box3().setFromObject(g)
+  const middle = bounds.getCenter(new THREE.Vector3())
+  const size = bounds.getSize(new THREE.Vector3())
+  g.userData.openable = {
+    lift: 0,
+    duration: 5000,
+    wearable: true, // once in, they stay in until the music is put away
+    plugsInto: 'laptop',
+    // from here: the camera, the laptop's socket and the way out of it, and what to keep in view, all
+    // measured as they're picked up, as things may have been moved
+    eye: new THREE.Vector3(0, 9, 0),
+    port: new THREE.Vector3(-3, 0.1, 0),
+    out: new THREE.Vector3(1, 0, 0),
+    view: null,
+    // while they're worn and the whole bag is in view: the way the cord lies, from the laptop out to the
+    // visitor, where the visitor's ears are, and how far it has settled into that, 0 to 1
+    route: lead.rest.map((point) => point.clone()),
+    ears: new THREE.Vector3(0, 20, 0),
+    settled: 0,
+    under: false, // coming off, the cord slides back along the lining, behind what's lying there
+    set: putIn,
+    face: (narrow) => {
+      const { view } = g.userData.openable
+      return {
+        object: view ? level : g,
+        centre: view ? view.centre : [middle.x, 0, middle.z],
+        right: [1, 0, 0],
+        up: [0, 0, -1],
+        width: view ? view.width : size.x,
+        height: view ? view.height : size.z,
+        margin: narrow ? [0.3, 0.6, 0.3, 1.6] : [0.8, 0.5, 0.8, 0.8]
+      }
+    }
+  }
   g.scale.setScalar(1.25)
   return tagged(g, 'music', [0, 0.1, 0])
 }
@@ -1237,7 +1696,11 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
   function applyLayout(name) {
     if (name === layoutName) return
     layoutName = name
-    const layout = LAYOUTS[name]
+    layOut()
+  }
+  // everything where it belongs
+  function layOut() {
+    const layout = LAYOUTS[layoutName]
     items.forEach((item) => {
       const [x, z, turn] = layout[item.name]
       item.root.position.set(x, 0, z)
@@ -1290,6 +1753,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
   function closeUp(item) {
     // measured with the thing fully open, then put back as it was
     const { y } = item.root.position
+    item.openable.narrow = narrow()
     item.root.position.y = item.openable.lift
     item.openable.set(1)
     const { topLeft, topRight, bottomLeft, centre } = faceCorners(item)
@@ -1317,6 +1781,102 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     }
   }
 
+  const socketOf = (item) => {
+    const laptop = items.find((one) => one.name === item.openable.plugsInto).root.children[0]
+    laptop.updateWorldMatrix(true, false)
+    // a point so far out of the socket, up from it, and along the laptop's side
+    return (out, up = 0, along = 0) => {
+      const [x, y, z] = laptop.userData.port
+      return laptop.localToWorld(new THREE.Vector3(x + out, y + up, z + along))
+    }
+  }
+
+  function measurePort(item) {
+    const { port, out } = item.openable
+    const object = item.root.children[0]
+    const at = socketOf(item)
+    object.updateWorldMatrix(true, false)
+    port.copy(object.worldToLocal(at(0)))
+    out.copy(object.worldToLocal(at(1))).sub(port).normalize()
+  }
+
+  let lay = '' // what the cord was last laid out for
+  function measureCord(item) {
+    // as they lie in the bag, whatever they're in the middle of
+    item.openable.settled = 0
+    item.openable.under = false
+    item.openable.set(0)
+    lay = '' // it'll need laying out afresh, even if nothing has moved since last time
+    // with both lying flat: either may be lifted a little under the pointer
+    const roots = [item, items.find((one) => one.name === item.openable.plugsInto)].map((one) => one.root)
+    const lifted = roots.map((root) => root.position.y)
+    roots.forEach((root) => { root.position.y = 0 })
+    measurePort(item)
+    const socket = socketOf(item)(0)
+    const view = new THREE.Box3().setFromObject(item.root.children[0]).expandByPoint(socket.clone().addScalar(-1.3)).expandByPoint(socket.clone().addScalar(1.3))
+    const centre = view.getCenter(new THREE.Vector3())
+    const extent = view.getSize(new THREE.Vector3())
+    roots.forEach((root, n) => { root.position.y = lifted[n] })
+    item.openable.view = { centre: [centre.x, 0, centre.z], width: extent.x, height: extent.z }
+    item.openable.set(item.open)
+  }
+
+  // THE CORD WHILE THEY'RE WORN: out of the laptop, over the lining and off the near edge of the
+  // picture, then up to the visitor. It follows the laptop if that's moved.
+  const homeView = new THREE.PerspectiveCamera()
+  function measureRoute(item) {
+    const { route, ears } = item.openable
+    const object = item.root.children[0]
+    measurePort(item)
+    const at = socketOf(item)
+    homeView.copy(camera, false)
+    homeView.position.copy(home.position)
+    homeView.quaternion.copy(home.quaternion)
+    homeView.updateMatrixWorld()
+    const near = new THREE.Vector3(0, -1.12, 0.5).unproject(homeView).sub(home.position)
+    const edge = home.position.z - near.z * home.position.y / near.y
+    const FLAT = 0.05
+    const points = [at(0.55), at(0.85, 0, 0.04), at(1.12, 0, 0.42), at(1.1, 0, 1.05)]
+    points.slice(1).forEach((point) => { point.y = FLAT })
+    const last = points[3]
+    const goal = new THREE.Vector3(last.x - 0.5, FLAT, Math.max(edge, last.z + 1))
+    goal.lerpVectors(last, goal, 4 / 3) // the last stretch is out of sight
+    for (let i = 1; i <= 4; i++) {
+      const along = i / 4
+      const point = last.clone().lerp(goal, along)
+      point.x += Math.sin(along * Math.PI * 2) * -0.22
+      points.push(point)
+    }
+    points.push(new THREE.Vector3(goal.x, home.position.y * 0.5, goal.z + 1.5))
+    points.push(new THREE.Vector3(home.position.x, home.position.y, goal.z + 1.5))
+    points.unshift(at(0.44))
+    points.forEach((point, i) => route[i].copy(object.worldToLocal(point)))
+    ears.copy(object.worldToLocal(home.position.clone()))
+  }
+
+  function followLaptop(item, dt) {
+    const { openable } = item
+    if (item.worn) openable.settled = Math.min(1, openable.settled + dt)
+    else openable.settled = Math.min(openable.settled, Math.max(0, (item.open - 0.45) / 0.55))
+    if (!openable.settled) return
+    const other = items.find((one) => one.name === openable.plugsInto)
+    const now = [other.root.position, item.root.position, home.position].flatMap((at) => at.toArray()).concat(openable.settled, item.open, camera.aspect).map((n) => n.toFixed(4)).join()
+    if (now === lay) return
+    lay = now
+    measureRoute(item)
+    openable.set(item.open)
+  }
+
+  function leaveFocus({ settle = true } = {}) {
+    if (!focus) return
+    if (focus.openable.wearable) {
+      // the earbuds stay in, and the cord stays plugged in
+      focus.worn = true
+      focus.openable.settled = settle ? 1 : 0
+    } else focus.openTarget = 0
+    focus = null
+  }
+
   function flyTo(goal, duration) {
     if (!duration) {
       flight = null
@@ -1342,7 +1902,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     const rect = renderer.domElement.getBoundingClientRect()
     pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1)
     raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObjects(items.map((item) => item.root), true)
+    const hits = raycaster.intersectObjects(items.filter((item) => !item.worn).map((item) => item.root), true)
     if (!hits.length) return null
     let object = hits[0].object
     let detail = null
@@ -1442,15 +2002,18 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
   const sheetCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   let dark = 0
   let lit = null
+  let dimmed = false // everything dark, with nothing picked out
 
   function draw(dt) {
-    if (focus) lit = focus
-    dark = THREE.MathUtils.clamp(dark + (focus ? dt / 0.9 : -dt / 0.6), 0, 1)
+    // what's plugged in to the open thing, or what it plugs in to, stays lit with it
+    if (focus) lit = items.filter((item) => item === focus || item.name === focus.openable.plugsInto || (item.worn && item.openable.plugsInto === focus.name))
+    else if (dimmed) lit = []
+    dark = THREE.MathUtils.clamp(dark + (focus || dimmed ? dt / 0.9 : -dt / 0.6), 0, 1)
     renderer.render(scene, camera)
     if (!dark || !lit) return
-    sheet.material.opacity = smooth(dark) * DARK
+    sheet.material.opacity = smooth(dark) * (lit.length ? DARK : 1)
     const { background } = scene
-    const others = [floor, ...items.filter((item) => item !== lit).map((item) => item.root)]
+    const others = [floor, ...items.filter((item) => !lit.includes(item)).map((item) => item.root)]
     renderer.autoClear = false
     renderer.shadowMap.autoUpdate = false
     renderer.render(sheetScene, sheetCamera)
@@ -1491,6 +2054,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       const opened = item.openable ? smooth(item.open / 0.5) * item.openable.lift : 0
       item.root.position.y = Math.max(item.lift, opened) + item.drop * 6
     })
+    items.forEach((item) => { if (item.openable?.wearable) followLaptop(item, dt) })
     if (flight) {
       flight.elapsed += dt * 1000
       const t = smooth(flight.elapsed / flight.duration)
@@ -1509,7 +2073,8 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       const [x, y] = screenPoint(corners.topLeft)
       const [x2] = screenPoint(corners.topRight)
       const [, y2] = screenPoint(corners.bottomLeft)
-      onFace?.({ x, y, width: x2 - x, height: y2 - y, narrow: narrow(), ready: !flight && focus.open === 1 })
+      const { size } = focus.openable.face(narrow())
+      onFace?.({ x, y, width: x2 - x, height: y2 - y, size, narrow: narrow(), ready: !flight && focus.open === 1 })
     }
     draw(dt)
 
@@ -1529,12 +2094,15 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       if (next === active) return
       active = next
       if (!active) {
-        // left the bag: everything shuts, and the camera is back where it started
+        // left the bag: everything shuts and goes back to its place, and the camera is where it started
+        drag = null
+        layOut()
         focus = null
+        dimmed = false
         dark = 0
         flyTo(home, 0)
         items.forEach((item) => {
-          if (!item.openable) return
+          if (!item.openable || item.worn) return // the music plays on, so the earbuds stay in
           item.open = item.openTarget = 0
           item.openable.set(0)
         })
@@ -1573,17 +2141,51 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     open(name, { calm = false } = {}) {
       const item = items.find((one) => one.name === name)
       if (!item?.openable) return false
-      items.forEach((one) => { one.openTarget = one === item ? 1 : 0 })
+      if (focus !== item) leaveFocus()
+      dimmed = false
+      item.openTarget = 1
       item.liftTarget = 0
       focus = item
-      flyTo(closeUp(item), calm ? 0 : item.openable.duration * 0.85)
+      if (item.openable.plugsInto) measureCord(item)
+      const goal = closeUp(item)
+      if (item.openable.eye) {
+        const object = item.root.children[0]
+        object.updateWorldMatrix(true, false)
+        item.openable.eye.copy(object.worldToLocal(goal.position.clone()))
+      }
+      flyTo(goal, calm ? 0 : Math.min(1600, item.openable.duration * 0.85))
       return true
     },
     close({ calm = false } = {}) {
-      if (!focus) return
-      focus.openTarget = 0
-      focus = null
+      if (!focus && !dimmed) return
+      dimmed = false
+      leaveFocus({ settle: calm })
       flyTo(home, calm ? 0 : 1000)
+    },
+    // The whole bag goes dark, behind something that isn't in it: the business card.
+    dim() {
+      leaveFocus()
+      dimmed = true
+      flyTo(home, 0)
+    },
+    // how far a thing has got with opening, 0 to 1
+    progress: (name) => items.find((one) => one.name === name)?.open ?? 1,
+    // The music's been put away: they come out of the ears, unplug, and go back where they were.
+    // With atOnce they're simply back.
+    putBack(name, { atOnce = false } = {}) {
+      const item = items.find((one) => one.name === name)
+      if (!item?.worn) return
+      if (atOnce) {
+        item.worn = false
+        item.open = item.openTarget = item.openable.settled = 0
+        item.openable.set(0)
+        return
+      }
+      measureRoute(item)
+      item.openable.eye.copy(item.openable.ears)
+      item.openable.under = true
+      item.worn = false
+      item.openTarget = 0
     },
     dropIn() {
       dropStart = performance.now()

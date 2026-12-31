@@ -37,6 +37,51 @@ if (viewport && walkthrough) {
   keyLight.position.set(-5, 12, 7)
   scene.add(keyLight)
 
+  // THE GALLERY WINDOWS: clear glass, seen through from both sides. A faint cool tint, a soft sheen
+  // across each pane, and the sky reflected in it, more so at a glance along the street.
+  const windowGlass = new THREE.ShaderMaterial({
+    name: 'Window glass',
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    uniforms: { sky: { value: null }, hasSky: { value: 0 } },
+    vertexShader: `
+      varying vec3 at;
+      varying vec3 facing;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        at = world.xyz;
+        facing = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: `
+      uniform sampler2D sky;
+      uniform float hasSky;
+      varying vec3 at;
+      varying vec3 facing;
+      void main() {
+        vec3 look = normalize(at - cameraPosition);
+        // the panes stand along the street; its side is +x
+        vec3 n = vec3(sign(cameraPosition.x - at.x), 0.0, 0.0);
+        float outside = step(0.0, cameraPosition.x - at.x);
+        float glance = pow(1.0 - clamp(dot(-look, n), 0.0, 1.0), 3.0);
+        vec3 r = reflect(look, n);
+        vec2 uv = vec2(atan(r.z, r.x) * 0.15915494 + 0.5, asin(clamp(r.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+        vec3 reflected = mix(vec3(0.75, 0.82, 0.88), min(texture2D(sky, uv).rgb, vec3(1.6)), hasSky);
+        // broad diagonal bands of light, the way a shop window shows it is there
+        float d = at.y * 0.9 + at.z;
+        float sheen = smoothstep(0.15, 0.5, sin(d * 3.1)) * 0.55 + smoothstep(0.75, 0.95, sin(d * 3.1 + 2.3)) * 0.45;
+        float mirror = mix(0.05, 0.06, outside) + glance * mix(0.22, 0.20, outside) + sheen * mix(0.08, 0.13, outside);
+        // from the street the room is dimmer than the day, so the glass has more body
+        float tint = mix(0.06, 0.24, outside);
+        vec3 body = mix(vec3(0.42, 0.56, 0.58), vec3(0.045, 0.075, 0.085), outside);
+        float alpha = clamp(mirror + tint, 0.0, 0.7);
+        gl_FragColor = vec4((reflected * mirror + body * tint) / (mirror + tint), alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  })
+
   const pmremGenerator = new THREE.PMREMGenerator(renderer)
   pmremGenerator.compileEquirectangularShader()
   new HDRLoader().load(
@@ -46,7 +91,9 @@ if (viewport && walkthrough) {
       exteriorSky = hdrTexture
       scene.environment = pmremGenerator.fromEquirectangular(hdrTexture).texture
       scene.environmentIntensity = 0.28
-      if (routeStage !== 'inside') scene.background = exteriorSky
+      windowGlass.uniforms.sky.value = hdrTexture
+      windowGlass.uniforms.hasSky.value = 1
+      scene.background = exteriorSky // the gallery is walled in, so inside it only shows through the windows
       pmremGenerator.dispose()
       // the street pictures in the section strip were taken without the sky
       if (thumbnailsRendered) renderThumbnails()
@@ -680,7 +727,7 @@ if (viewport && walkthrough) {
     sections.forEach((stop) => {
       camera.position.copy(stop.position)
       camera.rotation.set(stop.pitch ?? 0, stop.yaw ?? 0, 0)
-      scene.background = stop.zone === 'inside' ? interiorBackground : exteriorSky
+      scene.background = exteriorSky
       renderer.render(scene, camera)
       stop.button.querySelector('img').src = renderer.domElement.toDataURL('image/jpeg', 0.78)
     })
@@ -965,6 +1012,7 @@ if (viewport && walkthrough) {
               : textureWalkway(object.material)
           }
         }
+        if (/^Realistic glass 2/.test(object.material?.name)) object.material = windowGlass
         walkableMeshes.push(object)
         object.castShadow = true
         object.receiveShadow = true
@@ -1035,6 +1083,8 @@ if (viewport && walkthrough) {
         enterButton.disabled = false
         enterButton.textContent = 'Enter exhibition'
       }
+      // in the Comh window the visitor has already pressed Enter
+      if (document.documentElement.classList.contains('is-walk')) enterWalkthrough()
     },
     (event) => {
       if (event.total) setStatus(`Loading exhibition ${Math.round((event.loaded / event.total) * 100)}%`)
@@ -1054,8 +1104,7 @@ if (viewport && walkthrough) {
     if (mixer) mixer.update(delta)
 
     if (isWalking && modelLoaded) {
-      const currentBackground = routeStage === 'inside' ? interiorBackground : exteriorSky
-      if (scene.background !== currentBackground) scene.background = currentBackground
+      if (scene.background !== exteriorSky) scene.background = exteriorSky
       if (movementProgress < 1) {
         movementProgress = Math.min(movementProgress + delta / movementDuration, 1)
         const easedProgress = movementProgress * movementProgress * (3 - 2 * movementProgress)

@@ -336,6 +336,26 @@
   border-color:rgba(244,231,220,.6);
 }
 
+/* set like Autoplay under the name on the landing page */
+.bag-autoplay{
+  order:2;
+  display:inline-flex;
+  align-items:center;
+  gap:.5em;
+  margin-left:.5rem;
+  padding:.65em .9em;
+  border:0;
+  border-radius:99px;
+  background:transparent;
+  color:rgba(244,231,220,.8);
+  font:400 .95rem/1 'DM Sans', system-ui, sans-serif;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.bag-autoplay svg{ width:.95em; height:.95em; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+.bag-autoplay:hover,
+.bag-autoplay:focus-visible{ background:rgba(255,255,255,.1); color:#f4e7dc; }
+
 .bag-rummage__line2[hidden],
 .bag-rummage[hidden]{
   display:none;
@@ -663,6 +683,58 @@
   .bag-prints img{ transition:none; }
 }
 
+/* STEPPER: on to the next thing in the bag, while one is open */
+.bag-stepper{
+  position:fixed;
+  left:50%;
+  bottom:max(18px, env(safe-area-inset-bottom));
+  z-index:4501;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px;
+  border-radius:99px;
+  background:rgba(20,13,10,.72);
+  color:#f3efe8;
+  font:500 13px/1 'DM Sans', system-ui, sans-serif;
+  font-variant-numeric:tabular-nums;
+  transform:translateX(-50%);
+}
+.bag-stepper[hidden]{ display:none; }
+/* while things are being browsed, the one × is in the corner of the screen */
+.bag-away{
+  position:fixed;
+  top:max(18px, env(safe-area-inset-top));
+  right:18px;
+  z-index:4501;
+  width:48px;
+  height:48px;
+  border:0;
+  border-radius:50%;
+  background:rgba(20,13,10,.72);
+  color:#f3efe8;
+  font:400 28px/1 'DM Sans', system-ui, sans-serif;
+  cursor:pointer;
+}
+.bag-away:hover,
+.bag-away:focus-visible{ background:rgba(90,72,62,.9); }
+.bag-stepper[hidden] + .bag-away{ display:none; }
+body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
+.bag-stepper span{ min-width:3.2em; text-align:center; }
+.bag-stepper button{
+  width:40px;
+  height:40px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:17px;
+  cursor:pointer;
+}
+.bag-stepper button:hover,
+.bag-stepper button:focus-visible{ background:rgba(255,255,255,.16); }
+
 /* INSIDE A THING: the notebook and the laptop open in the 3D scene, and the note is laid over
    the page or the screen (bagAbout.js placeOnFace), so it has no paper of its own. */
 
@@ -674,6 +746,9 @@
   backdrop-filter:none;
   opacity:1;
 }
+
+/* the business card, among the other things: the bag itself goes dark (bagFloor3d.js dim) */
+.bag-note-layer.is-plain{ background:none; backdrop-filter:none; }
 
 .bag-note-layer.is-inside[hidden]{ display:none; }
 
@@ -700,6 +775,51 @@
   transition:opacity .45s ease;
 }
 
+/* cap, bottle and student cards: read on the thing itself, so no paper of their own */
+
+/* inside the cap, printed on the lining */
+.is-inside .bag-note[data-material='ripstop']{
+  padding:4px 10px 0;
+  overflow:visible;
+  font-size:13.5px;
+  line-height:1.36;
+}
+.is-inside .bag-note[data-material='ripstop'] .bag-note__title{ margin:0 0 .2rem; font-size:2.4rem; }
+.is-inside .bag-note[data-material='ripstop'] ul{ margin:.15rem 0 .7rem; }
+
+/* on the back of the bottle's label */
+.is-inside .bag-note[data-material='box']{
+  --ink:#170b02; --muted:#170b02; --accent:#170b02;
+  min-height:0;
+  padding:0;
+  border:0;
+  outline:0;
+  overflow:visible;
+  text-shadow:none;
+}
+.is-inside .bag-note[data-material='box'] .bag-note__title,
+.is-inside .bag-note[data-material='box'] .bag-note__body{ font-family:'Source Serif 4', Georgia, serif; }
+.is-inside .bag-note[data-material='box'] .bag-note__title{ margin:30px 0 0; font-size:60px; font-weight:400; font-optical-sizing:none; letter-spacing:0; }
+.is-inside .bag-box__tag{ margin:0 !important; font-size:22px; font-style:italic; line-height:1.3; }
+.is-inside .bag-box__notes{ display:block; margin:0; padding:0; }
+.is-inside .bag-box__notes div::before{
+  content:'';
+  display:block;
+  width:180px;
+  height:1px;
+  margin:14px auto 13px;
+  background:currentColor;
+  opacity:.5;
+}
+.is-inside .bag-box__notes dt{ font-size:13px; font-weight:600; letter-spacing:.3em; text-indent:.3em; line-height:1.3; text-transform:uppercase; }
+.is-inside .bag-box__notes dd{ max-width:none; margin:5px 0 0; font-size:18px; line-height:1.25; white-space:nowrap; }
+.is-inside .bag-box__notes i{ font-style:normal; font-weight:600; }
+.is-inside .bag-box__maker{ display:none; }
+
+/* the cards say it themselves; the words stay for screen readers */
+.is-inside .bag-note[data-material='card']{ overflow:hidden; }
+.is-inside .bag-note[data-material='card'] > *{ opacity:0; }
+
 /* everything that isn't the thing steps back */
 .bag-floor__header,
 .bag-now-playing{ transition:opacity .4s ease; }
@@ -714,7 +834,7 @@
 
 /* on a phone the player would sit on top of the page */
 @media (max-width:760px){
-  .bag-inside-thing .bag-now-playing{ opacity:0; }
+  .bag-inside-thing:not(.bag-listening) .bag-now-playing{ opacity:0; }
 }
 
 /* the dark carries on past the edge of the floor, over the rest of the screen */
@@ -1045,28 +1165,36 @@
   text-transform:uppercase;
 }
 
-/* card holder: the business card inside it. A printed card on warm ivory stock, in a business
-   card's proportions: who on the left, how to get in touch on the right. */
+/* card holder: the business card inside it. White stock with rounded corners and a fine printed frame:
+   who on the left, a rule, then how to get in touch. Sized in em, 37 to the card's width. */
 .bag-note[data-material='business']{
-  --ink:#221d19; --muted:#6f655c; --accent:#221d19;
+  --ink:#2a2622; --muted:#2a2622; --accent:#2a2622;
   width:min(37rem, 100%);
-  aspect-ratio:1.85;
-  padding:0 2.75rem;
-  /* the paper's tooth, only just there */
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 .5 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)' opacity='.3'/%3E%3C/svg%3E"),
-    linear-gradient(165deg, #faf5ea, #f4eddf);
-  border:1px solid #ddd2bf;
-  border-radius:3px;
+  aspect-ratio:1.777;
+  padding:5.1em 2.2em 0 3.2em;
+  font-size:1rem;
+  /* bright white stock: the paper photograph shows through only as the faintest grain */
+  background:linear-gradient(rgba(255,255,255,.86), rgba(255,255,255,.86)), #fff url("/contact/paper.webp") center / cover;
+  border:0;
+  border-radius:1em;
   /* a lit top edge, the card's thickness, then the shadow it throws */
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.7), 0 1px 1px rgba(40,25,12,.25), 0 14px 32px rgba(20,10,4,.3);
+  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(30,30,34,.1), 0 1px 1px rgba(30,25,20,.3), 0 14px 32px rgba(20,10,4,.32);
   display:grid;
   grid-template-columns:1fr auto;
-  grid-template-rows:auto auto auto;
-  align-content:center;
-  column-gap:2rem;
+  grid-template-rows:auto auto auto 1fr;
+  align-content:start;
   text-align:left;
   transform:translateY(12px) scale(.97);
+}
+
+/* the printed frame */
+.bag-note[data-material='business']::before{
+  content:'';
+  position:absolute;
+  inset:.9em;
+  border:1px solid rgba(42,38,34,.24);
+  border-radius:.75em;
+  pointer-events:none;
 }
 
 .bag-note-layer.is-open .bag-note[data-material='business']{
@@ -1078,9 +1206,15 @@
 }
 
 .bag-note[data-material='business'] .bag-note__close{
-  top:.6rem;
-  right:.6rem;
-  font-size:1.25rem;
+  top:1.6em;
+  right:1.6em;
+  z-index:1;
+  width:2.2em;
+  height:2.2em;
+  padding:0;
+  font-size:1em;
+  color:transparent !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%232a2622' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / 1.5em no-repeat;
 }
 
 .bag-note[data-material='business'] .bag-note__title,
@@ -1093,51 +1227,73 @@
   margin:0;
   font-family:'Instrument Serif', Georgia, serif;
   font-weight:400;
-  font-size:2.35rem;
-  letter-spacing:0;
+  font-size:2.75em;
+  letter-spacing:-.015em;
   line-height:1;
   white-space:nowrap;
 }
 
 .bag-note[data-material='business'] .bag-note__sub{
-  margin:.6rem 0 0;
-  font-size:.7rem;
+  margin:.75em 0 0;
+  font-size:.8em;
   font-weight:500;
-  letter-spacing:.16em;
+  letter-spacing:.17em;
+  line-height:1.3;
   text-transform:uppercase;
+  white-space:nowrap;
 }
 
 /* the lines inside take their own places on the card */
 .bag-note[data-material='business'] .bag-note__body{
   display:contents;
+  font-size:1em;
 }
 
 .bag-note[data-material='business'] .bag-card__where{
-  margin:.5rem 0 0;
-  font-size:.8rem;
-  color:var(--muted);
+  margin:.8em 0 0;
+  font-family:'Libre Baskerville', Baskerville, Georgia, serif;
+  font-style:italic;
+  font-size:.78em;
+  line-height:1.6;
+  color:var(--ink);
 }
 
 .bag-note[data-material='business'] .bag-card__details{
   grid-column:2;
-  grid-row:1 / 4;
-  align-self:center;
+  grid-row:3 / 5;
+  align-self:start;
   display:grid;
-  gap:.6rem;
-  margin:0;
-  padding:0;
+  gap:.95em;
+  margin:-.35em 0 0;
+  padding:.85em 0 .85em 1.75em;
+  border-left:1px solid rgba(42,38,34,.38);
   list-style:none;
-  font-size:.86rem;
-  line-height:1.4;
+  font-size:.92em;
+  line-height:1.3;
 }
 
 .bag-card__details a{
+  display:flex;
+  align-items:center;
+  gap:1.05em;
   color:inherit;
   text-decoration:none;
+  white-space:nowrap;
 }
 
-.bag-card__details a:hover,
-.bag-card__details a:focus-visible{
+.bag-card__details svg{
+  flex:none;
+  width:1.3em;
+  height:1.3em;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.bag-card__details a:hover span,
+.bag-card__details a:focus-visible span{
   text-decoration:underline;
   text-decoration-thickness:1px;
   text-underline-offset:.25em;
@@ -1146,30 +1302,44 @@
 /* too narrow for two columns: still a card, with the details under the name */
 @media (max-width: 620px){
   .bag-note[data-material='business']{
-    width:min(22rem, 100%);
-    aspect-ratio:1.5;
-    padding:0 1.6rem;
+    width:min(19.5rem, 100%);
+    aspect-ratio:1.4;
+    padding:1.65em 1.5em 0;
     grid-template-columns:1fr;
-    grid-template-rows:none;
   }
-
-  .bag-note[data-material='business'] .bag-note__title{ font-size:1.9rem; }
-  .bag-note[data-material='business'] .bag-note__sub{ margin-top:.45rem; font-size:.66rem; }
-  .bag-note[data-material='business'] .bag-card__where{ margin-top:.3rem; }
-
+  .bag-note[data-material='business']::before{ inset:.55em; border-radius:.55em; }
+  .bag-note[data-material='business'] .bag-note__close{ top:.65em; right:.65em; }
+  .bag-note[data-material='business'] .bag-note__title{ font-size:1.95em; }
+  .bag-note[data-material='business'] .bag-note__sub{ margin-top:.5em; font-size:.66em; }
+  .bag-note[data-material='business'] .bag-card__where{ margin-top:.45em; font-size:.66em; }
   .bag-note[data-material='business'] .bag-card__details{
     grid-column:1;
-    grid-row:auto;
-    gap:.3rem;
-    margin-top:1.1rem;
+    grid-row:4;
+    align-self:end;
+    justify-self:end;
+    gap:.5em;
+    margin:0 0 1.75em;
+    padding:0;
+    border:0;
+    font-size:.82em;
   }
+  .bag-card__details a{ gap:.7em; }
 }
 
-@media (max-width: 360px){
-  .bag-note[data-material='business']{
-    aspect-ratio:auto;
-    padding:1.6rem 1.4rem;
-  }
+/* on the landing page the card turns into view (bagAbout.js turnIn), a little larger on a big screen */
+.bag-note-layer.is-turning{ overflow:hidden; }
+/* with the card up, the page's own words go, so there is only the card and the bag */
+body:has(.bag-note-layer.is-turning) :is(.name-tag, .design-toggle, .charm-prompt, .bag-menu){
+  opacity:0 !important;
+  transition:opacity .3s ease;
+}
+.bag-note-layer.is-turning .bag-note[data-material='business']{
+  overflow:visible;
+  transition:none;
+  transform:none;
+}
+@media (min-width:1400px) and (min-height:800px){
+  .bag-note-layer.is-turning .bag-note[data-material='business']{ width:42rem; font-size:1.135rem; }
 }
 
 /* student cards: the printed card, with its school's colour band */

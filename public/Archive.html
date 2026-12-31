@@ -178,7 +178,7 @@ body{
 }
 .cover-card.is-whole img{
     object-fit:contain;
-    padding:9%;
+    padding:16%;
 }
 
 .flow-foot{
@@ -356,7 +356,13 @@ const projects = [
 {
     title:"Garden Party",
     image:"./garden-party.jpg",
-    description:"Poster series and promotional graphics."
+    description:"Champitet promo poster"
+},
+
+{
+    title:"Polar Grid",
+    image:"./polar-grid.jpg?v=2",
+    description:"Technical Data Sheet"
 },
 
 {
@@ -369,7 +375,6 @@ const projects = [
 ];
 
 let current = 0;
-const stillOnly = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 const flow =
 document.getElementById("coverflow");
@@ -499,7 +504,7 @@ function renderFlow(){
         const film = card.querySelector("video");
         if(film){
             if(!active) film.pause();
-            else if(!stillOnly) film.play().catch(() => {});
+            else film.play().catch(() => {});
         }
         card.style.transform = `translateX(calc(-50% + ${offset} * var(--card) * .95)) scale(${active ? 1 : .86})`;
         card.style.opacity = active ? "1" : side === 1 ? ".5" : "0";
@@ -513,8 +518,7 @@ function renderFlow(){
     showPlayState();
 }
 
-/* PLAY / PAUSE, for the animated pieces. With animations turned off on the visitor's
-   computer nothing starts by itself, but they can still press play. */
+/* PLAY / PAUSE, for the animated pieces: each starts by itself as it reaches the middle, and can be paused. */
 const playBtn = document.getElementById("playBtn");
 const currentFilm = () => cards[current].querySelector("video");
 
@@ -548,6 +552,32 @@ document.getElementById("nextBtn").addEventListener("click", () => {
 });
 
 renderFlow();
+
+/* OPENED FROM ITS CHARM, in the window beside the bag: the page drifts down to the carousel and the reel
+   starts by itself, even with animations turned off, as the visitor has just asked to see it. Touching the
+   page stops the drift, and so does autoplay, which has its own way through (src/tour.js). */
+if(document.documentElement.classList.contains("is-embedded")){
+    let raf = 0;
+    const page = document.scrollingElement;
+    const foot = document.querySelector(".flow-foot");
+    const start = setTimeout(() => {
+        currentFilm()?.play().catch(() => {});
+        const from = page.scrollTop;
+        const room = page.scrollHeight - page.clientHeight;
+        const to = Math.min(room, Math.max(0, foot.getBoundingClientRect().bottom + from + 24 - page.clientHeight));
+        if(to <= from) return;
+        const started = performance.now();
+        const step = (now) => {
+            const t = Math.min(1, Math.max(0, (now - started) / 1100));
+            page.scrollTop = from + (to - from) * t * t * (3 - 2 * t);
+            if(t < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+    }, 900);
+    const stop = () => { clearTimeout(start); cancelAnimationFrame(raf); };
+    for(const type of ["wheel", "touchstart", "pointerdown", "keydown"]) addEventListener(type, stop, { passive:true, once:true });
+    document.addEventListener("autoplay", stop, { once:true });
+}
 
 </script>
 

@@ -344,20 +344,6 @@ body.design-mode .name-link {
   }
 }
 
-.page-fade{
-  position:fixed;
-  inset:0;
-  z-index:9000;
-  background:#f3f0ea;
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .5s ease;
-}
-
-.page-fade.is-on{
-  opacity:1;
-}
-
 .design-toggle{
   position:fixed;
   top:30px;
@@ -1204,6 +1190,23 @@ body.bag-story-inside .name-tag{
 }
 .project-panel__enter:hover,
 .project-panel__enter:focus-visible{ background:#000; }
+
+/* inside the exhibition: it fills the window, with only the close button over it */
+.project-panel.is-walking :is(.project-panel__sheet, .project-panel__frame){ background:#e4e0d8; }
+.project-panel.is-walking .project-panel__head{
+  position:absolute;
+  inset:0 0 auto;
+  z-index:2;
+  pointer-events:none;
+}
+.project-panel.is-walking .project-panel__titles{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.project-panel.is-walking .project-panel__close{
+  margin-left:auto;
+  background:rgba(243,240,234,.88);
+  color:#22201c;
+  pointer-events:auto;
+}
+.project-panel.is-walking .project-panel__close:is(:hover, :focus-visible){ background:#fff; }
 
 /* autoplay's walk through Comh, over the project's own page */
 .project-panel__walk{ position:absolute; inset:0; z-index:1; background:#e4e0d8; }

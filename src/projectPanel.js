@@ -30,7 +30,7 @@ function embedSrc(href) {
 
 const OPEN_TIME = 520
 
-export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick, onTouch } = {}) {
+export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
   const root = document.createElement('div')
   root.className = 'project-panel'
   root.hidden = true
@@ -111,9 +111,24 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     frame = next
   }
 
+  // ENTER EXHIBITION: the walk-through takes over the whole window, with only the close button over it
+  let walking = false
+  function enterExhibition() {
+    if (current === null || !PROJECTS[current].exhibition) return
+    walking = true
+    root.classList.add('is-walking', 'is-loading')
+    exhibition.hidden = true
+    frame.hidden = false
+    loadFrame(embedSrc(PROJECTS[current].href))
+    frame.title = 'Comh exhibition walk-through'
+    closeButton.focus({ preventScroll: true })
+  }
+
   function show(id, { focus = false } = {}) {
     const project = PROJECTS[id]
     if (!project) return
+    walking = false
+    root.classList.remove('is-walking')
     window.clearTimeout(closeTimer)
     const wasOpen = current !== null
     current = id
@@ -124,7 +139,10 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     title.textContent = project.heading ?? project.title
     exhibition.hidden = !project.exhibition
     frame.hidden = !!project.exhibition
-    if (!project.exhibition) {
+    if (project.exhibition) {
+      if (frame.hasAttribute('src')) emptyFrame()
+      root.classList.remove('is-loading')
+    } else {
       const src = embedSrc(project.href)
       if (frame.getAttribute('src') !== src) {
         root.classList.add('is-loading')
@@ -141,18 +159,24 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     if (!wasOpen) onOpen?.(id)
   }
 
+  // leave the page so its sounds and animations stop
+  function emptyFrame() {
+    const empty = frame.cloneNode(false)
+    empty.removeAttribute('src')
+    frame.replaceWith(empty)
+    frame = empty
+  }
+
   function hide() {
     if (current === null) return
     current = null
+    walking = false
     root.classList.remove('is-on')
     onClose?.()
     closeTimer = window.setTimeout(() => {
       root.hidden = true
-      // leave the page so its sounds and animations stop
-      const empty = frame.cloneNode(false)
-      empty.removeAttribute('src')
-      frame.replaceWith(empty)
-      frame = empty
+      root.classList.remove('is-walking')
+      emptyFrame()
     }, OPEN_TIME)
     returnFocus?.focus?.({ preventScroll: true })
     returnFocus = null
@@ -187,16 +211,11 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
     else hide()
   })
 
-  // put away without a step in history, for when the visitor is leaving for another page anyway
-  function dismiss() {
-    history.replaceState(null, '', '/')
-    hide()
-  }
-
   root.querySelectorAll('.project-panel__enter').forEach((link) => link.addEventListener('click', (event) => {
-    if (!onEnterExhibition || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    onEnterExhibition()
+    onPick?.() // autoplay ends here
+    enterExhibition()
   }))
 
   closeButton.addEventListener('click', close)
@@ -231,9 +250,9 @@ export function createProjectPanel({ onOpen, onClose, onEnterExhibition, onPick,
   return {
     open,
     close,
-    dismiss,
     get current() { return current },
     get isOpen() { return current !== null },
+    get isWalking() { return walking },
     sheet,
     root,
     get isLoading() { return root.classList.contains('is-loading') },

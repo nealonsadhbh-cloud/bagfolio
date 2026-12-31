@@ -241,20 +241,6 @@ export function createBagStory({ camera, renderer, onOpenStart }) {
     }
   }
 
-  // Where the bag's opening is on the screen and how wide it is, for the card to come out of;
-  // nothing if the bag isn't there to be seen.
-  function mouthOnScreen() {
-    if (!modelReady || progress > 0.02) return null
-    const { left, top, width, height } = renderer.domElement.getBoundingClientRect()
-    const at = (x) => {
-      const point = new THREE.Vector3(x, ZIP_CENTER.y, ZIP_CENTER.z).project(camera)
-      return { x: left + (point.x + 1) / 2 * width, y: top + (1 - point.y) / 2 * height }
-    }
-    const middle = at(0)
-    if (middle.x < 0 || middle.x > innerWidth || middle.y < 0 || middle.y > innerHeight) return null
-    return { ...middle, width: at(1).x - at(-1).x }
-  }
-
   return {
     attachModel,
     update,
@@ -269,7 +255,11 @@ export function createBagStory({ camera, renderer, onOpenStart }) {
     // One of the About page's notes (e.g. the business card) over whatever is showing,
     // without going into the bag.
     showDetail(key, opener) {
-      aboutPage.openDetail(key, opener, mouthOnScreen())
+      aboutPage.openDetail(key, opener, { turn: true })
+    },
+    // and away again
+    hideDetail() {
+      aboutPage.putAway()
     },
     // Straight back to the outside of the bag, with no animation.
     resetToTop() {

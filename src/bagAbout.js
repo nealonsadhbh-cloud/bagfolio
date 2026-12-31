@@ -74,31 +74,26 @@ const DETAILS = {
       </ul>
       <p><a class="bag-note__link" href="${LINKEDIN}" target="_blank" rel="noopener">Full history on LinkedIn ↗</a></p>`
   },
-  ncad: {
-    kicker: 'Student card',
-    title: 'CEAD Drawing & Visual Investigation',
-    sub: 'National College of Art & Design · 2024 – 2025'
+  cards: {
+    kicker: 'Student cards',
+    title: 'Education',
+    body: `
+      <ul>
+        <li>CEAD Drawing &amp; Visual Investigation, National College of Art &amp; Design, 2024 – 2025</li>
+        <li>QQI Graphic Design, Dublin Design Institute, 2022 – 2023</li>
+        <li>BSc Product Design, Marketing &amp; Innovation, Maynooth University, 2017 – 2021</li>
+      </ul>`
   },
-  ddi: {
-    kicker: 'Student card',
-    title: 'QQI Graphic Design',
-    sub: 'Dublin Design Institute · 2022 – 2023'
-  },
-  maynooth: {
-    kicker: 'Student card',
-    title: 'BSc Product Design, Marketing & Innovation',
-    sub: 'Maynooth University · 2017 – 2021'
-  },
-  // set like a perfume box: N°5 at the top, what I bring as its scent notes, my name below
+  // set like a perfume box: N°1 at the top, what I bring as its scent notes, my name below
   skills: {
     kicker: '',
-    title: 'N°5',
+    title: 'N°1',
     body: `
       <p class="bag-box__tag">My fragrance</p>
       <dl class="bag-box__notes">
-        <div><dt>Top notes</dt><dd>Interactive experiences, spatial design, visual communication</dd></div>
-        <div><dt>Heart notes</dt><dd>Physical-digital systems, prototyping, rendering</dd></div>
-        <div><dt>Base notes</dt><dd>User-centred design, CAD modelling</dd></div>
+        <div><dt>Top notes</dt><dd>Interactive experiences <i>·</i> Spatial design<br>Visual communication</dd></div>
+        <div><dt>Heart notes</dt><dd>Physical-digital systems <i>·</i> Prototyping<br>Rendering</dd></div>
+        <div><dt>Base notes</dt><dd>User-centred design <i>·</i> CAD modelling</dd></div>
       </dl>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
   },
@@ -110,9 +105,9 @@ const DETAILS = {
     body: `
       <p class="bag-card__where">Ireland · Open to relocation</p>
       <ul class="bag-card__details">
-        <li><a href="mailto:${EMAIL}">${EMAIL}</a></li>
-        <li><a href="${LINKEDIN}" target="_blank" rel="noopener">linkedin.com/in/sadhbh-nealon</a></li>
-        <li><a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf">Download CV ↓</a></li>
+        <li><a href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m2.8 6 9.2 7.5L21.2 6"/></svg><span>${EMAIL}</span></a></li>
+        <li><a href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="4"/><path stroke-width="2.4" d="M7.4 10.6v6.2M7.4 7.2v.1M11.6 16.8v-6.2M11.6 13.4c0-3.6 5.2-3.9 5.2-.2v3.6"/></svg><span>linkedin.com/in/sadhbh-nealon</span></a></li>
+        <li><a href="/Sadhbh-Nealon-CV.pdf" download="Sadhbh Nealon CV.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 2h8.8L19.5 7.2V20a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM14 2.2V7.5h5.3"/></svg><span>Download CV ↓</span></a></li>
       </ul>`
   }
 }
@@ -120,19 +115,25 @@ const DETAILS = {
 // The main material of each thing, used as its note's background.
 const MATERIAL = {
   about: 'cloth', experience: 'ripstop', tools: 'aluminium', skills: 'box', contact: 'business',
-  ncad: 'card', ddi: 'card', maynooth: 'card'
+  cards: 'card'
 }
 
 // The things that open up, by their name in the 3D scene.
-const OPENS = { about: 'notebook', tools: 'laptop' }
-
-// The band colour printed on each student card (bagFloor3d.js studentCards).
-const SCHOOL_COLOUR = { maynooth: '#3f5f7f', ddi: '#8a4a5c', ncad: '#2f6a55' }
+const OPENS = {
+  about: 'notebook', tools: 'laptop', experience: 'cap', skills: 'perfume',
+  cards: 'cards'
+}
+// The three student cards open together.
+const TOGETHER = { ncad: 'cards', ddi: 'cards', maynooth: 'cards' }
 
 const KEYS_IN_ORDER = [
   'about', 'experience', 'music',
   'ncad', 'ddi', 'maynooth', 'tools', 'skills', 'contact'
 ]
+
+// With one thing open, scrolling, swiping or the arrows go on to the next. Only the things with
+// something to read: the earbuds just play music.
+const STEPS = ['tools', 'about', 'experience', 'skills', 'cards', 'contact']
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
@@ -148,6 +149,7 @@ export function createAbout({ onBack } = {}) {
       <div class="bag-floor__heading">
         <h2 class="bag-floor__title" id="bag-about-title" tabindex="-1">What’s in my bag</h2>
       </div>
+      <button class="bag-autoplay" type="button" aria-label="Autoplay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Auto</button>
     </header>
 
     <div class="bag-floor" data-floor>
@@ -193,6 +195,24 @@ export function createAbout({ onBack } = {}) {
   // fixed overlay inside it.
   document.body.append(layer)
 
+  const stepper = document.createElement('div')
+  stepper.className = 'bag-stepper'
+  stepper.hidden = true
+  stepper.setAttribute('role', 'group')
+  stepper.setAttribute('aria-label', 'Things in my bag')
+  stepper.innerHTML = `
+    <button type="button" data-step="-1" aria-label="Previous thing">←</button>
+    <span aria-live="polite"></span>
+    <button type="button" data-step="1" aria-label="Next thing">→</button>`
+  // one way out, always in the same corner, whichever thing is open
+  const away = document.createElement('button')
+  away.type = 'button'
+  away.className = 'bag-away'
+  away.setAttribute('aria-label', 'Put it back')
+  away.textContent = '×'
+  document.body.append(stepper, away)
+  away.addEventListener('click', () => putAway())
+
   const floor = section.querySelector('[data-floor]')
   const lines = section.querySelector('.bag-floor__lines')
   const labelList = section.querySelector('.bag-floor__labels')
@@ -200,6 +220,7 @@ export function createAbout({ onBack } = {}) {
   const labelFor = {}
   const lineFor = {}
   let lastOpener = null
+  let wantActive = false
   let scene = null
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -222,6 +243,7 @@ export function createAbout({ onBack } = {}) {
     adapted = true
     rummage.classList.add('is-changing')
     setTimeout(() => {
+      if (!adapted) return // they've left meanwhile
       // the visitor has just made the bag their own, so it only needs naming. The type plays it
       // out: "Fits in." quiet and upright, "Stands out." in italic. They've been dragging and
       // clicking already, so the instructions under it go.
@@ -231,6 +253,16 @@ export function createAbout({ onBack } = {}) {
       rummage.classList.remove('is-changing')
       rummage.classList.add('is-adapted')
     }, 350)
+  }
+
+  // the bag is as it was the next time it's opened
+  const asked = rummage.querySelector('.bag-rummage__line1').innerHTML
+  const askAgain = () => {
+    movedThings.clear()
+    adapted = false
+    rummage.querySelector('.bag-rummage__line1').innerHTML = asked
+    rummage.querySelector('.bag-rummage__line2').hidden = false
+    rummage.classList.remove('is-changing', 'is-adapted')
   }
 
   let yt = null
@@ -294,10 +326,11 @@ export function createAbout({ onBack } = {}) {
     })
     return ytLoading
   }
-  const toggleSong = () => {
+  const toggleSong = ({ atOnce = false } = {}) => {
     if (!nowPlaying.hidden) {
       yt?.pauseVideo()
       nowPlaying.hidden = true
+      scene?.putBack('earbuds', { atOnce })
       return
     }
     nowPlaying.hidden = false
@@ -329,42 +362,51 @@ export function createAbout({ onBack } = {}) {
   })
   nowPlaying.querySelector('.bag-now-playing__close').addEventListener('click', toggleSong)
 
-  // OUT OF THE BAG: the business card slides up out of the bag's opening, tilts as it comes free,
-  // then comes forward and settles. mouth is where the opening is on the screen. The part still
-  // in the bag is clipped off along the opening.
-  let rising = []
-  function riseFrom(mouth) {
-    const box = note.getBoundingClientRect()
-    const scale = Math.min(0.62, (mouth.width * 0.62) / note.offsetWidth)
-    const height = note.offsetHeight * scale
-    const x = mouth.x - (box.left + box.width / 2)
-    const y = mouth.y - (box.top + box.height / 2) // the card's middle on the opening
-    const OUT = 0.86 // how much of the card shows before it leaves the bag
-    const pose = (shown, turn) => `translate(${x}px, ${y + height * (0.5 - shown)}px) rotate(${turn}deg) scale(${scale})`
-    const clip = (shown) => `inset(-80px -80px ${(1 - shown) * 100}% -80px)`
-    const timing = { duration: calm.matches ? 800 : 1250, fill: 'backwards' }
-    const free = 0.5
-    rising = [
-      note.animate([
-        { transform: pose(0, 0), clipPath: clip(0), easing: 'cubic-bezier(.3, 0, .3, 1)' },
-        { transform: pose(OUT, 0), clipPath: clip(OUT), offset: free, easing: 'cubic-bezier(.45, 0, .2, 1)' },
-        { transform: `translate(${x * 0.6}px, ${(y - height * 0.36) * 0.6}px) rotate(-4deg) scale(${scale + (1 - scale) * 0.4})`, clipPath: 'inset(-80px)', offset: 0.68, easing: 'cubic-bezier(.2, .6, .2, 1)' },
-        { transform: 'none', clipPath: 'inset(-80px)' }
-      ], timing),
-      // the bag stays bright and sharp until the card is out of it
-      layer.animate([
-        { opacity: 1, backgroundColor: 'rgba(12,7,5,0)', backdropFilter: 'blur(0px)' },
-        { opacity: 1, backgroundColor: 'rgba(12,7,5,0)', backdropFilter: 'blur(0px)', offset: free },
-        { opacity: 1, backgroundColor: 'rgba(12,7,5,.55)', backdropFilter: 'blur(3px)' }
-      ], timing)
-    ]
+  // ON THE LANDING PAGE the business card turns into view, edge-on to face-on, and settles.
+  let turning = null
+  let openKey = null
+  window.addEventListener('load', () => setTimeout(() => { new Image().src = '/contact/paper.webp' }, 1500))
+  function endTurn() {
+    turning?.cancel()
+    turning = null
+    layer.classList.remove('is-turning', 'is-leaving')
+  }
+  const view = 'perspective(1500px)'
+  function turnIn() {
+    layer.classList.add('is-turning', 'is-open')
+    // with animations turned off on the computer: only the turn, without the swing at the end
+    turning = note.animate(calm.matches
+      ? [
+          { transform: `${view} rotateY(-88deg)`, opacity: 0 },
+          { opacity: 1, offset: 0.12 },
+          { transform: `${view} rotateY(0deg)`, opacity: 1 }
+        ]
+      : [
+          { transform: `${view} translateY(60px) rotateZ(-12deg) rotateY(-94deg) scale(.86)`, easing: 'cubic-bezier(.3, .1, .2, 1)' },
+          { transform: `${view} translateY(-4px) rotateZ(1deg) rotateY(13deg) scale(1.015)`, offset: 0.62, easing: 'ease-in-out' },
+          { transform: `${view} translateY(0) rotateZ(-.3deg) rotateY(-4deg) scale(1)`, offset: 0.83, easing: 'ease-in-out' },
+          { transform: `${view} translateY(0) rotateZ(0deg) rotateY(0deg) scale(1)` }
+        ], { duration: calm.matches ? 1100 : 1500, easing: calm.matches ? 'cubic-bezier(.35, .1, .2, 1)' : 'linear', fill: 'backwards' })
+  }
+  function turnAway() {
+    if (layer.classList.contains('is-leaving')) return
+    layer.classList.add('is-leaving')
+    turning = note.animate([
+      { transform: `${view} rotateY(0deg)`, opacity: 1 },
+      { transform: `${view} rotateY(${calm.matches ? 50 : 92}deg)`, opacity: calm.matches ? 0 : 1 }
+    ], { duration: 300, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' })
+    turning.onfinish = closeDetail
   }
 
-  function openDetail(key, opener, mouth) {
+  function openDetail(key, opener, { turn = false } = {}) {
     if (key === 'music') {
-      toggleSong()
+      if (nowPlaying.hidden && scene) putEarbudsIn(() => takeEyesOffEarbuds())
+      else toggleSong()
       return
     }
+    // anything else picked up meanwhile
+    if (document.body.classList.contains('bag-listening')) takeEyesOffEarbuds({ next: true })
+    key = TOGETHER[key] ?? key
     const detail = DETAILS[key]
     if (!detail) return
     const kicker = note.querySelector('.bag-note__kicker')
@@ -379,33 +421,38 @@ export function createAbout({ onBack } = {}) {
     note.dataset.material = MATERIAL[key] || ''
     // the notebook and the laptop open where they lie, and this is written on what's inside
     const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches })
-    if (!opened) scene?.close({ calm: calm.matches })
+    // among the other things the business card has the same dark behind it; on the landing page, the bag
+    const plain = !opened && wantActive && !!scene
+    if (plain) scene.dim()
+    else if (!opened) scene?.close({ calm: calm.matches })
+    layer.classList.toggle('is-plain', plain)
     layer.classList.toggle('is-inside', !!opened)
     layer.classList.remove('is-ready')
-    document.body.classList.toggle('bag-inside-thing', !!opened)
+    document.body.classList.toggle('bag-inside-thing', !!opened || plain)
     note.removeAttribute('style')
     const clockFace = note.querySelector('.bag-menubar time')
     if (clockFace) clockFace.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    // student cards take their school's colour, as printed on the card
-    if (SCHOOL_COLOUR[key]) note.style.setProperty('--school', SCHOOL_COLOUR[key])
-    else note.style.removeProperty('--school')
     // only a keyboard opener gets focus back; after a click nothing should pop up on close
     lastOpener = opener ?? null
-    rising.forEach((animation) => animation.cancel())
-    rising = []
     layer.hidden = false
     note.scrollTop = 0
-    if (mouth) {
-      layer.classList.add('is-open')
-      riseFrom(mouth)
-    } else requestAnimationFrame(() => layer.classList.add('is-open'))
+    endTurn()
+    openKey = key
+    // the card can also come up over the bag's outside, where there is nothing to browse
+    stepper.hidden = !wantActive
+    stepper.querySelector('span').textContent = `${STEPS.indexOf(key) + 1} / ${STEPS.length}`
+    if (turn && key === 'contact') turnIn()
+    else requestAnimationFrame(() => layer.classList.add('is-open'))
     note.focus({ preventScroll: true })
   }
 
   function closeDetail() {
     if (layer.hidden) return
-    layer.classList.remove('is-open', 'is-inside', 'is-ready')
+    endTurn()
+    layer.classList.remove('is-open', 'is-inside', 'is-ready', 'is-plain')
     layer.hidden = true
+    stepper.hidden = true
+    openKey = null
     note.removeAttribute('style')
     document.body.classList.remove('bag-inside-thing')
     scene?.close({ calm: calm.matches })
@@ -414,9 +461,9 @@ export function createAbout({ onBack } = {}) {
 
   // The page or screen's place on the display. The writing is set at one size and scaled to it,
   // and appears once the thing has finished opening.
-  function placeOnFace({ x, y, width, height, narrow, ready }) {
+  function placeOnFace({ x, y, width, height, size: ownSize, narrow, ready }) {
     if (!layer.classList.contains('is-inside')) return
-    const size = narrow ? 350 : 960
+    const size = ownSize ?? (narrow ? 350 : 960)
     const scale = width / size
     note.style.width = `${size}px`
     note.style.height = `${height / scale}px`
@@ -425,7 +472,156 @@ export function createAbout({ onBack } = {}) {
     layer.classList.toggle('is-ready', ready)
   }
 
+  // STEPPING from one open thing to the next, round and round
+  const STEP_REST = 750 // the least time between two steps, so one flick is one step
+  let steppedAt = 0
+  function step(by) {
+    if (stepper.hidden || performance.now() - steppedAt < STEP_REST) return
+    steppedAt = performance.now()
+    const next = STEPS[(STEPS.indexOf(openKey) + by + STEPS.length) % STEPS.length]
+    // the next note arrives the way a first one does
+    layer.classList.remove('is-open')
+    void note.offsetWidth
+    openDetail(next, lastOpener, { turn: next === 'contact' })
+  }
+  // a long note is read to its end before a scroll moves on
+  const canScroll = (by) => by > 0
+    ? note.scrollTop + note.clientHeight < note.scrollHeight - 2
+    : note.scrollTop > 2
+  let wheelAt = 0
+  let wheelSum = 0
+  let wheelReads = false
+  window.addEventListener('wheel', (event) => {
+    if (stepper.hidden || event.ctrlKey) return
+    const now = event.timeStamp // when it was pushed, however late a busy page hears of it
+    const by = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
+    // a new push of the wheel or trackpad, rather than the glide of the last one
+    if (now - wheelAt > 260) {
+      wheelSum = 0
+      wheelReads = canScroll(by)
+    }
+    wheelAt = now
+    if (wheelReads) return
+    if (now - steppedAt < STEP_REST) {
+      wheelSum = 0
+      return
+    }
+    wheelSum += by
+    if (Math.abs(wheelSum) < 40) return
+    step(Math.sign(wheelSum))
+    wheelSum = 0
+    wheelReads = true // the rest of this push does nothing more
+  }, { passive: true })
+  let touch = null
+  window.addEventListener('touchstart', (event) => {
+    const { clientX: x, clientY: y } = event.touches[0]
+    touch = stepper.hidden || event.touches.length > 1 ? null : { x, y, down: canScroll(1), up: canScroll(-1) }
+  }, { passive: true })
+  window.addEventListener('touchend', (event) => {
+    if (!touch) return
+    const dx = touch.x - event.changedTouches[0].clientX
+    const dy = touch.y - event.changedTouches[0].clientY
+    const across = Math.abs(dx) > Math.abs(dy)
+    const by = across ? dx : dy
+    if (Math.abs(by) > 50 && (across || !(by > 0 ? touch.down : touch.up))) step(Math.sign(by))
+    touch = null
+  }, { passive: true })
+  stepper.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-step]')
+    if (button) step(Number(button.dataset.step))
+  })
+
+  // PUTTING THE EARBUDS IN (bagFloor3d.js earbuds): the song starts as they reach the ears
+  let earbudTimer = 0
+  function putEarbudsIn(then) {
+    clearInterval(earbudTimer)
+    document.body.classList.add('bag-inside-thing', 'bag-listening')
+    scene.open('earbuds', { calm: calm.matches })
+    const started = performance.now()
+    earbudTimer = setInterval(() => {
+      const late = performance.now() - started > 15000 // whatever happens, it doesn't get stuck here
+      const done = late ? 1 : scene.progress('earbuds')
+      if (done > 0.82 && nowPlaying.hidden) toggleSong()
+      if (done < 1) return
+      clearInterval(earbudTimer)
+      then()
+    }, 60)
+  }
+  // back to the whole bag, or straight on to the next thing, with them in and the song playing
+  function takeEyesOffEarbuds({ next = false } = {}) {
+    if (!document.body.classList.contains('bag-listening')) return
+    clearInterval(earbudTimer)
+    if (nowPlaying.hidden) toggleSong()
+    document.body.classList.remove('bag-listening')
+    if (next) return
+    document.body.classList.remove('bag-inside-thing')
+    scene?.close({ calm: calm.matches })
+  }
+
+  // AUTOPLAY: the earbuds come first and the song starts, then each thing in turn, left up long enough
+  // to read. After the business card the song fades out and it's back to the whole bag. Any click, key or scroll from
+  // the visitor stops it where it is and leaves them in charge.
+  const PLAY = [
+    ['music', 0], ['tools', 4500], ['about', 8000], ['experience', 9000], ['skills', 7000], ['cards', 5000], ['contact', 6000]
+  ] // how long each stays, in ms, once it has opened
+  const PLAY_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
+  let playTimer = 0
+  let playing = false
+  function stopPlaying() {
+    if (!playing) return
+    playing = false
+    clearTimeout(playTimer)
+    yt?.setVolume?.(100) // in case it was fading
+    PLAY_STOPS.forEach((type) => window.removeEventListener(type, stopPlaying, true))
+    takeEyesOffEarbuds()
+  }
+  // the song fades, the card is put away, and everything is back in the bag
+  const FADE = 1400
+  function endPlaying() {
+    const started = performance.now()
+    const fade = () => {
+      const left = 1 - (performance.now() - started) / FADE
+      if (left > 0) {
+        yt?.setVolume?.(100 * left)
+        playTimer = setTimeout(fade, 50)
+        return
+      }
+      if (!nowPlaying.hidden) toggleSong({ atOnce: true }) // the earbuds are just back in the bag
+      stopPlaying()
+      putAway()
+    }
+    fade()
+  }
+  function playFrom(n) {
+    const [key, stay] = PLAY[n]
+    if (key === 'music') {
+      if (nowPlaying.hidden) putEarbudsIn(() => playFrom(n + 1))
+      else playFrom(n + 1) // they're in already
+      return
+    }
+    openDetail(key, null, { turn: key === 'contact' })
+    // the reading time counts from when the thing is open, however long that takes on this computer
+    const asked = performance.now()
+    const whenOpen = () => {
+      if (OPENS[key] && !layer.classList.contains('is-ready') && performance.now() - asked < 14000) {
+        playTimer = setTimeout(whenOpen, 100)
+        return
+      }
+      playTimer = setTimeout(() => PLAY[n + 1] ? playFrom(n + 1) : endPlaying(), stay)
+    }
+    whenOpen()
+  }
+  section.querySelector('.bag-autoplay').addEventListener('click', () => {
+    if (!scene || playing) return
+    playing = true
+    PLAY_STOPS.forEach((type) => window.addEventListener(type, stopPlaying, { capture: true, passive: true }))
+    playFrom(0)
+  })
+
+  const putAway = () => layer.classList.contains('is-turning') ? turnAway() : closeDetail()
+
   const backToBag = () => {
+    stopPlaying()
     closeDetail()
     onBack?.()
   }
@@ -444,10 +640,12 @@ export function createAbout({ onBack } = {}) {
       window.dispatchEvent(new CustomEvent('bagfolio:project', { detail: project.getAttribute('href') }))
       return
     }
-    if (!event.target.closest('.bag-note') || event.target.closest('.bag-note__close')) closeDetail()
+    if (!event.target.closest('.bag-note') || event.target.closest('.bag-note__close')) putAway()
   })
   window.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeDetail()
+    if (event.key === 'Escape') putAway()
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown' && !canScroll(1)) step(1)
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp' && !canScroll(-1)) step(-1)
   })
 
   section.addEventListener('click', (event) => {
@@ -521,7 +719,6 @@ export function createAbout({ onBack } = {}) {
   })
 
   // The 3D scene draws its printed text with the web fonts, so it waits for them.
-  let wantActive = false
   let pendingLeather = null
   let dropped = false
   const fonts = ['700 40px Caveat', '800 40px "Bricolage Grotesque"', '500 20px "DM Sans"', '700 20px "DM Sans"']
@@ -545,7 +742,9 @@ export function createAbout({ onBack } = {}) {
     element: section,
     // How far the About page has faded in, from the scroll story.
     setVisibility(amount) {
+      if (wantActive && amount <= 0.001) askAgain()
       wantActive = amount > 0.001
+      if (!wantActive) stopPlaying()
       // the music plays on when the visitor leaves the bag; the player is how it's stopped
       rummage.hidden = amount < 0.5
       scene?.setActive(wantActive)
@@ -560,6 +759,7 @@ export function createAbout({ onBack } = {}) {
       scene?.setLeather(material)
     },
     openDetail,
-    closeDetail
+    closeDetail,
+    putAway
   }
 }

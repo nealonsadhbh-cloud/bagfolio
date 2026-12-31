@@ -8,7 +8,20 @@ let lastChange = null // { order, up, at }: the latest picture to change, and to
 
 document.querySelectorAll('.wipe').forEach((figure, order) => {
   const pair = figure.querySelector('.wipe-pair')
-  const pictures = [...pair.querySelectorAll('img')]
+  const pictures = [...pair.querySelectorAll('img, video')]
+  // one of them can be a clip: it runs once, from the start, as it is painted in, and
+  // rests on its last frame
+  const clip = pair.querySelector('video')
+  const still = new Image() // stands in until the clip has loaded
+  if (clip) still.src = clip.poster
+  const run = (on) => {
+    if (!clip) return
+    if (!on) clip.pause()
+    else if (pictures[up] !== clip && clip.paused) {
+      clip.currentTime = 0
+      clip.play().catch(() => {})
+    }
+  }
   const canvas = pair.querySelector('canvas')
   const caption = figure.querySelector('figcaption')
   const names = [caption.textContent, caption.dataset.other]
@@ -46,6 +59,7 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
     canvas.height = mask.height = h
   }
   function wash() {
+    if (clip && pictures[up] !== clip) run(false)
     clearTimeout(timer)
     cancelAnimationFrame(raf)
     busy = false
@@ -59,7 +73,10 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
   // the other picture, cropped as the page crops it, seen only where the brush has been
   function draw() {
     const { width: w, height: h } = canvas
-    const other = pictures[1 - up]
+    let other = pictures[1 - up]
+    if (other === clip && clip && clip.readyState < 2) other = still
+    const otherWidth = other.naturalWidth || other.videoWidth
+    const otherHeight = other.naturalHeight || other.videoHeight
     ctx.globalCompositeOperation = 'source-over'
     ctx.clearRect(0, 0, w, h)
     ctx.drawImage(mask, 0, 0)
@@ -67,10 +84,10 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
       ctx.fillStyle = `rgba(0,0,0,${fill})`
       ctx.fillRect(0, 0, w, h)
     }
-    if (!other.naturalWidth) return
-    const s = Math.max(w / other.naturalWidth, h / other.naturalHeight)
-    const pw = other.naturalWidth * s
-    const ph = other.naturalHeight * s
+    if (!otherWidth) return
+    const s = Math.max(w / otherWidth, h / otherHeight)
+    const pw = otherWidth * s
+    const ph = otherHeight * s
     ctx.globalCompositeOperation = 'source-in'
     ctx.drawImage(other, (w - pw) / 2, (h - ph) / 2, pw, ph)
   }
@@ -81,6 +98,7 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
     paint.lineWidth = mask.width * BRUSH
     paint.beginPath()
     if (!brush) {
+      run(true)
       brush = { x, y, midX: x, midY: y }
       paint.moveTo(x, y)
       paint.lineTo(x, y)
@@ -109,6 +127,7 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
     if (busy) return
     clearTimeout(timer)
     cancelAnimationFrame(raf)
+    run(true)
     canvas.style.transition = 'none'
     canvas.style.opacity = 1
     busy = true
@@ -210,14 +229,10 @@ document.querySelectorAll('.wipe').forEach((figure, order) => {
   })
 
   // the ways the brush can go on its own, as shares of the picture: back and forth down it, then for
-  // the next one a spiral out from the middle
+  // the next one tall strokes up and down across it
   const ROUTES = [
     (t) => [0.04 + 0.46 * (1 - Math.cos(t * 3.5 * Math.PI)), 0.12 + 0.76 * t],
-    (t) => {
-      const out = Math.sqrt(t) // so the brush keeps an even pace as the rings get longer
-      const turn = -0.6 + out * 2.6 * 2 * Math.PI
-      return [0.5 + 0.46 * out * Math.cos(turn), 0.5 + 0.44 * out * Math.sin(turn)]
-    },
+    (t) => [0.04 + 0.92 * t, 0.5 + 0.46 * Math.cos(t * 9 * Math.PI)],
   ]
   // on its own the brush is shown as a mouse would show it
   const hand = document.createElement('span')
