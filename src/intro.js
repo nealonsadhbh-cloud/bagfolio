@@ -1,7 +1,8 @@
 // THE FIRST VISIT: two things worth knowing, shown on the bag itself. A few of its charms take turns to
 // sway while a line leads from each to the project it opens; then a note under Tour says there is a quick
 // way through. Each is shown once, on the landing page only, and gives way to the first click, key or
-// scroll. ?intro in the address shows it again.
+// scroll. ?intro in the address shows it again. The About page has one of its own, for the things in the
+// bag (see bagAbout.js), which says what to show and where each thing is.
 
 const SHOWN = [
   { charm: 'sunglasses', id: 'usk', title: 'AR glasses' },
@@ -16,11 +17,16 @@ const NOTE = 7 // how long that stays
 const KEY = 'bagfolio-intro'
 const STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
 
-export function createIntro({ pointOf, sway, atRest, openProject, startTour, tourButton, prompt }) {
+// boxOf, where the previews go beside the things rather than beside the whole bag: a thing's edges on
+// the screen. reveal scrolls to a thing, or back to the top with none.
+export function createIntro({
+  pointOf, sway, atRest, openProject, startTour, tourButton, prompt, boxOf, reveal,
+  shown = SHOWN, key = KEY, how = 'a charm to open its project'
+}) {
   const again = new URLSearchParams(window.location.search).has('intro')
   let seen = []
   try {
-    seen = again ? [] : (localStorage.getItem(KEY) || '').split(',')
+    seen = again ? [] : (localStorage.getItem(key) || '').split(',')
   } catch { /* storage is off: it shows each time */ }
   const left = ['charms', 'tour'].filter((part) => !seen.includes(part))
   if (!left.length) return { tick() {} }
@@ -34,7 +40,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
     <button class="intro__card" type="button" tabindex="-1">
       <img alt="" width="480" height="300">
       <span class="intro__title"></span>
-      <span class="intro__how">${touch ? 'Tap' : 'Click'} a charm to open its project</span>
+      <span class="intro__how">${touch ? 'Tap' : 'Click'} ${how}</span>
     </button>
     <button class="intro__note" type="button" tabindex="-1">Short on time? <span>Take the tour</span></button>`
   document.body.append(root)
@@ -42,7 +48,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
   const card = root.querySelector('.intro__card')
   const picture = card.querySelector('img')
   const note = root.querySelector('.intro__note')
-  SHOWN.forEach(({ id }) => { new Image().src = `/intro/${id}.jpg` })
+  shown.forEach(({ id }) => { new Image().src = `/intro/${id}.jpg` })
 
   let time = -WAIT
   let last = 0
@@ -53,7 +59,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
     left.splice(left.indexOf(part), 1)
     if (again) return
     try {
-      localStorage.setItem(KEY, ['charms', 'tour'].filter((one) => !left.includes(one)).join())
+      localStorage.setItem(key, ['charms', 'tour'].filter((one) => !left.includes(one)).join())
     } catch { /* as above */ }
   }
 
@@ -77,7 +83,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
   STOPS.forEach((type) => window.addEventListener(type, stop, { capture: true, passive: true }))
 
   card.addEventListener('click', () => {
-    const { id } = SHOWN[Math.max(0, at)]
+    const { id } = shown[Math.max(0, at)]
     if (left.includes('charms')) done('charms')
     hide()
     openProject(id)
@@ -95,6 +101,11 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
     const narrow = width < 700
     let x = side < 0 ? width * 0.3 - box.w - 24 : width * 0.7 + 24
     let y = point.y - box.h * 0.35
+    const thing = boxOf?.(shown[at].charm)
+    if (thing) {
+      side = thing.right + 28 + box.w < width - 24 ? 1 : -1
+      x = side > 0 ? thing.right + 28 : thing.left - 28 - box.w
+    }
     if (narrow) {
       x = (width - box.w) / 2
       y = height - box.h - 28
@@ -117,12 +128,12 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
 
   function tickCharms() {
     const turn = Math.floor(time / EACH)
-    if (turn >= SHOWN.length) {
+    if (turn >= shown.length) {
       done('charms')
       hide()
       return
     }
-    const { charm, id, title } = SHOWN[turn]
+    const { charm, id, title } = shown[turn]
     const point = pointOf(charm)
     if (!point) return
     if (turn !== at) {
@@ -131,6 +142,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
       picture.src = `/intro/${id}.jpg`
       card.querySelector('.intro__title').textContent = title
       if (window.innerWidth < 700) prompt.classList.add('is-behind')
+      reveal?.(charm)
       sway(charm)
     }
     place(point)
@@ -143,6 +155,7 @@ export function createIntro({ pointOf, sway, atRest, openProject, startTour, tou
       hide()
       return
     }
+    if (!root.classList.contains('is-note')) reveal?.(null)
     const box = tourButton.getBoundingClientRect()
     const x = Math.min(box.left, window.innerWidth - note.offsetWidth - 16)
     note.style.translate = `${x.toFixed(1)}px ${(box.top + box.height / 2 + 18).toFixed(1)}px`

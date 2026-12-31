@@ -1,4 +1,5 @@
 import './bagAbout.css'
+import { createIntro } from './intro.js'
 
 // The About page: what's in my bag. The camera has dived through the opening and looks down
 // on the things lying on the lining (bagFloor3d.js); each one stands for part of the CV.
@@ -696,8 +697,40 @@ export function createAbout({ onBack } = {}) {
     })
   }
 
+  // THE FIRST VISIT (see intro.js): three of the things take turns, then the tour is offered
+  let settledIn = false
+  let shownFully = false
+  const middleOf = (thing) => {
+    const box = scene?.edges(thing)
+    return box && { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
+  }
+  const intro = createIntro({
+    key: 'bagfolio-intro-about',
+    shown: [
+      { charm: 'laptop', id: 'tools', title: 'My tools' },
+      { charm: 'notebook', id: 'about', title: 'About me' },
+      { charm: 'cap', id: 'experience', title: 'Experience' }
+    ],
+    how: 'an item to look inside',
+    prompt: rummage,
+    tourButton: section.querySelector('.bag-autoplay'),
+    startTour: () => section.querySelector('.bag-autoplay').click(),
+    openProject: (id) => openDetail(id),
+    sway: (thing) => scene.nudge(thing),
+    pointOf: middleOf,
+    boxOf: (thing) => scene.edges(thing),
+    // on a phone the bag is taller than the screen
+    reveal: (thing) => {
+      const top = thing ? section.scrollTop + middleOf(thing).y - window.innerHeight * 0.4 : 0
+      section.scrollTo({ top, behavior: calm.matches ? 'auto' : 'smooth' })
+    },
+    atRest: () => shownFully && settledIn && !playing && layer.hidden && !document.body.classList.contains('bag-inside-thing')
+  })
+
   const labels = {
     place(positions, { width, height, settled }) {
+      settledIn = settled
+      intro.tick(performance.now())
       floor.classList.toggle('is-settled', settled)
       lines.setAttribute('viewBox', `0 0 ${width} ${height}`)
       const cx = width / 2
@@ -764,6 +797,8 @@ export function createAbout({ onBack } = {}) {
     setVisibility(amount) {
       if (wantActive && amount <= 0.001) askAgain()
       wantActive = amount > 0.001
+      shownFully = amount > 0.99
+      if (!shownFully) intro.tick(performance.now()) // puts it away if it was up
       if (!wantActive) stopPlaying()
       // the music plays on when the visitor leaves the bag; the player is how it's stopped
       rummage.hidden = amount < 0.5

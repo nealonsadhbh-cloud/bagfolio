@@ -2162,6 +2162,30 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       dimmed = true
       flyTo(home, 0)
     },
+    // a thing's edges on the screen
+    edges(name) {
+      const item = items.find((one) => one.name === name)
+      if (!item) return null
+      const box = new THREE.Box3().setFromObject(item.root)
+      const rect = renderer.domElement.getBoundingClientRect()
+      const xs = []
+      const ys = []
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+        world.set(x, y, z).project(camera)
+        xs.push(rect.left + (world.x * 0.5 + 0.5) * rect.width)
+        ys.push(rect.top + (-world.y * 0.5 + 0.5) * rect.height)
+      }
+      return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) }
+    },
+    // lifts a thing a little and sets it down again, to point it out
+    nudge(name) {
+      const item = items.find((one) => one.name === name)
+      if (!item || drag) return
+      item.liftTarget = 0.35
+      setTimeout(() => {
+        if (drag?.item !== item) item.liftTarget = hovered === item ? 0.12 : 0
+      }, 800)
+    },
     // how far a thing has got with opening, 0 to 1
     progress: (name) => items.find((one) => one.name === name)?.open ?? 1,
     // The music's been put away: they come out of the ears, unplug, and go back where they were.

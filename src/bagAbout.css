@@ -376,6 +376,7 @@
   transition:opacity .35s ease, transform .35s ease;
 }
 
+.bag-rummage.is-behind{ opacity:0; }
 .bag-rummage.is-changing{
   opacity:0;
   transform:translateY(6px);

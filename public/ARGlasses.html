@@ -15,7 +15,7 @@ if (moved) location.replace(moved + location.search)
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/project.css">
-<link rel="stylesheet" href="/usk.css?v=2">
+<link rel="stylesheet" href="/usk.css?v=4">
 
 <style>
 .project-nav{
@@ -210,9 +210,17 @@ if (moved) location.replace(moved + location.search)
       <div class="usk-rider" data-tour-pause>
         <video src="/usk/snowboarder.mp4" poster="/usk/snowboarder.jpg" width="1104" height="864" muted loop playsinline preload="metadata" aria-label="A snowboarder in amber-lensed USK glasses, riding across an open slope below a line of mountains"></video>
       </div>
-      <div class="usk-brand">
-        <div class="usk-brand__logo" role="img" aria-label="USK"></div>
-        <p>Designed for life in motion.</p>
+      <div class="usk-brand" data-tour-pause>
+        <div class="usk-brand__turn">
+          <div class="usk-brand__face">
+            <div class="usk-brand__logo" role="img" aria-label="USK"></div>
+            <p>Designed for life in motion.</p>
+          </div>
+          <div class="usk-brand__face" aria-hidden="true">
+            <div class="usk-brand__logo"></div>
+            <p>Designed for life in motion.</p>
+          </div>
+        </div>
       </div>
       <figure>
         <img src="/usk/print.jpg?v=3" width="915" height="682" loading="lazy" alt="The yellow-green glasses laid out on a 3D printer's plate">
@@ -312,7 +320,7 @@ window.addEventListener("load", () => {
 
 </script>
 
-<script src="/usk.js?v=3"></script>
+<script src="/usk.js?v=4"></script>
 
 </body>
 </html>

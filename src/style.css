@@ -1417,6 +1417,7 @@ body.bag-story-inside .name-tag{
 }
 .is-note .intro__note{ opacity:1; pointer-events:auto; }
 .name-link.name-tour.is-shown{ opacity:1; }
+.bag-autoplay.is-shown{ color:#f4e7dc; }
 .charm-prompt.is-behind{ opacity:0; }
 
 @media (max-width:699px){

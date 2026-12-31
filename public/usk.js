@@ -47,7 +47,10 @@ function playOnScreen(box, name, always = false, hold = 0) {
     metres.textContent = `${Math.round((200 - Math.max(0, t - HUD_FROM) * 100) / 10) * 10} m`
     if (!film.paused) requestAnimationFrame(tick)
   }
-  film.addEventListener('play', () => requestAnimationFrame(tick))
+  film.addEventListener('play', () => {
+    hero.classList.add('is-started')
+    requestAnimationFrame(tick)
+  })
 })();
 
 // IN THE LENS: soft ripples of cold and heat rolling in from above and below, with film grain.
