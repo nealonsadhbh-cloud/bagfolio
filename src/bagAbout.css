@@ -832,9 +832,14 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 
 .bag-inside-thing .bag-floor__labels{ visibility:hidden; }
 
+/* over whatever is open, so it can be paused or closed without shutting that */
+.bag-inside-thing .bag-now-playing{ z-index:4501; }
+
 /* on a phone the player would sit on top of the page */
 @media (max-width:760px){
-  .bag-inside-thing:not(.bag-listening) .bag-now-playing{ opacity:0; }
+  .bag-inside-thing:not(.bag-listening):not(.bag-auto) .bag-now-playing{ opacity:0; pointer-events:none; }
+  /* while Auto is running it can still be paused: up in the dark, clear of the page */
+  .bag-auto .bag-now-playing{ top:16px; left:16px; right:auto; bottom:auto; width:min(240px, calc(100vw - 96px)); }
 }
 
 /* the dark carries on past the edge of the floor, over the rest of the screen */

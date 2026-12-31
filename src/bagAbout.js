@@ -326,22 +326,26 @@ export function createAbout({ onBack } = {}) {
     })
     return ytLoading
   }
+  let noSong = false // closed while the earbuds were still going in, so it isn't started again
   const toggleSong = ({ atOnce = false } = {}) => {
     if (!nowPlaying.hidden) {
       yt?.pauseVideo()
       nowPlaying.hidden = true
+      noSong = document.body.classList.contains('bag-listening')
       scene?.putBack('earbuds', { atOnce })
       return
     }
     nowPlaying.hidden = false
-    loadYouTube().then((player) => player.playVideo())
+    // it may have been closed again while it was loading
+    loadYouTube().then((player) => nowPlaying.hidden ? player.pauseVideo() : player.playVideo())
   }
   nowPlaying.addEventListener('click', (event) => {
     const control = event.target.closest('[data-song]')
     if (!control || !yt) return
     const action = control.dataset.song
     if (action === 'toggle') {
-      if (yt.getPlayerState() === window.YT.PlayerState.PLAYING) yt.pauseVideo()
+      const { PLAYING, BUFFERING } = window.YT.PlayerState
+      if ([PLAYING, BUFFERING].includes(yt.getPlayerState())) yt.pauseVideo()
       else yt.playVideo()
     } else if (action === 'restart') {
       yt.seekTo(0, true)
@@ -357,6 +361,7 @@ export function createAbout({ onBack } = {}) {
   })
   bar.addEventListener('keydown', (event) => {
     if (!yt || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    event.stopPropagation() // these arrows move the song, not the bag's pages
     yt.seekTo(yt.getCurrentTime() + (event.key === 'ArrowRight' ? 5 : -5), true)
     showTime()
   })
@@ -535,13 +540,14 @@ export function createAbout({ onBack } = {}) {
   let earbudTimer = 0
   function putEarbudsIn(then) {
     clearInterval(earbudTimer)
+    noSong = false
     document.body.classList.add('bag-inside-thing', 'bag-listening')
     scene.open('earbuds', { calm: calm.matches })
     const started = performance.now()
     earbudTimer = setInterval(() => {
       const late = performance.now() - started > 15000 // whatever happens, it doesn't get stuck here
       const done = late ? 1 : scene.progress('earbuds')
-      if (done > 0.82 && nowPlaying.hidden) toggleSong()
+      if (done > 0.82 && nowPlaying.hidden && !noSong) toggleSong()
       if (done < 1) return
       clearInterval(earbudTimer)
       then()
@@ -551,7 +557,10 @@ export function createAbout({ onBack } = {}) {
   function takeEyesOffEarbuds({ next = false } = {}) {
     if (!document.body.classList.contains('bag-listening')) return
     clearInterval(earbudTimer)
-    if (nowPlaying.hidden) toggleSong()
+    // closed already: they come out again, once the scene has moved on
+    if (noSong) setTimeout(() => nowPlaying.hidden && scene?.putBack('earbuds', { atOnce: calm.matches }), 0)
+    else if (nowPlaying.hidden) toggleSong()
+    noSong = false
     document.body.classList.remove('bag-listening')
     if (next) return
     document.body.classList.remove('bag-inside-thing')
@@ -560,16 +569,19 @@ export function createAbout({ onBack } = {}) {
 
   // AUTOPLAY: the earbuds come first and the song starts, then each thing in turn, left up long enough
   // to read. After the business card the song fades out and it's back to the whole bag. Any click, key or scroll from
-  // the visitor stops it where it is and leaves them in charge.
+  // the visitor stops it where it is and leaves them in charge, except on the music player: the song can be
+  // paused or closed and the rest carries on.
   const PLAY = [
     ['music', 0], ['tools', 4500], ['about', 8000], ['experience', 9000], ['skills', 7000], ['cards', 5000], ['contact', 6000]
   ] // how long each stays, in ms, once it has opened
   const PLAY_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
   let playTimer = 0
   let playing = false
-  function stopPlaying() {
+  function stopPlaying(event) {
     if (!playing) return
+    if (event?.type && (nowPlaying.contains(event.target) && event.key !== 'Escape' || event.key === 'Tab' || event.key === 'Shift')) return
     playing = false
+    document.body.classList.remove('bag-auto')
     clearTimeout(playTimer)
     yt?.setVolume?.(100) // in case it was fading
     PLAY_STOPS.forEach((type) => window.removeEventListener(type, stopPlaying, true))
@@ -614,6 +626,7 @@ export function createAbout({ onBack } = {}) {
   section.querySelector('.bag-autoplay').addEventListener('click', () => {
     if (!scene || playing) return
     playing = true
+    document.body.classList.add('bag-auto')
     PLAY_STOPS.forEach((type) => window.addEventListener(type, stopPlaying, { capture: true, passive: true }))
     playFrom(0)
   })
