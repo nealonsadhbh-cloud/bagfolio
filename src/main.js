@@ -884,7 +884,7 @@ const WORK_CHARMS = [
   { id: 'horse', title: 'Artwork', kind: 'Paintings &amp; sculpture', href: '/Art.html' },
   { id: 'sunglasses', title: 'USK', kind: 'AR glasses', href: '/ARGlasses.html' },
   { id: 'subzero', title: 'SubZero', kind: 'Engineering', href: '/SubZero.html' },
-  { id: 'leisure', title: 'Commercial', kind: 'Client work', href: '/Commercial.html' },
+  { id: 'leisure', title: 'Choice Stores', kind: 'Retail branding', href: '/Commercial.html' },
   { id: 'cord', title: 'EMRLD', kind: 'Product', href: '/EMRLD.html' },
   { id: 'trivet', title: 'Trivet', kind: 'Product', href: '/Trivet.html' },
   { id: 'archive', title: 'Archive', kind: 'Experiments', href: '/Archive.html' },
@@ -1453,7 +1453,7 @@ designLayer.innerHTML = `
       <span class="design-annotation__icon design-annotation__icon--leisure" aria-hidden="true"></span>
       <span>Leisure Charm</span>
     </div>
-    <p class="design-annotation__subtitle">Client work</p>
+    <p class="design-annotation__subtitle">Choice Stores</p>
       </div>
       <div class="design-annotation__back" aria-hidden="true">
         <img class="design-annotation__image" src="/leisure-card-back.png" alt="Blender view of the Leisure charm on the bag">

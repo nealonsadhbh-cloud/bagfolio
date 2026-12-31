@@ -2,7 +2,7 @@
 // opens beside the bag, its page drifts down to the end, then the next charm's project takes over. After
 // the last one the window closes, "How I built this" is shown and the business card comes up (see main.js).
 // Scrolling, tapping or typing in the page pauses it; closing the window ends it. The window has its own
-// controls meanwhile, to pause or to go to another project.
+// controls meanwhile, to pause or to go to another project, and the line along its top can be dragged.
 
 const ORDER = ['usk', 'emrld', 'subzero', 'commercial', 'trivet', 'comh', 'art', 'archive']
 const HOLD_TOP = 2.4 // seconds on the opening picture
@@ -48,6 +48,10 @@ export function createTour({ panel, buttons, begin, finish }) {
   let wiped = false // the pictures at the foot of the page have been painted over
   let stopped = false // the film on the way down has been started
   let left = 0 // where the tour last scrolled the page to
+  let scrubbing = false // the line along the top is held
+  let skipped = false // it was dragged past the film on the way down
+  let given = 0 // until when USK's film has to get going again after being dragged to
+  let hero = null // USK's opening film, kept for dragging back to
   let halted = [] // films in the page that the pause button stopped, to carry on with
   let last = 0
   let raf = 0
@@ -63,6 +67,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     })
     panel.root.classList.toggle('is-touring', state !== 'off')
     controls.hidden = state === 'off'
+    panel.scrubBar.hidden = state === 'off'
     if (state === 'off') return
     toggle.setAttribute('aria-label', name)
     toggle.title = name
@@ -86,6 +91,9 @@ export function createTour({ panel, buttons, begin, finish }) {
     stopped = false
     left = 0
     halted = []
+    scrubbing = false
+    skipped = false
+    hero = null
     opener = null
     panel.hideFilm()
     if (ORDER[index] === 'comh' || ORDER[index + 1] === 'comh') panel.readyFilm()
@@ -106,7 +114,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     if (!page) return
     page.scrollTop = 0
     page.ownerDocument.dispatchEvent(new Event('autoplay'))
-    opener = page.ownerDocument.querySelector('.usk-hero video')
+    opener = hero = page.ownerDocument.querySelector('.usk-hero video')
     if (opener?.currentTime >= OPENER_TO) opener.currentTime = 0
     if (opener?.paused && !opener.dataset.waiting) page.ownerDocument.querySelector('.usk-film-play')?.click()
     const cards = [...page.ownerDocument.querySelectorAll('.cover-card')]
@@ -124,14 +132,16 @@ export function createTour({ panel, buttons, begin, finish }) {
     if (slides.page.querySelector('.cover-card.active video')?.paused) slides.page.querySelector('#playBtn')?.click()
   }
 
+  // to the foot, unless that would cut off the top of the slide
+  function scrollToSlide(page) {
+    const card = slides.page.querySelector('.cover-card.active')
+    const foot = card ? Math.min(distance, Math.max(0, page.scrollTop + card.getBoundingClientRect().top - 14)) : distance
+    page.scrollTop = foot * ease(Math.min(1, Math.max(0, (time - 1) / 2)))
+  }
+
   function tickSlides(page) {
     distance = Math.max(0, page.scrollHeight - page.clientHeight)
-    if (time < 3.5) {
-      // to the foot, unless that would cut off the top of the slide
-      const card = slides.page.querySelector('.cover-card.active')
-      const foot = card ? Math.min(distance, Math.max(0, page.scrollTop + card.getBoundingClientRect().top - 14)) : distance
-      page.scrollTop = foot * ease(Math.min(1, Math.max(0, (time - 1) / 2)))
-    }
+    if (time < 3.5) scrollToSlide(page)
     const total = REEL_TO + SLIDE * (slides.count - 1)
     // the reel's own clock, so a slow start doesn't cut it short, up to a point
     const played = slides.at ? REEL_TO + SLIDE * (slides.at - 1) + time - slides.since : slides.reel?.currentTime ?? time
@@ -197,11 +207,85 @@ export function createTour({ panel, buttons, begin, finish }) {
     }
   }
 
+  // what happens at the foot of the page, and so how long the whole of it takes
+  function ending(page, way) {
+    const wipes = page?.ownerDocument.querySelector('.wipe')
+    const folder = page?.ownerDocument.querySelector('.folder:not([open])')
+    return { wipes, folder, total: way.top + way.scroll + (wipes ? HOLD_WIPE : folder ? HOLD_FOLDER : HOLD_END) }
+  }
+
+  // THE LINE ALONG THE TOP can be dragged to anywhere in the open project
+  function seek(share) {
+    share = Math.min(0.99, Math.max(0, share)) // the very end would be the next project
+    panel.setProgress(share)
+    if (film) {
+      if (film.duration) film.currentTime = share * film.duration
+      return
+    }
+    const page = panel.scroller()
+    if (!page) return
+    distance = Math.max(0, page.scrollHeight - page.clientHeight)
+    if (slides) {
+      const played = share * (REEL_TO + SLIDE * (slides.count - 1))
+      const at = played < REEL_TO ? 0 : 1 + Math.floor((played - REEL_TO) / SLIDE)
+      const button = slides.page.querySelector(at > slides.at ? '#nextBtn' : '#prevBtn')
+      for (let n = Math.abs(at - slides.at); n > 0; n--) button.click()
+      slides.at = at
+      time = played
+      slides.since = at ? played - (played - REEL_TO) % SLIDE : 0
+      if (!at && slides.reel) slides.reel.currentTime = played
+      scrollToSlide(page)
+      return
+    }
+    const way = wayDown(page)
+    time = share * ending(page, way).total
+    // a page's own demonstration doesn't hold it up once it has been passed, nor does the film on the way
+    shown = time > way.top - 0.4 && !way.stop ? SHOW_LIMIT : 0
+    skipped = !!way.stop && time > way.there
+    if (hero) {
+      opener = time < way.top ? hero : null
+      hero.currentTime = Math.min(time, OPENER_TO)
+    }
+    page.scrollTop = way.at(time)
+    left = page.scrollTop
+  }
+
+  function hold() {
+    if (state === 'off' || !started || scrubbing) return false
+    scrubbing = true
+    panel.scrubBar.classList.add('is-held')
+    film?.pause()
+    haltFilms()
+    return true
+  }
+
+  function letGo() {
+    if (!scrubbing) return
+    scrubbing = false
+    panel.scrubBar.classList.remove('is-held')
+    // USK's film has its own way of starting; past it, it stays where it is
+    if (hero) halted = halted.filter((video) => video !== hero)
+    const button = hero && !opener && hero.ownerDocument.querySelector('.usk-film-play')
+    if (button && button.getAttribute('aria-label')?.startsWith('Pause')) button.click()
+    if (slides) halted = [] // the slide it was left on starts instead
+    if (state === 'playing') run()
+    else haltFilms()
+  }
+
+  // the page's own films stop, to be carried on with later
+  function haltFilms() {
+    if (!started || film) return
+    const playing = [...panel.scroller()?.ownerDocument.querySelectorAll('video') ?? []].filter((video) => !video.paused && !video.ended)
+    playing.forEach((video) => video.pause())
+    halted = [...new Set([...halted, ...playing])]
+  }
+
   function tick(now) {
     if (state !== 'playing') return
     raf = requestAnimationFrame(tick)
     const step = Math.min((now - last) / 1000, 0.5)
     last = now
+    if (scrubbing) return
     if (!started) {
       waited += step
       if (panel.isLoading && waited < LOAD_LIMIT) return
@@ -229,9 +313,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     distance = page ? Math.max(0, page.scrollHeight - page.clientHeight) : 0
     const way = wayDown(page)
     const { top, scroll } = way
-    const wipes = page?.ownerDocument.querySelector('.wipe')
-    const folder = page?.ownerDocument.querySelector('.folder:not([open])')
-    const total = top + scroll + (wipes ? HOLD_WIPE : folder ? HOLD_FOLDER : HOLD_END)
+    const { wipes, folder, total } = ending(page, way)
     // a page can ask for a moment first: Art shows its sculpture
     // can be turned, EMRLD has its composter cranked. It has a limit too
     const busy = page?.ownerDocument.documentElement.classList.contains('is-showing') && shown < SHOW_LIMIT
@@ -243,7 +325,7 @@ export function createTour({ panel, buttons, begin, finish }) {
       page.ownerDocument.dispatchEvent(new Event('autoplay-stop'))
     }
     const stuck = way.stop?.paused && shown > 2
-    if (way.stop && time > way.there && !way.stop.ended && !way.stop.error && !stuck && shown < SHOW_LIMIT) {
+    if (way.stop && !skipped && time > way.there && !way.stop.ended && !way.stop.error && !stuck && shown < SHOW_LIMIT) {
       shown += step
       time = way.there
     }
@@ -253,7 +335,7 @@ export function createTour({ panel, buttons, begin, finish }) {
       const shown = opener.currentTime >= OPENER_TO
       if (shown && !opener.paused) opener.ownerDocument.querySelector('.usk-film-play')?.click()
       if (shown && opener.currentTime > OPENER_TO + 0.1) opener.currentTime = OPENER_TO // a slow computer can run past it
-      if (shown || (opener.paused && time > 1.5) || time > OPENER_TO + LOAD_LIMIT) {
+      if (shown || (opener.paused && time > 1.5 && now > given) || time > OPENER_TO + LOAD_LIMIT) {
         opener = null
         time = top
       } else time = Math.min(time, top + LOAD_LIMIT + 1)
@@ -286,6 +368,13 @@ export function createTour({ panel, buttons, begin, finish }) {
     if (film && !film.ended) film.play().catch(() => {})
     halted.forEach((video) => video.play().catch(() => {}))
     halted = []
+    if (started && opener?.paused && !opener.dataset.waiting) {
+      given = performance.now() + 2500
+      const button = opener.ownerDocument.querySelector('.usk-film-play')
+      if (button?.getAttribute('aria-label')?.startsWith('Play')) button.click()
+      else opener.play().catch(() => {})
+    }
+    if (slides && started) playSlide()
     last = performance.now()
     cancelAnimationFrame(raf)
     raf = requestAnimationFrame(tick)
@@ -320,8 +409,7 @@ export function createTour({ panel, buttons, begin, finish }) {
   function press() {
     if (state === 'playing') {
       // the page's own films stop too, unlike when the visitor takes hold of the page
-      if (started && !film) halted = [...panel.scroller()?.ownerDocument.querySelectorAll('video') ?? []].filter((video) => !video.paused && !video.ended)
-      halted.forEach((video) => video.pause())
+      haltFilms()
       // paused in the moment before USK's film starts: it is stopped as it does
       const coming = opener?.dataset.waiting ? opener : null
       coming?.addEventListener('play', () => {
@@ -354,6 +442,27 @@ export function createTour({ panel, buttons, begin, finish }) {
   toggle.addEventListener('click', press)
   back.addEventListener('click', () => go(-1))
   forward.addEventListener('click', () => go(1))
+
+  const bar = panel.scrubBar
+  const shareAt = (event) => {
+    const box = bar.getBoundingClientRect()
+    return (event.clientX - box.left) / box.width
+  }
+  bar.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || !hold()) return
+    event.preventDefault()
+    bar.setPointerCapture(event.pointerId)
+    seek(shareAt(event))
+  })
+  bar.addEventListener('pointermove', (event) => { if (scrubbing) seek(shareAt(event)) })
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) bar.addEventListener(type, letGo)
+  bar.addEventListener('keydown', (event) => {
+    const by = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[event.key]
+    if (!by || !hold()) return
+    event.preventDefault()
+    seek(Number(bar.getAttribute('aria-valuenow')) / 100 + by)
+    letGo()
+  })
   draw()
 
   return { pause, stop, get state() { return state } }

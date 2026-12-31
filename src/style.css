@@ -1117,6 +1117,8 @@ body.bag-story-inside .name-tag{
   color:inherit;
   cursor:pointer;
 }
+/* pause and the count are beside the name, unless the name is away (portrait phones, below) */
+.project-panel__tour :is(span, .is-toggle){ display:none; }
 .project-panel__tour button:is(:hover, :focus-visible){ background:#ebe6de; }
 .project-panel__tour button:disabled{ opacity:.3; background:none; cursor:default; }
 .project-panel__tour svg{
@@ -1136,16 +1138,35 @@ body.bag-story-inside .name-tag{
 .project-panel__progress{
   position:absolute;
   inset:0 0 auto;
-  z-index:3;
-  height:2px;
+  height:3px;
   background:#22201c;
   transform:scaleX(0);
   transform-origin:0 50%;
-  opacity:0;
-  transition:opacity .3s ease;
-  pointer-events:none;
+  opacity:.7;
+  transition:height .15s ease;
 }
-.project-panel.is-touring .project-panel__progress{ opacity:.7; }
+/* and it can be dragged: the strip that takes hold of it is taller than the line that shows */
+.project-panel__scrub{
+  position:absolute;
+  inset:0 0 auto;
+  z-index:4;
+  height:16px;
+  cursor:ew-resize;
+  touch-action:none;
+  outline:none;
+}
+.project-panel__scrub[hidden]{ display:none; }
+.project-panel__scrub::before{
+  content:'';
+  position:absolute;
+  inset:0 0 auto;
+  height:3px;
+  background:rgba(34,32,28,.14);
+  transition:height .15s ease;
+}
+.project-panel__scrub:is(:hover, :focus-visible, .is-held)::before,
+.project-panel__scrub:is(:hover, :focus-visible, .is-held) .project-panel__progress{ height:8px; }
+.project-panel[data-project="usk"] .project-panel__scrub::before{ background:rgba(214,234,238,.25); }
 
 .project-panel__close{
   display:grid;
@@ -1318,6 +1339,10 @@ body.bag-story-inside .name-tag{
   .project-panel.is-walking .project-panel__sheet{ top:0; border-radius:0; }
   body:has(.project-panel.is-walking) :is(.charm-thread, .bag-menu){ display:none; }
   /* the bag has the strip to itself */
+  .project-panel__tour :is(span, .is-toggle){ display:inline; }
+  .project-panel__tour .is-toggle{ display:grid; }
+  .project-panel__scrub{ height:22px; }
+  .project-panel__scrub::before, .project-panel__progress{ height:4px; }
   .project-open .name-tag{ opacity:0; visibility:hidden; transition:opacity .4s ease, visibility 0s .4s; }
   .bag-menu{
     right:0;

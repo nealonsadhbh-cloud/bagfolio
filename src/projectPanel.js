@@ -11,7 +11,7 @@ export const PROJECTS = {
   emrld: { title: 'EMRLD', heading: 'Composter', kind: '', href: '/EMRLD.html' },
   trivet: { title: 'Trivet', heading: 'Coaster', kind: '', href: '/Trivet.html' },
   subzero: { title: 'SubZero', heading: 'SubZero Engineering', kind: '', href: '/SubZero.html' },
-  commercial: { title: 'Commercial', heading: 'Client work', kind: '', href: '/Commercial.html' },
+  commercial: { title: 'Choice Stores', kind: '', href: '/Commercial.html' },
   archive: { title: 'Archive', kind: '', href: '/Archive.html' },
 }
 
@@ -43,7 +43,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
         </div>
         <div class="project-panel__tour" role="group" aria-label="Tour" hidden>
           <button type="button" aria-label="Previous project" title="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-          <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+          <button class="is-toggle" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
           <span></span>
           <button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
         </div>
@@ -51,7 +51,9 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </header>
-      <div class="project-panel__progress" aria-hidden="true"></div>
+      <div class="project-panel__scrub" role="slider" tabindex="0" aria-label="Move through this project" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+        <div class="project-panel__progress"></div>
+      </div>
       <div class="project-panel__body">
         <iframe class="project-panel__frame" title="Project" loading="eager"></iframe>
         <div class="project-panel__exhibition" hidden>
@@ -262,6 +264,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
     sheet,
     root,
     tourControls: root.querySelector('.project-panel__tour'),
+    scrubBar: root.querySelector('.project-panel__scrub'),
     get isLoading() { return root.classList.contains('is-loading') },
     // whatever scrolls in the open project: its page, or Comh's own panel
     scroller() {
@@ -280,6 +283,9 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
       walk.hidden = true
       walkFilm.pause()
     },
-    setProgress(share) { progress.style.transform = `scaleX(${share})` },
+    setProgress(share) {
+      progress.style.transform = `scaleX(${share})`
+      progress.parentElement.setAttribute('aria-valuenow', Math.round(share * 100))
+    },
   }
 }

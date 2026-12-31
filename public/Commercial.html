@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/project.css">
+<link rel="stylesheet" href="/project.css?v=2">
 
 <style>
 .project-nav{
@@ -160,6 +160,16 @@
   .project-nav a.nav-home svg{ width:17px; height:17px; }
 }
 </style>
+<style>
+/* the logo on the blue it is seen on at the store */
+.project-more .is-wide .choice-identity{ position:relative; aspect-ratio:2 / 1; background:#0b4ea2; }
+.choice-identity img{ position:absolute; inset:0; margin:auto; width:auto; height:74%; aspect-ratio:400 / 382; }
+/* two pieces of work, kept apart: the Leisure range's own identity, and the store's signs and graphics */
+.choice-part h2{ font-size:1rem; font-weight:600; line-height:1.4; }
+.choice-part p{ margin-top:3px; }
+.choice-part.is-second{ padding-top:28px; border-top:1px solid #e6e1d9; }
+.choice-part{ margin-bottom:-8px; }
+</style>
 </head>
 
 <body class="project-page">
@@ -187,28 +197,40 @@
 
     <section class="project-idea">
       <div>
-        <h1>Giving Leisure its own identity</h1>
-        <p>I designed the logo for Choice Stores’ Leisure range, plus the signs and promotional graphics around the new Tullamore store.</p>
+        <h1>Giving Leisure its own identity.</h1>
+        <p>Developed the visual identity for Choice Stores’ Leisure range, alongside signage and environmental graphics for its new Tullamore store.</p>
       </div>
       <img class="project-picture" src="/projects/leisure-sign.jpg" alt="The Leisure logo on the Choice shopfront, beside the other category signs">
     </section>
 
     <section class="project-more">
-      <figure>
-        <img class="project-picture" src="/projects/leisure.jpg" alt="The corner of the store from above">
-        <figcaption>The corner sign</figcaption>
+      <div class="is-wide choice-part">
+        <h2>Leisure Identity</h2>
+        <p>Logo and branded graphics for the Leisure range.</p>
+      </div>
+      <figure class="is-wide">
+        <div class="project-picture choice-identity"><img src="/projects/leisure-logo.png" alt="The Leisure logo: a yellow sun with the name inside, ringed by a tent, plane, parasol, camera, hiker, canoe and other holiday things"></div>
+        <figcaption>Leisure visual identity</figcaption>
       </figure>
+      <div class="is-wide choice-part is-second">
+        <h2>Retail Environment</h2>
+        <p>Exterior signage and in-store graphics for the Tullamore store.</p>
+      </div>
       <figure>
         <video class="project-picture" id="shoppers" data-tour-stop src="/projects/choice-shoppers.mp4" poster="/projects/choice-shoppers.jpg" muted playsinline preload="auto" aria-label="Render of a shelving run with a patterned blue header, stocked at one end. One shopper looks along the shelves while another puts their phone down and picks up a bottle"></video>
-        <figcaption>Patterned shelf header</figcaption>
+        <figcaption>In-store graphic application</figcaption>
+      </figure>
+      <figure>
+        <img class="project-picture" src="/projects/leisure.jpg" alt="The corner of the store from above">
+        <figcaption>Exterior signage</figcaption>
       </figure>
       <figure class="is-wide">
         <img class="project-picture" src="/projects/choice-wall.jpg?v=4" alt="Render of the store with A Home For All Seasons in large lime letters across the blue back wall">
-        <figcaption>Back wall lettering. I determined the 12.65 m width and positioned the lettering in relation to the windows, shelving and sightlines.</figcaption>
+        <figcaption>Back-wall environmental graphics. Positioned the 12.65 m lettering in relation to the store’s windows, shelving and sightlines.</figcaption>
       </figure>
       <figure class="is-wide">
         <img class="project-picture" src="/projects/choice-aerial.jpg" alt="The finished Choice store and car park from the air">
-        <figcaption>The finished store in Tullamore</figcaption>
+        <figcaption>Completed Choice Stores, Tullamore</figcaption>
       </figure>
     </section>
 
