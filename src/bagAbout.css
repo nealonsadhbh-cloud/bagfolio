@@ -361,7 +361,7 @@
   display:none;
 }
 
-/* RUMMAGE: the same kind of prompt as "Charmed? Click a bagcharm" on the landing page. */
+/* RUMMAGE: a prompt in the corner, for what can be done with the things. */
 .bag-rummage{
   position:fixed;
   right:40px;

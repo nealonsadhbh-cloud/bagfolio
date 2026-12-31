@@ -9,7 +9,7 @@ export const PROJECTS = {
   // these pages open on their own logo, so the panel says what the thing is instead of its name
   usk: { title: 'USK', heading: 'AR glasses', kind: '', href: '/ARGlasses.html' },
   emrld: { title: 'EMRLD', heading: 'Composter', kind: '', href: '/EMRLD.html' },
-  trivet: { title: 'Trivet', heading: 'Coaster', kind: '', href: '/Trivet.html' },
+  trivet: { title: 'Trivet', kind: '', href: '/Trivet.html' },
   subzero: { title: 'SubZero', heading: 'SubZero Engineering', kind: '', href: '/SubZero.html' },
   commercial: { title: 'Choice Stores', kind: '', href: '/Commercial.html' },
   archive: { title: 'Archive', kind: '', href: '/Archive.html' },

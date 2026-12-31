@@ -79,47 +79,8 @@ document.body.appendChild(nameTag)
 
 const charmPrompt = document.createElement('div')
 
-charmPrompt.innerHTML = `
-  <div class="prompt-line1">
-    <span class="prompt-word">Charmed?</span>
-    <svg class="prompt-sparkle" viewBox="-3 -3 54 62" aria-hidden="true" focusable="false">
-      <defs>
-        <radialGradient id="prompt-chrome" cx="48%" cy="37%" r="67%">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset=".32" stop-color="#f9fbfb"/>
-          <stop offset=".5" stop-color="#dfe5e5"/>
-          <stop offset=".63" stop-color="#899698"/>
-          <stop offset=".72" stop-color="#f8faf9"/>
-          <stop offset=".83" stop-color="#a8b2b2"/>
-          <stop offset=".94" stop-color="#566365"/>
-          <stop offset="1" stop-color="#e4e9e9"/>
-        </radialGradient>
-        <linearGradient id="prompt-chrome-loop" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset=".35" stop-color="#899597"/>
-          <stop offset=".55" stop-color="#ffffff"/>
-          <stop offset=".8" stop-color="#667375"/>
-          <stop offset="1" stop-color="#e6ebeb"/>
-        </linearGradient>
-      </defs>
-      <g transform="rotate(-23 24 28)">
-      <circle cx="32.5" cy="7" r="4.5" fill="none" stroke="#586365" stroke-width="3"/>
-      <circle cx="32.5" cy="7" r="4.5" fill="none" stroke="url(#prompt-chrome-loop)" stroke-width="1.8"/>
-      <path d="M29 12 C27 20 24 22 17 20 L7 17 C4 16 3 19 6 21
-        C13 26 15 29 13 35 L9 47 C8 51 10 52 13 49 L22 38
-        C26 34 31 34 39 36 C42 37 43 34 40 32 C32 26 29 21 29 12 Z"
-        fill="url(#prompt-chrome)" stroke="#667275" stroke-width="1" stroke-linejoin="round"/>
-      <path d="M7 18 C16 22 22 25 27 16 M10 47 C15 37 19 32 17 28"
-        fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".9"/>
-      <path d="M13 46 C20 36 25 31 37 34"
-        fill="none" stroke="#657274" stroke-width=".8" stroke-linecap="round" opacity=".65"/>
-      </g>
-    </svg>
-  </div>
-  <div class="prompt-line2">
-    ${window.matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} a bagcharm
-  </div>
-`
+// in the corner: what kind of project the charm under the pointer opens. Nothing until then
+charmPrompt.innerHTML = '<div class="prompt-line2"></div>'
 
 charmPrompt.className = 'charm-prompt'
 
@@ -385,64 +346,6 @@ promptStyle.innerHTML = `
   opacity:0;
 }
 
-.prompt-line1{
-  position:relative;
-  display:inline-block;
-  font-family:'Instrument Serif', Georgia, serif;
-  /* a little above the "How I built this" pill, well below the name */
-  font-size:clamp(1.2rem, 1.45vw, 1.4rem);
-  font-style:italic;
-  font-weight:400;
-  letter-spacing:0;
-  color:#1a1a1a;
-  opacity:1;
-}
-
-.prompt-line1.show{
-  opacity:1;
-  transition:none;
-}
-
-.prompt-word{
-  display:inline-block;
-  padding:0 .08em;
-  white-space:nowrap;
-  opacity:1;
-  clip-path:inset(0 100% 0 0);
-}
-
-.prompt-sparkle{
-  position:absolute;
-  top:50%;
-  left:0;
-  width:40px;
-  height:46px;
-  opacity:0;
-  transform:translate(-50%,-50%) scale(.4);
-  filter:drop-shadow(0 1px 2px rgba(0,0,0,.25));
-  pointer-events:none;
-}
-
-.prompt-line1.show .prompt-word{
-  animation:charm-reveal 1.8s linear both;
-}
-
-.prompt-line1.show .prompt-sparkle{
-  animation:charm-swipe 1.8s linear both;
-}
-
-@keyframes charm-reveal{
-  from{clip-path:inset(0 100% 0 0);}
-  to{clip-path:inset(0 0 0 0);}
-}
-
-@keyframes charm-swipe{
-  0%{left:0; opacity:0; transform:translate(-50%,-50%) scale(.4);}
-  10%{opacity:1; transform:translate(-50%,-50%) scale(1);}
-  90%{opacity:1; transform:translate(-50%,-50%) scale(1);}
-  100%{left:100%; opacity:0; transform:translate(-50%,-50%) scale(.4);}
-}
-
 .prompt-line2{
   margin-top:5px;
   font-family:'DM Sans', system-ui, sans-serif;
@@ -476,27 +379,11 @@ promptStyle.innerHTML = `
 }
 `
 document.head.appendChild(promptStyle)
-const promptLine1 =
-  charmPrompt.querySelector('.prompt-line1')
-
 const promptLine2 =
   charmPrompt.querySelector('.prompt-line2')
-const defaultPromptText = promptLine2.textContent.trim()
 
 let promptStarted = window.location.pathname !== '/' &&
   window.location.pathname !== '/index.html'
-let charmLabelReady = false
-
-function showCharmPrompt() {
-  promptStarted = true
-  promptLine1.classList.add('show')
-  setTimeout(() => {
-    promptLine2.classList.add('show')
-    setTimeout(() => {
-      charmLabelReady = true
-    }, 4500)
-  }, 2000)
-}
 
 
 
@@ -2126,12 +2013,8 @@ let promptResetTimer = null
 function resetCharmPrompt() {
   if (promptResetTimer !== null || !promptLine2.classList.contains('is-hovering')) return
   promptResetTimer = window.setTimeout(() => {
-    promptLine2.textContent = ''
     promptLine2.classList.remove('is-hovering')
-    promptResetTimer = window.setTimeout(() => {
-      promptLine2.textContent = defaultPromptText
-      promptResetTimer = null
-    }, 3000)
+    promptResetTimer = null
   }, 500)
 }
 
@@ -2176,8 +2059,6 @@ function updateCharmHover() {
       swayCharm(charm)
     }
   }
-
-  if (!charmLabelReady) return
 
   if (promptResetTimer !== null) {
     window.clearTimeout(promptResetTimer)
@@ -2442,7 +2323,7 @@ if (bagModel && (!promptStarted || hoveredCharm !== 'archive') && !archiveClicke
     (promptStarted || !designMode && designProgress <= 0.001)) {
   idleTime += idleElapsed * 0.18
   if (!promptStarted && idleTime >= Math.PI / 4) {
-    showCharmPrompt()
+    promptStarted = true
   }
 }
 

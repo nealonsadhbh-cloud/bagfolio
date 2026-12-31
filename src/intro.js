@@ -9,7 +9,7 @@ const SHOWN = [
   { charm: 'keychain', id: 'comh', title: 'Comh exhibition' },
   { charm: 'cordEnd', id: 'emrld', title: 'EMRLD composter' },
 ]
-const WAIT = 1.6 // seconds after the bag's own invitation has come up
+const WAIT = 1.6 // seconds once the bag has been looked at for a moment
 const EACH = 2.7 // how long each charm's turn is
 const GAP = 0.45 // the last preview fades out before the next comes up
 const REST = 0.9 // before the note about the tour, and once a visitor is back at the bag
@@ -165,7 +165,7 @@ export function createIntro({
   }
 
   return {
-    // once a frame, from when the bag has made its own invitation
+    // once a frame
     tick(now) {
       if (!left.length) {
         if (root.isConnected && !root.classList.contains('is-gone')) {
