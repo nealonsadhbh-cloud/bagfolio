@@ -34,6 +34,19 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
   mask:url('/usk/logo-shape.png') center / 100% 100% no-repeat;
 }
 .usk-logo::after{ background:url('/usk/logo-frost.png') center / 100% 100% no-repeat; }
+/* what they are, there before the film starts (see usk.js) */
+.usk-logo span{
+  position:absolute;
+  top:calc(100% + 10px);
+  left:8px;
+  font-size:clamp(.95rem, 1.25vw, 1.1rem);
+  line-height:1.4;
+  white-space:nowrap;
+  color:#fff;
+  text-shadow:0 0 14px rgba(0,0,0,.5);
+  animation:usk-name .7s ease both;
+}
+@keyframes usk-name{ from{ opacity:0; } }
 .usk-hero h1{
   position:absolute;
   top:clamp(108px, 17vh, 170px);
@@ -125,12 +138,23 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
 .usk-people > img{ width:100%; height:100%; aspect-ratio:4 / 5; object-fit:cover; }
 .usk-rider{ position:relative; overflow:hidden; }
 .usk-rider video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* the name and its line, in the black under the two photos */
+.usk-brand{ grid-column:1 / -1; display:grid; justify-items:center; gap:18px; padding:calc(var(--band) * .62) 24px 0; text-align:center; }
+.usk-brand__logo{ position:relative; width:clamp(180px, 24vw, 320px); aspect-ratio:810 / 158; }
+.usk-brand__logo::before, .usk-brand__logo::after{ content:""; position:absolute; inset:0; }
+.usk-brand__logo::before{ /* there is no picture behind for the glass to blur, so it has the slopes' cold light */
+  background:linear-gradient(100deg, #6f9aa3, #a9c6cb 45%, #6a969f);
+  -webkit-mask:url('/usk/logo-shape.png') center / 100% 100% no-repeat;
+  mask:url('/usk/logo-shape.png') center / 100% 100% no-repeat;
+}
+.usk-brand__logo::after{ background:url('/usk/logo-frost.png') center / 100% 100% no-repeat; }
+.usk-brand p{ font-size:clamp(1rem, 1.6vw, 1.25rem); line-height:1.4; color:#f1f8f9; }
 /* the print, set out like the other projects: words on the left, rounded picture on the right */
-.usk-people figure{ grid-column:1 / -1; justify-self:center; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:24px clamp(24px, 4vw, 56px); width:min(90%, 1040px); margin:calc(var(--band) - 6px) 0 0; padding:clamp(28px, 4vw, 40px) 0; border-block:1px solid rgba(223,238,240,.2); }
+.usk-people figure{ grid-column:1 / -1; justify-self:center; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:24px clamp(24px, 4vw, 56px); width:min(90%, 1040px); margin:calc(var(--band) * .62 - 6px) 0 0; padding:clamp(28px, 4vw, 40px) 0; border-block:1px solid rgba(223,238,240,.2); }
 .usk-people figure img{ order:1; display:block; width:100%; height:auto; aspect-ratio:4 / 3; object-fit:cover; border-radius:12px; }
 .usk-people figcaption{ display:grid; gap:16px; line-height:1.5; color:#b9cbce; }
 .usk-people figcaption p{ margin:0; max-width:40ch; text-wrap:pretty; }
-.usk-people figcaption p:first-child{ font-size:clamp(1.1rem, 2vw, 1.45rem); line-height:1.35; color:#f1f8f9; }
+.usk-people figcaption h2{ margin:0; font-family:inherit; font-weight:400; text-wrap:balance; font-size:clamp(1.1rem, 2vw, 1.45rem); line-height:1.35; color:#f1f8f9; }
 @media (max-width:560px){ .usk-people figure{ grid-template-columns:1fr; } .usk-people figure img{ order:0; } }
 
 /* the page's nav, on black */
@@ -151,6 +175,7 @@ html.is-embedded .usk-lens{ height:clamp(400px, 92vh, 620px); }
   .usk-shot{ position:absolute; bottom:0; height:96vw; object-position:53% 50%; -webkit-mask-image:linear-gradient(transparent, #000 34%); mask-image:linear-gradient(transparent, #000 34%); }
   .usk-logo, .usk-hero h1{ top:92px; }
   .usk-hero h1{ max-width:15ch; }
+  .usk-logo span{ top:calc(100% + 6px); font-size:.78rem; }
   .usk-people{ grid-template-columns:1fr; }
   .usk-rider{ aspect-ratio:1104 / 864; }
   .usk-people figure{ width:88%; }

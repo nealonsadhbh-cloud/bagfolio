@@ -1,8 +1,9 @@
 // THE FILMS play while they are on screen, from the moment the page opens. The one at the top has its
-// own button to pause it; the quiet loop has none.
+// own button to pause it; the quiet loop has none. A film can be held on its first picture for a moment
+// first (hold, in ms, from when the page has loaded); it is marked data-waiting until then.
 const PLAY_ICON = 'M8 5.5v13l10.5-6.5z'
 const PAUSE_ICON = 'M9 6v12M15 6v12'
-function playOnScreen(box, name, always = false) {
+function playOnScreen(box, name, always = false, hold = 0) {
   const film = box.querySelector('video')
   const button = box.querySelector('.usk-play')
   const still = matchMedia('(prefers-reduced-motion:reduce)')
@@ -11,9 +12,15 @@ function playOnScreen(box, name, always = false) {
   function show() {
     button?.setAttribute('aria-label', `${wanted ? 'Pause' : 'Play'} the ${name}`)
     button?.querySelector('path').setAttribute('d', wanted ? PAUSE_ICON : PLAY_ICON)
-    if (!wanted || !seen) film.pause()
+    if (!wanted || !seen || film.dataset.waiting) film.pause()
     // scrolling away while it starts also ends the play request; only a real refusal turns it off
     else film.play().catch((error) => { if (error.name === 'NotAllowedError') { wanted = false; show() } })
+  }
+  if (hold) {
+    film.dataset.waiting = 'true'
+    const start = () => setTimeout(() => { delete film.dataset.waiting; show() }, hold)
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
   }
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; show() }, { threshold: .2 }).observe(box)
   if (button) {
@@ -33,7 +40,7 @@ function playOnScreen(box, name, always = false) {
   const hud = hero.querySelector('.usk-hud')
   const metres = hud.querySelector('b')
   const HUD_FROM = 4.6, HUD_TO = 6.1   // seconds into the film
-  const film = playOnScreen(hero, 'film', true)
+  const film = playOnScreen(hero, 'film', true, 1800) // time to read what they are
   function tick() {
     const t = film.currentTime
     hud.classList.toggle('is-on', t > HUD_FROM && t < HUD_TO)

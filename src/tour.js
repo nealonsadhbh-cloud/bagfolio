@@ -108,7 +108,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     page.ownerDocument.dispatchEvent(new Event('autoplay'))
     opener = page.ownerDocument.querySelector('.usk-hero video')
     if (opener?.currentTime >= OPENER_TO) opener.currentTime = 0
-    if (opener?.paused) page.ownerDocument.querySelector('.usk-film-play')?.click()
+    if (opener?.paused && !opener.dataset.waiting) page.ownerDocument.querySelector('.usk-film-play')?.click()
     const cards = [...page.ownerDocument.querySelectorAll('.cover-card')]
     // the ones left out are at the end of the row
     while (SLIDE_SKIP.some((name) => cards.at(-1)?.getAttribute('aria-label') === `Show ${name}`)) cards.pop()
@@ -248,6 +248,7 @@ export function createTour({ panel, buttons, begin, finish }) {
       time = way.there
     }
     if (opener) {
+      if (opener.dataset.waiting) time = 0 // it is about to start
       // the film's own clock, so a slow start doesn't cut it short; its button stops it on the valley
       const shown = opener.currentTime >= OPENER_TO
       if (shown && !opener.paused) opener.ownerDocument.querySelector('.usk-film-play')?.click()
@@ -321,6 +322,13 @@ export function createTour({ panel, buttons, begin, finish }) {
       // the page's own films stop too, unlike when the visitor takes hold of the page
       if (started && !film) halted = [...panel.scroller()?.ownerDocument.querySelectorAll('video') ?? []].filter((video) => !video.paused && !video.ended)
       halted.forEach((video) => video.pause())
+      // paused in the moment before USK's film starts: it is stopped as it does
+      const coming = opener?.dataset.waiting ? opener : null
+      coming?.addEventListener('play', () => {
+        if (state !== 'paused' || opener !== coming) return
+        coming.pause()
+        halted = [coming]
+      }, { once: true })
       pause()
     } else if (state === 'paused') {
       // carry on from wherever the visitor has scrolled to, if they have

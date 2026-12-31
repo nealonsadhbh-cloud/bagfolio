@@ -15,7 +15,7 @@ if (moved) location.replace(moved + location.search)
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/project.css">
-<link rel="stylesheet" href="/usk.css">
+<link rel="stylesheet" href="/usk.css?v=2">
 
 <style>
 .project-nav{
@@ -190,7 +190,7 @@ if (moved) location.replace(moved + location.search)
     <section class="usk-hero">
       <video data-tour-show="24" class="usk-shot" src="/usk/ride.mp4" poster="/usk/land.jpg" width="1024" height="576" muted playsinline preload="auto" aria-label="The glasses lift off smooth, wind-shaped snow, turn round and are put on; through the lens, a route line leads down a snowy valley"></video>
       <p class="usk-hud" aria-hidden="true"><b>200 m</b><span>then left</span></p>
-      <div class="usk-logo" role="img" aria-label="USK"></div>
+      <div class="usk-logo" role="img" aria-label="USK, AR Navigation Glasses"><span>AR Navigation Glasses</span></div>
       <h1>Navigate without looking down.</h1>
       <button class="usk-play usk-film-play" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
     </section>
@@ -210,11 +210,15 @@ if (moved) location.replace(moved + location.search)
       <div class="usk-rider" data-tour-pause>
         <video src="/usk/snowboarder.mp4" poster="/usk/snowboarder.jpg" width="1104" height="864" muted loop playsinline preload="metadata" aria-label="A snowboarder in amber-lensed USK glasses, riding across an open slope below a line of mountains"></video>
       </div>
+      <div class="usk-brand">
+        <div class="usk-brand__logo" role="img" aria-label="USK"></div>
+        <p>Designed for life in motion.</p>
+      </div>
       <figure>
         <img src="/usk/print.jpg?v=3" width="915" height="682" loading="lazy" alt="The yellow-green glasses laid out on a 3D printer's plate">
         <figcaption>
+          <h2>From digital model to physical prototype.</h2>
           <p>Modelled in SolidWorks, visualised in Blender and 3D printed.</p>
-          <p>Hands-free navigation, directly in your field of view.</p>
         </figcaption>
       </figure>
     </section>
@@ -308,7 +312,7 @@ window.addEventListener("load", () => {
 
 </script>
 
-<script src="/usk.js?v=2"></script>
+<script src="/usk.js?v=3"></script>
 
 </body>
 </html>
