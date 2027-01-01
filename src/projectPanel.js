@@ -61,7 +61,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
             <section class="project-idea" style="padding-top:0">
               <div>
                 <h2>Walk through the exhibition</h2>
-                <p>A group show I painted for, designed and rebuilt online.</p>
+                <p>A group exhibition I contributed paintings to, helped design and later reconstructed as an explorable digital gallery.</p>
                 <a class="project-panel__enter" href="/Comh.html">Enter exhibition</a>
               </div>
               <img class="project-picture" src="/projects/comh.jpg" alt="The Comh gallery seen from the street">

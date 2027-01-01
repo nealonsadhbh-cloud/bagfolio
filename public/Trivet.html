@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/project.css?v=2">
+<link rel="stylesheet" href="/project.css?v=3">
 
 <style>
 .project-nav{
@@ -162,7 +162,20 @@
 </style>
 <style>
 /* from drawing to coaster: whole drawings, so the frames keep their shape, with an edge as they are on white */
-.project-more figure:not(.is-wide) .project-picture{ aspect-ratio:4 / 3; box-shadow:0 0 0 1px #e6e1d9; }
+/* from the drawing to the coaster: one picture that changes, with its four steps under it */
+.project-more .steps .steps__stage{ position:relative; overflow:hidden; aspect-ratio:3 / 2; background:#f7f7f7; box-shadow:0 0 0 1px #e6e1d9; }
+.steps__stage img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; visibility:hidden; transition:opacity .8s ease, visibility 0s .8s; }
+.steps__stage img:last-child{ object-fit:cover; }
+.steps__stage img.is-on{ opacity:1; visibility:visible; transition:opacity .8s ease; }
+.steps__list{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:14px 0 0; padding:0; list-style:none; }
+.steps button{ position:relative; display:block; width:100%; height:100%; padding:12px 0 6px; border:0; border-top:2px solid #e6e1d9; background:none; font:inherit; font-size:.92rem; line-height:1.4; text-align:left; color:#6b6760; cursor:pointer; transition:color .2s; }
+.steps button span{ display:block; margin-bottom:2px; font-size:.8rem; color:#8a847b; }
+.steps button::before{ content:''; position:absolute; inset:-2px 0 auto; height:2px; background:#22201c; transform:scaleX(0); transform-origin:0 50%; }
+.steps button:is(:hover, :focus-visible, [aria-current]){ color:#22201c; }
+.steps button[aria-current]::before{ transform:none; }
+.steps.is-playing button[aria-current]::before{ animation:step-runs 2.6s linear; }
+@keyframes step-runs{ from{ transform:scaleX(0); } }
+@media (max-width:560px){ .steps__list{ grid-template-columns:1fr 1fr; } }
 </style>
 </head>
 
@@ -198,29 +211,82 @@
     </section>
 
     <section class="project-more">
-      <figure>
-        <img class="project-picture" src="/projects/trivet-sketch.jpg" alt="A triskele inked over a pencil construction of overlapping circles">
-        <figcaption>Hand-drawn geometric study</figcaption>
-      </figure>
-      <figure>
-        <img class="project-picture" src="/projects/trivet-cad.jpg" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
-        <figcaption>CAD geometric construction</figcaption>
-      </figure>
-      <figure>
-        <img class="project-picture" src="/projects/trivet-dimensions.jpg" alt="The triskele in SolidWorks, with the width and spacing of its spirals dimensioned">
-        <figcaption>Dimensioned spiral design</figcaption>
-      </figure>
-      <figure>
-        <img class="project-picture" src="/projects/trivet-coaster.jpg" alt="The triskele coaster in wood, lying beside its holder">
-        <figcaption>Finished wooden coaster</figcaption>
-      </figure>
       <figure class="is-wide">
         <img class="project-picture" src="/projects/trivet-packaging.jpg?v=2" alt="The open pink Trivet box, with the red Celtic pattern inside the lid and the coaster set in shredded paper">
         <figcaption>Packaging design</figcaption>
       </figure>
+      <div class="is-wide steps" id="steps" role="group" aria-label="How the triskele coaster was designed, in four steps" data-tour-stop>
+        <div class="project-picture steps__stage">
+          <img class="is-on" src="/projects/trivet-sketch.jpg" alt="A triskele inked over a pencil construction of overlapping circles">
+          <img src="/projects/trivet-cad.jpg" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
+          <img src="/projects/trivet-dimensions.jpg" alt="The triskele in SolidWorks, with the width and spacing of its spirals dimensioned">
+          <img src="/projects/trivet-coaster.jpg" alt="The triskele coaster in wood, lying beside its holder">
+        </div>
+        <ol class="steps__list">
+          <li><button type="button" aria-current="step"><span>1</span>Hand-drawn geometric study</button></li>
+          <li><button type="button"><span>2</span>CAD geometric construction</button></li>
+          <li><button type="button"><span>3</span>Dimensioned spiral design</button></li>
+          <li><button type="button"><span>4</span>Finished wooden coaster</button></li>
+        </ol>
+      </div>
     </section>
 
 </main>
+
+<script>
+// THE STEPS: gone through once, when they come into view, and left on the coaster. Any can be picked.
+{
+  const steps = document.getElementById('steps')
+  const pictures = [...steps.querySelectorAll('img')]
+  const buttons = [...steps.querySelectorAll('button')]
+  const EACH = 2600 // as long as step-runs, above
+  let timer = 0
+  const show = (at) => {
+    pictures.forEach((picture, i) => picture.classList.toggle('is-on', i === at))
+    buttons.forEach((button, i) => i === at ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current'))
+  }
+  // the tour (src/tour.js) stops here as it does at a film, so it is told the same things
+  steps.paused = true
+  steps.ended = false
+  const finish = () => {
+    clearTimeout(timer)
+    steps.classList.remove('is-playing')
+    steps.paused = steps.ended = true
+  }
+  const play = (at = 0) => {
+    steps.paused = false
+    steps.classList.add('is-playing')
+    show(at)
+    timer = setTimeout(() => at + 1 < pictures.length ? play(at + 1) : finish(), EACH)
+  }
+  const seen = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    seen.disconnect()
+    play()
+  }, { threshold: 0.6 })
+  seen.observe(steps)
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    seen.disconnect()
+    finish()
+    show(i)
+  }))
+  document.addEventListener('autoplay', () => {
+    seen.disconnect()
+    clearTimeout(timer)
+    show(0)
+    steps.classList.remove('is-playing')
+    steps.paused = true
+    steps.ended = false
+    let started = false
+    const start = () => {
+      if (started || steps.ended) return
+      started = true
+      play()
+    }
+    for (const type of ['autoplay-stop', 'wheel', 'touchstart', 'pointerdown', 'keydown']) document.addEventListener(type, start, { once: true, passive: true })
+  })
+}
+</script>
 
 <script>
 

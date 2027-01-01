@@ -79,248 +79,15 @@ document.body.appendChild(nameTag)
 
 const charmPrompt = document.createElement('div')
 
-// in the corner: what kind of project the charm under the pointer opens. Nothing until then
+// in the corner: the name of the project the charm under the pointer opens. Nothing until then
 charmPrompt.innerHTML = '<div class="prompt-line2"></div>'
 
 charmPrompt.className = 'charm-prompt'
 
 document.body.appendChild(charmPrompt)
-const arHud = document.createElement('div')
-
-arHud.className = 'ar-hud'
-
-arHud.innerHTML = `
-
-<div class="compass">
-  N 024°
-</div>
-
-<div class="route-line"></div>
-
-<div class="route-node node1">
-  <span class="route-label"><span>Base Station</span><small>2.1 km</small></span>
-</div>
-<div class="route-node node2">
-  <span class="route-label"><span>Lift Access</span><small>320 m</small></span>
-</div>
-<div class="route-node node3">
-  <span class="route-label"><span>Summit Route</span><small>1.4 km</small></span>
-</div>
-
-`
-
-document.body.appendChild(arHud)
-arHud.style.opacity = '0'
-
 const promptStyle = document.createElement('style')
 
 promptStyle.innerHTML = `
-.ar-hud{
-
-  position:fixed;
-  inset:0;
-
-  opacity:0;
-
-  pointer-events:none;
-
-  z-index:3000;
-
-  background:
-    rgba(0,0,0,.98);
-
-  transition:
-    opacity .5s ease;
-
-}
-
-.nav-ring{
-
-  position:absolute;
-
-  width:320px;
-  height:320px;
-
-  border:2px solid
-  rgba(137,231,255,.18);
-
-  border-radius:50%;
-
-  left:50%;
-  top:50%;
-
-  transform:
-    translate(-50%,-50%);
-
-}
-
-.nav-arrow{
-
-  position:absolute;
-
-  left:50%;
-  top:50%;
-
-  transform:
-    translate(-50%,-50%);
-
-  color:#89e7ff;
-
-  font-size:5rem;
-
-  text-shadow:
-    0 0 20px #89e7ff,
-    0 0 40px #89e7ff;
-
-}
-.elevation{
-
-  position:absolute;
-
-  right:60px;
-  top:50%;
-
-  width:4px;
-  height:180px;
-
-  background:
-  linear-gradient(
-    to top,
-    transparent,
-    white
-  );
-
-}
-.route-line{
-
-  position:absolute;
-
-  left:53%;
-  top:34%;
-
-  width:10px;
-  height:53%;
-
-  transform:
-    rotate(11deg);
-
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      #8fe9ff 0 14px,
-      transparent 14px 34px
-    );
-
-  filter:
-    drop-shadow(
-      0 0 12px #8fe9ff
-    );
-
-}
-    .route-node{
-
-  position:absolute;
-
-  width:14px;
-  height:14px;
-
-  border-radius:50%;
-
-  background:#a8efff;
-
-  box-shadow:
-    0 0 18px #a8efff;
-
-}
-
-.route-node::after{
-
-  content:"";
-
-  position:absolute;
-
-  left:3px;
-  top:12px;
-
-  border-left:4px solid transparent;
-  border-right:4px solid transparent;
-  border-top:7px solid #a8efff;
-
-}
-
-.route-label{
-
-  position:absolute;
-
-  top:11px;
-  left:16px;
-
-  display:flex;
-  flex-direction:column;
-  gap:3px;
-
-  color:#b9f4ff;
-  font-size:1rem;
-  font-weight:600;
-  line-height:1.25;
-  white-space:nowrap;
-  z-index:2;
-
-}
-
-.node1 .route-label,
-.node2 .route-label{
-  left:auto;
-  right:20px;
-  text-align:right;
-}
-
-.node3 .route-label{
-  left:20px;
-}
-
-.route-label small{
-
-  color:#8fe9ff;
-  font-size:.85rem;
-  font-weight:400;
-
-}
-
-.node1{
-  left:46%;
-  top:78%;
-}
-
-.node2{
-  left:52%;
-  top:62%;
-}
-
-.node3{
-  left:58%;
-  top:43%;
-}
-.compass{
-
-  position:absolute;
-
-  top:55px;
-  left:50%;
-
-  transform:
-    translateX(-50%);
-
-  color:#8fe9ff;
-
-  letter-spacing:.25em;
-
-  font-size:1rem;
-
-  text-shadow:
-    0 0 12px #8fe9ff;
-
-}
 .name-tag{
   position:fixed;
   top:40px;
@@ -348,14 +115,11 @@ promptStyle.innerHTML = `
 
 .prompt-line2{
   margin-top:5px;
-  font-family:'DM Sans', system-ui, sans-serif;
-  font-size:0.64rem;
-  font-weight:500;
+  font-family:'Instrument Serif', Georgia, serif;
+  font-size:1.7rem;
   line-height:1.2;
   min-height:1.2em;
-  letter-spacing:0.16em;
-  text-transform:uppercase;
-  color:#6b6760;
+  color:#1a1a1a;
   opacity:0;
 }
 
@@ -571,8 +335,6 @@ const rotateCharmShader = `
   }
 `
 let sunglassesLens = null
-let sunglassesClicked = false
-let sunglassesClickedAt = 0
 
 let trivetClicked = false
 let triskeleCharm = null
@@ -1175,9 +937,9 @@ const intro = promptStarted || projectPanel.isOpen ? null : createIntro({
   startTour: () => nameTag.querySelector('.name-tour').click(),
   openProject: (id) => projectPanel.open(id),
   sway: (charm) => swayCharm(charm),
-  atRest: () => bagModel && promptStarted && !projectPanel.isOpen && panelShift === 0 && !designMode && designProgress <= 0.001 &&
+  atRest: () => bagModel && !projectPanel.isOpen && panelShift === 0 && !designMode && designProgress <= 0.001 &&
     !bagStory.active && !workView && tour.state === 'off' && !endingTimers.length && document.querySelector('.bag-note-layer')?.hidden !== false &&
-    !(leisureClicked || archiveClicked || emrldClicked || comhClicked || subzeroClicked || sunglassesClicked || trivetClicked),
+    !(leisureClicked || archiveClicked || emrldClicked || comhClicked || subzeroClicked || trivetClicked),
   // where a charm is on the screen, as the bag turns
   pointOf: (charm) => {
     introAnchors ??= workAnchors()
@@ -1211,11 +973,9 @@ function resetCharmClicks() {
   leisureClicked = false
   emrldClicked = false
   subzeroClicked = false
-  sunglassesClicked = false
   trivetClicked = false
   archiveClicked = false
   archiveNavigationScheduled = false
-  arHud.style.opacity = '0'
   carabinerParts.forEach((part) => {
     if (part.material) part.material.emissiveIntensity = 0
   })
@@ -1408,7 +1168,7 @@ designLayer.innerHTML = `
     <div class="design-panel__eyebrow">Design notes / Bagfolio</div>
     <h1 id="design-panel-title">Behind the Bagfolio</h1>
     <p class="design-panel__question">What if a portfolio could be explored rather than browsed?</p>
-    <p class="design-panel__intro">Bagfolio transforms a traditional portfolio into an interactive object. Projects become charms on a handbag, inviting visitors to discover work through curiosity rather than categories.</p>
+    <p class="design-panel__intro">Bagfolio turns projects into handbag charms, inviting discovery through curiosity rather than categories.</p>
     <section class="design-panel__section">
       <div class="design-panel__label">01 / The concept</div>
       <h2>An evolving collection</h2>
@@ -2027,7 +1787,7 @@ function clearCharmHover() {
 function updateCharmHover() {
   if (!hoverPointer || designMode || designProgress > 0.001 || bagStory.active ||
       leisureClicked || archiveClicked || emrldClicked || (comhClicked && workView?.phase !== 'open') ||
-      subzeroClicked || sunglassesClicked || trivetClicked) {
+      subzeroClicked || trivetClicked) {
     clearCharmHover()
     return
   }
@@ -2062,7 +1822,7 @@ function updateCharmHover() {
     window.clearTimeout(promptResetTimer)
     promptResetTimer = null
   }
-  promptLine2.textContent = destination
+  promptLine2.textContent = PROJECTS[CHARM_PROJECT[charm]].title
   promptLine2.classList.add('is-hovering')
 }
 
@@ -2231,24 +1991,11 @@ window.addEventListener(
 
       if (archiveClicked) return
 
-      if (
-  isSunglassesHit(intersects[0])
-) {
-
-  console.log('SUNGLASSES/ARGlasses CLICKED')
-
-  sunglassesClicked = true
-  sunglassesClickedAt = performance.now()
-  designToggle.hidden = true
-
-  controls.autoRotate = false
-
-  arHud.style.opacity = '1'
-
-  goToProject('/ARGlasses.html', 2500)
-
-  return
-}
+      if (isSunglassesHit(intersects[0])) {
+        swayCharm('sunglasses')
+        goToProject('/ARGlasses.html')
+        return
+      }
 // TRIVET - REMOVED DUPLICATE
 
       if (
@@ -2457,15 +2204,6 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
     })
 
   }
-
-  // SUNGLASSES
-  if (sunglassesClicked) {
-
-  camera.position.z -= 0.012
-
-  camera.position.y -= 0.001
-
- }
 
   // TRIVET
   if (trivetClicked && triskeleCharm) {
