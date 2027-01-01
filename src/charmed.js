@@ -4,7 +4,7 @@
 // name when they open something else.
 // in ms: the bag has all but settled when the sign turns; its own timing is in style.css
 const TURN = 450
-const LABEL = 1900
+const LABEL = 3000
 const STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
 
 // sign is the name and title; left is called at the visitor's first move

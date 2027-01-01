@@ -844,8 +844,8 @@ const projectPanel = createProjectPanel({
 // THE END OF AUTOPLAY: with the window closed, "How I built this" opens and its notes drift down to the
 // end, then its three cards are turned over one at a time to show their pictures, each turning back for the next. It closes, the bag is back, and the last words come up (charmed.js). Any click, key or scroll from the visitor
 // stops it where it is and leaves them in charge.
-// in ms
-const ENDING = { open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300 }
+// in ms; turn is how long a card shows its picture, back the time it takes to turn round again (.65s in style.css)
+const ENDING = { open: 700, read: 3600, drift: 5200, turn: 2200, back: 750, rest: 500 }
 let endingTimers = []
 let endingRaf = 0
 const ENDING_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
@@ -907,15 +907,13 @@ function playEnding() {
   // on a screen tall enough to show all the notes there is no scroll to wait for
   const scrolls = designPanel.scrollHeight - designPanel.clientHeight > 8
   designAnnotationRecords.forEach((record, i) => {
-    then(i ? ENDING.turn : scrolls ? ENDING.drift + 500 : 800, () => designAnnotationRecords.forEach((other) => setCharmCardFlipped(other, other === record)))
+    then(i ? ENDING.back : scrolls ? ENDING.drift + 500 : 800, () => setCharmCardFlipped(record, true))
+    then(ENDING.turn, () => setCharmCardFlipped(record, false)) // all the way back before the next
   })
-  then(ENDING.rest, () => {
+  then(ENDING.back + ENDING.rest, () => {
     setDesignMode(false)
     startSettling()
   })
-  lastWords(then)
-}
-function lastWords(then) {
   // with the bag back and settling, the last words come up; their own timing is in style.css
   const showWords = () => {
     if (document.body.classList.contains('design-mode')) {
@@ -929,19 +927,12 @@ function lastWords(then) {
   ENDING_STOPS.forEach((type) => window.addEventListener(type, cancelEnding, { capture: true, passive: true }))
 }
 
-// /?ending on this computer goes straight to the end of the tour; it is not in the published site
+// /?ending on this computer goes straight to the end of the tour, from the notes on; it is not in the published site
 if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('ending')) {
   const ready = setInterval(() => {
     if (!bagModel) return
     clearInterval(ready)
-    let at = 0
-    const then = (wait, go) => endingTimers.push(setTimeout(go, at += wait))
-    then(1500, () => setDesignMode(true))
-    then(4000, () => {
-      setDesignMode(false)
-      startSettling()
-    })
-    lastWords(then)
+    setTimeout(playEnding, 1000)
   }, 200)
 }
 

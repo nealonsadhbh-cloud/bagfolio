@@ -276,7 +276,7 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
           <img src="/projects/trivet-cad-clear.webp?v=3" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
           <img src="/projects/trivet-dimensions-clear.webp?v=3" alt="The triskele drawn to size: each spiral 4.44 across, its band 0.62 wide with a 0.34 gap between turns">
           <video class="steps__photo" src="/projects/trivet-box.mp4?v=3" poster="/projects/trivet-box-closed.jpg?v=3" muted playsinline preload="auto" disablepictureinpicture aria-label="The pink Trivet box opening: a red Celtic pattern inside the lid, and the coasters resting on shredded paper"></video>
-          <video class="steps__photo" src="/projects/trivet-mug.mp4" poster="/projects/trivet-mug.jpg" muted playsinline preload="auto" disablepictureinpicture aria-label="A mug of coffee being put down on the triskele coaster"></video>
+          <video class="steps__photo" src="/projects/trivet-mug.mp4?v=2" poster="/projects/trivet-mug.jpg" muted playsinline preload="auto" disablepictureinpicture aria-label="A steaming mug of coffee is put down on the triskele coaster"></video>
         </div>
         <div class="steps__controls">
           <span class="steps__name">Final design</span>
@@ -308,7 +308,7 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
   const next = steps.querySelector('.steps__arrow--next')
   const button = steps.querySelector('.steps__play')
   const EACH = 2000
-  const LENGTHS = { 4: 3400, 5: 3900 } // the two films, the box opening and the mug put down, are given their own length
+  const LENGTHS = { 4: 3400, 5: 5400 } // the two films, the box opening and the mug put down, are given their own length
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
   let at = 0 // how many steps have gone by, and how much of this one
   let frame = 0

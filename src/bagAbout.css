@@ -399,15 +399,6 @@
   letter-spacing:0;
 }
 
-/* two short lines, one per gesture: on a touch screen the second says "Tap" */
-.bag-rummage__line2 > span{
-  display:block;
-}
-
-.bag-rummage__line2 > span + span{
-  margin-top:4px;
-}
-
 .bag-rummage__line2{
   display:block;
   margin-top:6px;
@@ -800,7 +791,7 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 }
 .is-inside .bag-note[data-material='box'] .bag-note__title,
 .is-inside .bag-note[data-material='box'] .bag-note__body{ font-family:'Source Serif 4', Georgia, serif; }
-.is-inside .bag-note[data-material='box'] .bag-note__title{ margin:30px 0 0; font-size:60px; font-weight:400; font-optical-sizing:none; letter-spacing:0; }
+.is-inside .bag-note[data-material='box'] .bag-note__title{ margin:36px 0 0; font-size:60px; font-weight:400; font-optical-sizing:none; letter-spacing:0; }
 .is-inside .bag-box__tag{ margin:0 !important; font-size:22px; font-style:italic; line-height:1.3; }
 .is-inside .bag-box__notes{ display:block; margin:0; padding:0; }
 .is-inside .bag-box__notes div::before{
@@ -808,7 +799,7 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
   display:block;
   width:180px;
   height:1px;
-  margin:14px auto 13px;
+  margin:20px auto 18px;
   background:currentColor;
   opacity:.5;
 }

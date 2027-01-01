@@ -92,9 +92,9 @@ const DETAILS = {
     body: `
       <p class="bag-box__tag">My fragrance</p>
       <dl class="bag-box__notes">
-        <div><dt>Top notes</dt><dd>Interactive experiences <i>·</i> Spatial design<br>Visual communication</dd></div>
-        <div><dt>Heart notes</dt><dd>Physical-digital systems <i>·</i> Prototyping<br>Rendering</dd></div>
-        <div><dt>Base notes</dt><dd>User-centred design <i>·</i> CAD modelling</dd></div>
+        <div><dt>Top notes</dt><dd>Interactive experiences <i>·</i> Visual storytelling</dd></div>
+        <div><dt>Heart notes</dt><dd>Physical-digital interaction <i>·</i> Prototyping</dd></div>
+        <div><dt>Base notes</dt><dd>Product design <i>·</i> 3D modelling</dd></div>
       </dl>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
   },
@@ -150,7 +150,7 @@ export function createAbout({ onBack } = {}) {
       <div class="bag-floor__heading">
         <h2 class="bag-floor__title" id="bag-about-title" tabindex="-1">What’s in my bag</h2>
       </div>
-      <button class="bag-autoplay" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>About Me Tour</button>
+      <button class="bag-autoplay" type="button" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>Take a tour</button>
     </header>
 
     <div class="bag-floor" data-floor>
@@ -177,7 +177,7 @@ export function createAbout({ onBack } = {}) {
 
     <p class="bag-rummage" hidden>
       <span class="bag-rummage__line1">Perfect fit?</span>
-      <span class="bag-rummage__line2"><span>Drag to rearrange</span><span>${matchMedia('(hover: none)').matches ? 'Tap' : 'Click'} to explore</span></span>
+      <span class="bag-rummage__line2">Drag to explore.</span>
     </p>
   `
 

@@ -641,6 +641,16 @@ function cap() {
       turner.rotation.x = -Math.PI * over
       turner.position.y = CAP_MIDDLE + Math.sin(Math.PI * over) * 2.2
     },
+    // all of it, crown to brim, from above: what the camera rests on before it turns over
+    whole: (narrow) => ({
+      object: wrap,
+      centre: [0, CAP_MIDDLE, 0],
+      right: [1, 0, 0],
+      up: [0, 0, -1],
+      width: 4.5,
+      height: CAP_LENGTH,
+      margin: narrow ? [0.5, 1.2, 0.5, 1.2] : [0.5, 0.45, 0.5, 1.05]
+    }),
     // the inside of the crown, upside down: what was towards the brim is now at the top
     face: (narrow) => ({
       object: turner,
@@ -1717,8 +1727,8 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
 
   const narrow = () => width < 700
 
-  function faceCorners(item) {
-    const { object, centre, right, up, width: w, height: h } = item.openable.face(narrow())
+  function faceCorners(item, face) {
+    const { object, centre, right, up, width: w, height: h } = face
     object.updateWorldMatrix(true, false)
     const at = (r, u) => new THREE.Vector3(...centre)
       .addScaledVector(new THREE.Vector3(...right), r * w / 2)
@@ -1727,13 +1737,15 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     return { topLeft: at(-1, 1), topRight: at(1, 1), bottomLeft: at(-1, -1), centre: at(0, 0) }
   }
 
-  function closeUp(item) {
+  // whole: the thing still closed, all of it in view
+  function closeUp(item, whole = false) {
+    const face = (whole ? item.openable.whole : item.openable.face)(narrow())
     // measured with the thing fully open, then put back as it was
     const { y } = item.root.position
     item.openable.narrow = narrow()
     item.root.position.y = item.openable.lift
-    item.openable.set(1)
-    const { topLeft, topRight, bottomLeft, centre } = faceCorners(item)
+    item.openable.set(whole ? 0 : 1)
+    const { topLeft, topRight, bottomLeft, centre } = faceCorners(item, face)
     item.root.position.y = y
     item.openable.set(item.open)
     const right = topRight.clone().sub(topLeft)
@@ -1747,7 +1759,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     const rect = renderer.domElement.getBoundingClientRect()
     const from = Math.max(0, -rect.top)
     const to = Math.min(rect.height, window.innerHeight - rect.top)
-    const [ml, mt, mr, mb] = item.openable.face(narrow()).margin
+    const [ml, mt, mr, mb] = face.margin
     const scale = Math.min(width / (w + ml + mr), (to - from) / (h + mt + mb)) // pixels per unit
     const distance = height / (2 * scale * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))
     const shiftX = (mr - ml) / 2
@@ -2041,7 +2053,7 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
         point.project(camera)
         return [rect.left + (point.x * 0.5 + 0.5) * rect.width, rect.top + (-point.y * 0.5 + 0.5) * rect.height]
       }
-      const corners = faceCorners(focus)
+      const corners = faceCorners(focus, focus.openable.face(narrow()))
       const [x, y] = screenPoint(corners.topLeft)
       const [x2] = screenPoint(corners.topRight)
       const [, y2] = screenPoint(corners.bottomLeft)
@@ -2119,12 +2131,17 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
       const flight = calm ? 0 : rest ? 1800 : Math.min(1600, item.openable.duration * 0.85)
       clearTimeout(openLater)
       item.gently = rest > 0
-      if (rest) openLater = setTimeout(() => { if (focus === item) item.openTarget = 1 }, flight + rest)
+      if (rest) openLater = setTimeout(() => {
+        if (focus !== item) return
+        item.openTarget = 1
+        if (whole) flyTo(closeUp(item), 1500) // and in to what's written inside
+      }, flight + rest)
       else item.openTarget = 1
       item.liftTarget = 0
       focus = item
       if (item.openable.plugsInto) measureCord(item)
-      const goal = closeUp(item)
+      const whole = Boolean(rest && item.openable.whole)
+      const goal = closeUp(item, whole)
       if (item.openable.eye) {
         const object = item.root.children[0]
         object.updateWorldMatrix(true, false)
