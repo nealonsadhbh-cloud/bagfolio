@@ -8,6 +8,7 @@ import { createBagSketch } from './bagSketch.js'
 import { createProjectPanel, projectFromHref, PROJECTS } from './projectPanel.js'
 import { createTour } from './tour.js'
 import { createIntro } from './intro.js'
+import { createCharmed } from './charmed.js'
 
 
 // SCENE
@@ -64,8 +65,11 @@ const nameTag = document.createElement('div')
 nameTag.className = 'name-tag'
 
 nameTag.innerHTML = `
-  <div class="name-title">Sadhbh Nealon</div>
-  <div class="name-role">Creative Technologist</div>
+  <div class="name-sign">
+    <div class="name-title"><span class="name-sign__front">Sadhbh Nealon</span><span class="name-sign__back" aria-hidden="true">Charmed?</span></div>
+    <div class="name-role"><span class="name-sign__front">Creative Technologist</span><span class="name-sign__back" aria-hidden="true">Let’s work together</span></div>
+    <button class="name-sign__open" type="button" aria-label="Charmed? Let’s work together: get in touch" hidden></button>
+  </div>
 
   <nav class="name-subtitle name-links" aria-label="Main">
     <button class="name-link name-about" type="button">About</button>
@@ -838,18 +842,43 @@ const projectPanel = createProjectPanel({
 })
 
 // THE END OF AUTOPLAY: with the window closed, "How I built this" opens and its notes drift down to the
-// end, then its three cards are turned over one at a time to show their pictures, each turning back for the next. It closes, the bag is back, and the business card comes up. Any click, key or scroll from the visitor
+// end, then its three cards are turned over one at a time to show their pictures, each turning back for the next. It closes, the bag is back, and the last words come up (charmed.js). Any click, key or scroll from the visitor
 // stops it where it is and leaves them in charge.
-// in ms; cardUp is how long the business card stays up
-const ENDING = { cardUp: 6500, open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300, card: 2000 }
+// in ms
+const ENDING = { open: 700, read: 3600, drift: 5200, turn: 2100, rest: 2300 }
 let endingTimers = []
 let endingRaf = 0
 const ENDING_STOPS = ['pointerdown', 'keydown', 'wheel', 'touchstart']
-function cancelEnding() {
+function cancelEnding(event) {
   endingTimers.forEach(clearTimeout)
   endingTimers = []
   cancelAnimationFrame(endingRaf)
   ENDING_STOPS.forEach((type) => window.removeEventListener(type, cancelEnding, true))
+  if (event) releaseBag() // stopped by the visitor
+}
+// As the notes fade the bag turns and lowers to where it will rest, slower and slower, and it has settled
+// SETTLE ms after they have gone. It keeps still beside the last words, then goes on turning from there.
+const SETTLE = 600
+const REST_TURN = 0.2
+const REST_LIFT = 0.09
+const BAG_Y = -2.6
+let settling = null
+function startSettling() {
+  settling = { from: bagModel.rotation.y, started: performance.now(), length: designTransitionDuration + SETTLE }
+}
+function settleBag(now) {
+  const gone = now - settling.started
+  const t = Math.min(1, gone / settling.length)
+  bagModel.rotation.y = REST_TURN + (settling.from - REST_TURN) * (1 - t) ** 2
+  // raised a little while it is still faint, then lowered into place over the last second
+  const smooth = (u) => THREE.MathUtils.smootherstep(u, 0, 1)
+  bagModel.position.y = BAG_Y + REST_LIFT * (smooth(gone / 800) - smooth(1 - (settling.length - gone) / 1000))
+}
+function releaseBag() {
+  if (!settling) return
+  settling = null
+  bagModel.position.y = BAG_Y
+  idleTime = Math.asin(THREE.MathUtils.clamp(bagModel.rotation.y / (Math.PI * 0.25), -1, 1))
 }
 function driftNotes() {
   const started = performance.now()
@@ -860,27 +889,12 @@ function driftNotes() {
   }
   endingRaf = requestAnimationFrame(step)
 }
-// The card is up long enough to read, then turns away and leaves the bag. It waits while the pointer is
-// moving over it, and stays for good once the visitor clicks, types or scrolls.
-function leaveCardUp() {
-  const note = document.querySelector('.bag-note')
-  let timer = 0
-  const wait = () => {
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      stay()
-      bagStory.hideDetail()
-    }, ENDING.cardUp)
-  }
-  const stay = () => {
-    clearTimeout(timer)
-    note.removeEventListener('pointermove', wait)
-    ENDING_STOPS.forEach((type) => window.removeEventListener(type, stay, true))
-  }
-  wait()
-  note.addEventListener('pointermove', wait)
-  ENDING_STOPS.forEach((type) => window.addEventListener(type, stay, { capture: true, passive: true }))
-}
+const charmed = createCharmed({
+  sign: nameTag.querySelector('.name-sign'),
+  contact: contactToggle,
+  openContact: (event) => bagStory.showDetail('contact', event.detail === 0 ? contactToggle : null),
+  left: releaseBag,
+})
 function playEnding() {
   cancelEnding()
   let at = 0
@@ -895,21 +909,40 @@ function playEnding() {
   designAnnotationRecords.forEach((record, i) => {
     then(i ? ENDING.turn : scrolls ? ENDING.drift + 500 : 800, () => designAnnotationRecords.forEach((other) => setCharmCardFlipped(other, other === record)))
   })
-  then(ENDING.rest, () => setDesignMode(false))
-  // the bag fades back in, stands on its own for a moment, then the card comes up
-  const showCard = () => {
+  then(ENDING.rest, () => {
+    setDesignMode(false)
+    startSettling()
+  })
+  lastWords(then)
+}
+function lastWords(then) {
+  // with the bag back and settling, the last words come up; their own timing is in style.css
+  const showWords = () => {
     if (document.body.classList.contains('design-mode')) {
-      endingTimers.push(setTimeout(showCard, 50))
+      endingTimers.push(setTimeout(showWords, 50))
       return
     }
-    endingTimers.push(setTimeout(() => {
-      cancelEnding()
-      bagStory.showDetail('contact', null)
-      leaveCardUp()
-    }, ENDING.card))
+    cancelEnding()
+    charmed.show()
   }
-  then(100, showCard)
+  then(100, showWords)
   ENDING_STOPS.forEach((type) => window.addEventListener(type, cancelEnding, { capture: true, passive: true }))
+}
+
+// /?ending on this computer goes straight to the end of the tour; it is not in the published site
+if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('ending')) {
+  const ready = setInterval(() => {
+    if (!bagModel) return
+    clearInterval(ready)
+    let at = 0
+    const then = (wait, go) => endingTimers.push(setTimeout(go, at += wait))
+    then(1500, () => setDesignMode(true))
+    then(4000, () => {
+      setDesignMode(false)
+      startSettling()
+    })
+    lastWords(then)
+  }, 200)
 }
 
 // AUTOPLAY (see tour.js), from the name's links
@@ -938,7 +971,7 @@ const intro = promptStarted || projectPanel.isOpen ? null : createIntro({
   openProject: (id) => projectPanel.open(id),
   sway: (charm) => swayCharm(charm),
   atRest: () => bagModel && !projectPanel.isOpen && panelShift === 0 && !designMode && designProgress <= 0.001 &&
-    !bagStory.active && !workView && tour.state === 'off' && !endingTimers.length && document.querySelector('.bag-note-layer')?.hidden !== false &&
+    !bagStory.active && !workView && tour.state === 'off' && !endingTimers.length && !charmed.isUp && document.querySelector('.bag-note-layer')?.hidden !== false &&
     !(leisureClicked || archiveClicked || emrldClicked || comhClicked || subzeroClicked || trivetClicked),
   // where a charm is on the screen, as the bag turns
   pointOf: (charm) => {
@@ -1168,21 +1201,21 @@ designLayer.innerHTML = `
     <div class="design-panel__eyebrow">Design notes / Bagfolio</div>
     <h1 id="design-panel-title">Behind the Bagfolio</h1>
     <p class="design-panel__question">What if a portfolio could be explored rather than browsed?</p>
-    <p class="design-panel__intro">Bagfolio turns projects into handbag charms, inviting discovery through curiosity rather than categories.</p>
+    <p class="design-panel__intro">Projects become handbag charms, inviting curiosity over categories.</p>
     <section class="design-panel__section">
       <div class="design-panel__label">01 / The concept</div>
       <h2>An evolving collection</h2>
-      <p>The handbag brings together projects across art, design and technology, without separating them into disciplines.</p>
+      <p>Art, design and technology brought together in one object.</p>
     </section>
     <section class="design-panel__section">
       <div class="design-panel__label">02 / The interaction</div>
       <h2>Navigation through discovery</h2>
-      <p>Each charm leads to a project. Visitors can explore freely, following their curiosity.</p>
+      <p>Each charm opens a project, inviting free exploration.</p>
     </section>
     <section class="design-panel__section">
       <div class="design-panel__label">03 / The making</div>
       <h2>From object to interface</h2>
-      <p>Modelled in SolidWorks and Blender, then brought into an interactive web experience using Three.js.</p>
+      <p>Modelled in SolidWorks and Blender, brought to life with Three.js.</p>
     </section>
   </aside>
 `
@@ -2053,14 +2086,16 @@ function animate() {
 controls.enabled = false
 
 if (bagModel && (!promptStarted || hoveredCharm !== 'archive') && !archiveClicked &&
-    (promptStarted || !designMode && designProgress <= 0.001)) {
+    !settling && !designMode && designProgress <= 0.001) {
   idleTime += idleElapsed * 0.18
   if (!promptStarted && idleTime >= Math.PI / 4) {
     promptStarted = true
   }
 }
 
-if (bagModel && designProgress <= 0.001 && !comhClicked) {
+if (bagModel && settling) {
+  settleBag(swayNow)
+} else if (bagModel && designProgress <= 0.001 && !comhClicked) {
   bagModel.rotation.y =
     Math.sin(idleTime) *
     (Math.PI * 0.25) *
@@ -2229,6 +2264,7 @@ if (designProgress <= 0.001) bagStory.update(bagModel)
   updateDesignAnnotations()
   updateCharmThread()
   intro?.tick(performance.now())
+  charmed.tick(projectPanel.isOpen || designMode || bagStory.active || tour.state !== 'off')
 
   const beside = window.innerWidth - Math.min(780, window.innerWidth * 0.58) + 10
   bagSketch.render(bagModel, stackedPanel.matches

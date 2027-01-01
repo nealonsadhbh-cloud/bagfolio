@@ -771,6 +771,29 @@ body.design-mode .design-toggle{
   line-height:1.6;
 }
 
+/* on a laptop the notes sit a little closer, so they all show without scrolling */
+@media (min-width:1151px) and (max-height:740px){
+  .design-panel{
+    padding:26px 32px 8px;
+  }
+
+  .design-panel h1{
+    margin:16px 0 9px;
+  }
+
+  .design-panel__intro{
+    margin-bottom:20px;
+  }
+
+  .design-panel__section{
+    padding:14px 0;
+  }
+
+  .design-panel__section h2{
+    margin:7px 0 4px;
+  }
+}
+
 body.design-mode .name-title,
 body.design-mode .name-role,
 body.design-mode .name-subtitle{
@@ -1429,6 +1452,59 @@ body:has(.project-panel.is-touring) .name-tour{ visibility:hidden; }
 }
 .is-note .intro__note{ opacity:1; pointer-events:auto; }
 .name-link.name-tour.is-shown{ opacity:1; }
+
+/* THE LAST WORD of the tour (src/charmed.js): the name and title are a sign that turns over once. Each line
+   is a face of a bar as deep as it is tall, turning up and away as the next comes round from below */
+.name-sign{
+  position:relative;
+  width:max-content;
+}
+.name-title,
+.name-role{ position:relative; }
+.name-sign__front,
+.name-sign__back{
+  display:block;
+  white-space:nowrap;
+  transform-origin:50% 50% -.5em;
+  backface-visibility:hidden;
+  transition:transform .95s cubic-bezier(.5,0,.15,1), opacity .95s cubic-bezier(.5,0,.15,1);
+}
+.name-sign__back{
+  position:absolute;
+  top:0;
+  left:0;
+  opacity:0;
+  transform:perspective(600px) rotateX(-90deg);
+}
+.name-role .name-sign__front,
+.name-role .name-sign__back{ transition-delay:.1s; }
+.is-turned .name-sign__front{ opacity:0; transform:perspective(600px) rotateX(90deg); }
+.is-turned .name-sign__back{ opacity:1; transform:none; }
+.name-sign__open{
+  position:absolute;
+  inset:-8px -12px -6px;
+  border:0;
+  border-radius:4px;
+  background:none;
+  cursor:pointer;
+  pointer-events:auto;
+}
+.name-sign__open[hidden]{ display:none; }
+.name-sign__open:focus-visible{ outline:1px solid rgba(34,32,28,.35); }
+.name-sign .name-role{ transition:color .2s ease; }
+.name-sign:has(.name-sign__open:hover) .name-role{ color:#1a1a1a; }
+
+.charmed{
+  position:fixed;
+  inset:0;
+  z-index:1001;
+  color:#22201c;
+  font-family:'DM Sans', system-ui, sans-serif;
+  pointer-events:none;
+}
+.charmed[hidden]{ display:none; }
+.charmed.is-card .charmed__card{ opacity:1; pointer-events:auto; }
+.name-link.name-contact.is-shown{ opacity:1; }
 .bag-autoplay.is-shown{ color:#f4e7dc; }
 .charm-prompt.is-behind{ opacity:0; }
 
@@ -1445,5 +1521,6 @@ body:has(.project-panel.is-touring) .name-tour{ visibility:hidden; }
   .intro__how{ margin:3px 0 0; }
 }
 @media (prefers-reduced-motion:reduce){
+  .name-sign__front, .name-sign__back{ transform:none !important; }
   .is-charm .intro__ring{ animation:none; }
 }
