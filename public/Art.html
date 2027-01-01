@@ -162,12 +162,29 @@
 </style>
 <style>
 .art-piece{ margin:0; }
-.art-piece figcaption{ margin-top:10px; font-size:.92rem; color:#6b6760; }
-.art-model{ display:block; width:100%; height:auto; background:#e9e7e3; }
+.project-page :is(.art-piece, .art-wall) figcaption{ margin-top:14px; font-size:.96rem; line-height:1.4; color:#6b6760; }
+:is(.art-piece, .art-wall) cite{ display:block; margin-bottom:5px; font-family:"Instrument Serif", Georgia, serif; font-size:1.5rem; line-height:1.2; font-style:normal; color:#22201c; }
+.art-wall cite{ font-size:1.3125rem; margin-bottom:4px; }
+/* beside the sculpture, the words sit a little above its middle, nearer the window's own title */
+@media (min-width:701px){ .art-intro{ position:relative; top:-56px; } }
+/* a studio backdrop, lit from the left like the sculpture (the light itself is sculpture-light.hdr) */
+.art-model{ display:block; width:100%; height:auto; background:radial-gradient(ellipse 75% 80% at 38% 42%, #a19a90 0%, #817a71 48%, #5d5751 100%); }
 /* the tall portrait on the left, the two wide works stacked beside it */
-.art-wall{ grid-template-rows:auto 1fr; align-items:start; }
+.art-wall{ grid-template-rows:auto 1fr; align-items:start; row-gap:20px; }
 .art-wall .is-tall{ grid-row:span 2; }
-.art-wall img{ border-radius:12px; }
+.art-wall img{ border-radius:12px; cursor:pointer; }
+/* clicking a piece opens it larger (see artwork-view.js); its button comes up on the
+   pictures when they are pointed at, and on the sculpture only when reached with the keyboard */
+:is(.art-piece, .art-wall figure){ position:relative; }
+.art-open{
+  position:absolute; top:12px; right:12px; display:grid; place-items:center; width:36px; height:36px; padding:0;
+  border:0; border-radius:50%; background:rgba(255,255,255,.9); color:#22201c; cursor:pointer; transition:opacity .2s, background .2s;
+}
+.art-open:hover{ background:#fff; }
+.art-open:focus-visible{ outline:2px solid #22201c; outline-offset:2px; }
+.art-open svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.art-open:not(:focus-visible){ opacity:0; pointer-events:none; }
+@media (hover:hover){ .art-wall figure:hover .art-open{ opacity:1; pointer-events:auto; } }
 </style>
 </head>
 
@@ -190,32 +207,33 @@
 <main class="project">
 
     <section class="project-idea" style="padding-top:0">
-      <div>
+      <div class="art-intro">
         <h1>Paintings, prints and sculpture</h1>
-        <p>Work made by hand, and one straight from the horse’s mouth.</p>
+        <p>Made by hand, with one straight from the horse’s mouth.</p>
       </div>
-      <figure class="art-piece">
-        <model-viewer data-tour-show class="project-picture art-model" src="/horse-teeth.glb" alt="Straight From The Horses Mouth, a sculpture you can turn" camera-controls auto-rotate shadow-intensity="1.4" exposure="0.8"></model-viewer>
-        <figcaption>Straight From The Horses Mouth, 3D printed sculpture</figcaption>
+      <figure class="art-piece" data-title="Straight From the Horse’s Mouth" data-medium="3D-printed sculpture">
+        <model-viewer data-tour-show class="project-picture art-model" src="/horse-teeth.glb" alt="Straight From the Horse’s Mouth, a sculpture you can turn" camera-controls auto-rotate environment-image="/sculpture-light.hdr" tone-mapping="aces" shadow-intensity="1.6" shadow-softness="0.8" exposure="1"></model-viewer>
+        <figcaption><cite>Straight From the Horse’s Mouth</cite>3D-printed sculpture</figcaption>
       </figure>
     </section>
 
     <section class="project-more art-wall">
-      <figure class="is-tall">
-        <img src="/projects/art-jude.jpg" width="1064" height="1400" alt="Jude" loading="lazy">
-        <figcaption>Jude, oil on canvas</figcaption>
+      <figure class="is-tall" data-title="Jude" data-medium="Oil on canvas">
+        <img data-large="/projects/art-jude-large.jpg" src="/projects/art-jude.jpg" width="1064" height="1400" alt="Jude" loading="lazy">
+        <figcaption><cite>Jude</cite>Oil on canvas</figcaption>
       </figure>
-      <figure>
+      <figure data-title="Dissonance" data-medium="Oil on canvas">
         <img src="/projects/art-dissonance.jpg" width="1206" height="858" alt="Dissonance" loading="lazy">
-        <figcaption>Dissonance, oil on canvas</figcaption>
+        <figcaption><cite>Dissonance</cite>Oil on canvas</figcaption>
       </figure>
-      <figure>
-        <img src="/projects/art-dividends.jpg" width="1400" height="1012" alt="Dividends" loading="lazy">
-        <figcaption>Dividends, monoprint on paper</figcaption>
+      <figure data-title="Dividends" data-medium="Monoprint on paper">
+        <img data-large="/projects/art-dividends-large.jpg" src="/projects/art-dividends.jpg" width="1400" height="829" alt="Dividends" loading="lazy">
+        <figcaption><cite>Dividends</cite>Monoprint on paper</figcaption>
       </figure>
     </section>
 
 </main>
+<script type="module" src="/artwork-view.js"></script>
 <script>
 // the sculpture's viewer comes after the page itself, so the page never waits for it
 window.addEventListener('load', () => {

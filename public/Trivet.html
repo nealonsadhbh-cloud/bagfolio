@@ -161,21 +161,74 @@
 }
 </style>
 <style>
-/* from drawing to coaster: whole drawings, so the frames keep their shape, with an edge as they are on white */
-/* from the drawing to the coaster: one picture that changes, with its four steps under it */
-.project-more .steps .steps__stage{ position:relative; overflow:hidden; aspect-ratio:3 / 2; background:#f7f7f7; box-shadow:0 0 0 1px #e6e1d9; }
+/* TRIVET'S OWN LOOK: the pink and red of its box, edge to edge, like the USK page in its black */
+:root{ --pink:#e6bcc9; --red:#e0442e; --deep:#8d2414; }
+html{ background:var(--pink); }
+html:has(body.project-page){ scrollbar-color:#cc7c92 transparent; }
+body.project-page{ margin:0; padding:0; background:var(--pink); }
+.trivet, .trivet *{ box-sizing:border-box; }
+.trivet{ color:var(--deep); line-height:1.6; }
+.trivet :is(h1, h2, p, figure){ margin:0; }
+.trivet :is(img, video){ display:block; width:100%; }
+
+/* the name, on the same glow as what follows */
+.trivet-name{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px 24px; padding:clamp(72px, 10vw, 104px) 5% 0; }
+.trivet-name__logo{ flex:none; display:block; width:58%; aspect-ratio:900 / 208; background:var(--red); -webkit-mask:url(/projects/trivet-logo-white.webp) 0 / contain no-repeat; mask:url(/projects/trivet-logo-white.webp) 0 / contain no-repeat; }
+.trivet h1{ font:400 clamp(1.25rem, 3.5vw, 2.5rem)/1.08 'Instrument Serif', Georgia, serif; letter-spacing:-.01em; color:#7d1a10; text-align:right; }
+
+/* what it is, and how it was drawn */
+.trivet-idea{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(28px, 6vw, 72px); align-items:center; padding:clamp(28px, 4.6vw, 48px) 5% clamp(32px, 5vw, 52px); }
+/* a soft, grainy pink, with a deeper crescent glowing through it and turning very slowly */
+.trivet-open{ position:relative; isolation:isolate; overflow:hidden; background:linear-gradient(160deg, #f1ccd6, #e9bac8 55%, #efc6d1); }
+.trivet-open::before{ content:''; position:absolute; z-index:-2; left:50%; top:34vw; width:min(92%, 900px); aspect-ratio:1; margin:0; border-radius:50%; background:radial-gradient(circle at 50% 24%, rgba(226,92,124,0) 34%, rgba(226,92,124,.5) 62%, rgba(219,66,100,.92) 80%); filter:blur(32px); transform:translate(-58%, -56%) rotate(14deg); animation:trivet-glow 26s ease-in-out infinite alternate; }
+.trivet-open::after{ content:''; position:absolute; z-index:-1; inset:0; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  2.6 0 0 0 -1.1'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E"); opacity:.42; pointer-events:none; }
+@keyframes trivet-glow{ to{ transform:translate(-44%, -50%) rotate(-24deg); } }
+@media (prefers-reduced-motion:reduce){ .trivet-open::before{ animation:none; } }
+.trivet-idea > p{ font:400 clamp(1.5rem, 3.3vw, 2.3rem)/1.18 'Instrument Serif', Georgia, serif; letter-spacing:-.01em; color:#7d1a10; text-wrap:pretty; }
+
+/* how it ends: the box, close to, on the same pink */
+.trivet-box{ padding:0 5% clamp(36px, 5.2vw, 52px); }
+.trivet h2{ margin-bottom:clamp(16px, 2.6vw, 24px); font:400 clamp(1.6rem, 3.9vw, 2.7rem)/1.08 'Instrument Serif', Georgia, serif; letter-spacing:-.01em; color:#7d1a10; }
+.trivet .trivet-box img{ height:auto; aspect-ratio:5 / 4; object-fit:cover; object-position:44% 50%; }
+
+@media (max-width:600px){
+  .trivet-name{ flex-direction:column; align-items:flex-start; gap:12px; padding:76px 6% 0; }
+  .trivet-name__logo{ width:74%; }
+  .trivet h1{ font-size:1.6rem; text-align:left; }
+  .trivet-open::before{ top:88vw; width:135%; }
+  .trivet h1 br{ display:none; }
+  .trivet-idea{ grid-template-columns:1fr; gap:32px; padding:44px 6% 48px; }
+  .trivet-box{ padding:0 6% 40px; }
+  .trivet .trivet-box img{ aspect-ratio:1.06; object-position:43% 50%; }
+}
+
+/* the finished coaster, then how it was drawn: one picture that changes, and a line under it */
+.steps .steps__stage{ position:relative; overflow:hidden; aspect-ratio:4 / 3; background:#f7f7f7; border-radius:0; }
 .steps__stage img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; visibility:hidden; transition:opacity .8s ease, visibility 0s .8s; }
-.steps__stage img:last-child{ object-fit:cover; }
+.steps__stage img:nth-child(-n+2){ object-fit:cover; }
 .steps__stage img.is-on{ opacity:1; visibility:visible; transition:opacity .8s ease; }
-.steps__list{ display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin:14px 0 0; padding:0; list-style:none; }
-.steps button{ position:relative; display:block; width:100%; height:100%; padding:12px 0 6px; border:0; border-top:2px solid #e6e1d9; background:none; font:inherit; font-size:.92rem; line-height:1.4; text-align:left; color:#6b6760; cursor:pointer; transition:color .2s; }
-.steps button span{ display:block; margin-bottom:2px; font-size:.8rem; color:#8a847b; }
-.steps button::before{ content:''; position:absolute; inset:-2px 0 auto; height:2px; background:#22201c; transform:scaleX(0); transform-origin:0 50%; }
-.steps button:is(:hover, :focus-visible, [aria-current]){ color:#22201c; }
-.steps button[aria-current]::before{ transform:none; }
-.steps.is-playing button[aria-current]::before{ animation:step-runs 2.6s linear; }
-@keyframes step-runs{ from{ transform:scaleX(0); } }
-@media (max-width:560px){ .steps__list{ grid-template-columns:1fr 1fr; } }
+.steps__controls{ display:flex; align-items:center; gap:8px; margin:6px 0 0; }
+.steps__play{ position:relative; flex:none; display:grid; place-items:center; width:20px; height:24px; margin-left:-4px; padding:0; border:0; background:none; color:var(--deep); cursor:pointer; transition:color .2s; -webkit-tap-highlight-color:transparent; }
+.steps__play::before{ content:''; position:absolute; inset:-10px -6px -10px -10px; } /* room for a thumb */
+.steps__play:hover{ color:var(--red); }
+.steps__play svg{ width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.steps.is-playing .is-play, .steps:not(.is-playing) .is-pause{ display:none; }
+.steps__play:focus{ outline:none; }
+.steps__play:focus-visible{ outline:1px solid var(--deep); outline-offset:2px; border-radius:3px; }
+/* one line for all four steps: it fills as they play, and can be dragged */
+.steps__bar{ --tall:24px; --dot:5px; --ink:#b92d1a; -webkit-appearance:none; appearance:none; display:block; flex:1; min-width:0; height:var(--tall); margin:0; background:none; cursor:pointer; touch-action:pan-y; --fill:linear-gradient(var(--ink), var(--ink)) 0 50% / calc(var(--dot) / 2 + (100% - var(--dot)) * var(--at, 0)) 1px no-repeat, linear-gradient(#cf97a4, #cf97a4) 0 50% / 100% 1px no-repeat; }
+.steps__bar::-webkit-slider-runnable-track{ height:var(--tall); background:var(--fill); }
+.steps__bar::-moz-range-track{ height:var(--tall); background:var(--fill); }
+.steps__bar::-webkit-slider-thumb{ -webkit-appearance:none; width:var(--dot); height:var(--dot); margin-top:calc((var(--tall) - var(--dot)) / 2); border:0; border-radius:50%; background:var(--ink); transition:transform .2s ease; }
+.steps__bar::-moz-range-thumb{ width:var(--dot); height:var(--dot); border:0; border-radius:50%; background:var(--ink); transition:transform .2s ease; }
+.steps__bar:is(:hover, :active)::-webkit-slider-thumb{ transform:scale(1.8); }
+.steps__bar:is(:hover, :active)::-moz-range-thumb{ transform:scale(1.8); }
+.steps__bar:is(:hover, :active, :focus-visible){ --ink:var(--deep); }
+.steps__bar:focus{ outline:none; }
+.steps__bar:focus-visible::-webkit-slider-thumb{ box-shadow:0 0 0 3px rgba(34,32,28,.14); }
+.steps__bar:focus-visible::-moz-range-thumb{ box-shadow:0 0 0 3px rgba(34,32,28,.14); }
+.steps__words{ display:flex; justify-content:space-between; gap:12px; font-size:.84rem; line-height:1.4; color:var(--deep); }
+.steps__count{ font-size:.78rem; line-height:1.5; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 
@@ -195,95 +248,118 @@
 </nav>
 <script src="/charm-nav.js?v=2"></script>
 
-<main class="project">
+<main class="trivet">
 
-    <div class="project-name">
-      <img src="/projects/trivet-logo.png" alt="Trivet" style="--logo:150px">
-      <p>Product &amp; Packaging Design</p>
+    <div class="trivet-open">
+    <header class="trivet-name">
+      <span class="trivet-name__logo" role="img" aria-label="Trivet"></span>
+      <h1>Old symbols. <br>New rituals.</h1>
+    </header>
+
+    <section class="trivet-idea">
+      <p>A collection of wooden coasters and packaging inspired by traditional Irish symbols, reimagined for everyday use.</p>
+      <div class="steps" id="steps" role="group" aria-label="The coasters, and how they were designed" data-tour-show>
+        <div class="project-picture steps__stage">
+          <img class="is-on" src="/projects/trivet-set.jpg?v=5" alt="The coaster set: Trinity knot coasters stacked in their wooden holder, with a triskele coaster lying beside it">
+          <img src="/projects/trivet-sketch.jpg?v=3" alt="A triskele inked over a pencil construction of overlapping circles">
+          <img src="/projects/trivet-cad.jpg" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
+          <img src="/projects/trivet-dimensions.jpg?v=3" alt="The triskele drawn to size: each spiral 4.44 across, its band 0.62 wide with a 0.34 gap between turns">
+        </div>
+        <div class="steps__controls">
+          <button class="steps__play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-play" d="M8 5.5v13l10.5-6.5z"/><path class="is-pause" d="M8.5 6v12M15.5 6v12"/></svg></button>
+          <input class="steps__bar" type="range" min="0" max="4" step="any" value="0" aria-label="Move through the steps">
+        </div>
+        <div class="steps__words"><span class="steps__name">Final design</span><span class="steps__count">1 / 4</span></div>
+      </div>
+    </section>
+
+
+    <section class="trivet-box" data-tour-pause>
+      <h2>Packaging design</h2>
+      <figure>
+        <img src="/projects/trivet-packaging.jpg?v=5" width="1920" height="1080" loading="lazy" alt="The open pink Trivet box, with the red Celtic pattern inside the lid and the coaster resting on shredded paper">
+      </figure>
+    </section>
     </div>
 
-    <section class="project-idea">
-      <div>
-        <h1>Old symbols. <br>New rituals.</h1>
-        <p>I designed a collection of coasters and accompanying packaging inspired by traditional Irish symbols, reinterpreted for contemporary everyday use.</p>
-      </div>
-      <img class="project-picture" src="/projects/trivet-set.jpg?v=5" alt="The coaster set: Trinity knot coasters stacked in their wooden holder, with a triskele coaster lying beside it">
-    </section>
-
-    <section class="project-more">
-      <figure class="is-wide">
-        <img class="project-picture" src="/projects/trivet-packaging.jpg?v=2" alt="The open pink Trivet box, with the red Celtic pattern inside the lid and the coaster set in shredded paper">
-        <figcaption>Packaging design</figcaption>
-      </figure>
-      <div class="is-wide steps" id="steps" role="group" aria-label="How the triskele coaster was designed, in four steps" data-tour-stop>
-        <div class="project-picture steps__stage">
-          <img class="is-on" src="/projects/trivet-sketch.jpg" alt="A triskele inked over a pencil construction of overlapping circles">
-          <img src="/projects/trivet-cad.jpg" alt="The same overlapping circles drawn in SolidWorks, each 4 cm across">
-          <img src="/projects/trivet-dimensions.jpg" alt="The triskele in SolidWorks, with the width and spacing of its spirals dimensioned">
-          <img src="/projects/trivet-coaster.jpg" alt="The triskele coaster in wood, lying beside its holder">
-        </div>
-        <ol class="steps__list">
-          <li><button type="button" aria-current="step"><span>1</span>Hand-drawn geometric study</button></li>
-          <li><button type="button"><span>2</span>CAD geometric construction</button></li>
-          <li><button type="button"><span>3</span>Dimensioned spiral design</button></li>
-          <li><button type="button"><span>4</span>Finished wooden coaster</button></li>
-        </ol>
-      </div>
-    </section>
 
 </main>
 
 <script>
-// THE STEPS: gone through once, when they come into view, and left on the coaster. Any can be picked.
+// THE STEPS: gone through once, when they come into view, and left on the last. The line under the picture
+// can be dragged. In the tour the page is marked is-showing until they are done (src/tour.js).
 {
   const steps = document.getElementById('steps')
   const pictures = [...steps.querySelectorAll('img')]
-  const buttons = [...steps.querySelectorAll('button')]
-  const EACH = 2600 // as long as step-runs, above
-  let timer = 0
-  const show = (at) => {
-    pictures.forEach((picture, i) => picture.classList.toggle('is-on', i === at))
-    buttons.forEach((button, i) => i === at ? button.setAttribute('aria-current', 'step') : button.removeAttribute('aria-current'))
+  const names = ['Final design', 'Hand-drawn study', 'Geometric construction', 'Technical development']
+  const name = steps.querySelector('.steps__name')
+  const count = steps.querySelector('.steps__count')
+  const page = document.documentElement
+  const bar = steps.querySelector('.steps__bar')
+  const button = steps.querySelector('.steps__play')
+  const EACH = 2600
+  let at = 0 // how many steps have gone by, and how much of this one
+  let frame = 0
+  const show = (next) => {
+    at = Math.min(Math.max(next, 0), pictures.length)
+    const now = Math.min(Math.floor(at), pictures.length - 1)
+    pictures.forEach((picture, i) => picture.classList.toggle('is-on', i === now))
+    name.textContent = names[now]
+    count.textContent = `${now + 1} / ${names.length}`
+    bar.value = at
+    bar.style.setProperty('--at', at / pictures.length)
+    bar.setAttribute('aria-valuetext', names[now])
   }
-  // the tour (src/tour.js) stops here as it does at a film, so it is told the same things
-  steps.paused = true
-  steps.ended = false
   const finish = () => {
-    clearTimeout(timer)
+    cancelAnimationFrame(frame)
+    page.classList.remove('is-showing')
     steps.classList.remove('is-playing')
-    steps.paused = steps.ended = true
+    button.setAttribute('aria-label', 'Play')
   }
-  const play = (at = 0) => {
-    steps.paused = false
+  const play = (from = 0) => {
+    cancelAnimationFrame(frame)
+    show(from)
     steps.classList.add('is-playing')
-    show(at)
-    timer = setTimeout(() => at + 1 < pictures.length ? play(at + 1) : finish(), EACH)
+    button.setAttribute('aria-label', 'Pause')
+    let last = performance.now()
+    const run = (now) => {
+      show(at + Math.min(Math.max(now - last, 0), 100) / EACH)
+      last = now
+      if (at < pictures.length) frame = requestAnimationFrame(run)
+      else finish()
+    }
+    frame = requestAnimationFrame(run)
   }
   const seen = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return
     seen.disconnect()
     play()
-  }, { threshold: 0.6 })
-  seen.observe(steps)
-  buttons.forEach((button, i) => button.addEventListener('click', () => {
+  }, { threshold: 0.9 })
+  seen.observe(steps.querySelector('.steps__stage'))
+  const pick = (next) => {
     seen.disconnect()
     finish()
-    show(i)
-  }))
+    show(next)
+  }
+  // stops where it is and goes on from there; once they are done it starts again
+  button.addEventListener('click', () => {
+    seen.disconnect()
+    if (steps.classList.contains('is-playing')) finish()
+    else play(at < pictures.length ? at : 0)
+  })
+  bar.addEventListener('pointerdown', () => pick(at)) // held still from the moment it is touched
+  bar.addEventListener('input', () => pick(bar.valueAsNumber))
+  // the arrow keys go a step at a time
+  bar.addEventListener('keydown', (event) => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key]
+    if (!by) return
+    event.preventDefault()
+    pick(Math.min(Math.max(Math.min(Math.floor(at), pictures.length - 1) + by, 0), pictures.length - 1))
+  })
   document.addEventListener('autoplay', () => {
     seen.disconnect()
-    clearTimeout(timer)
-    show(0)
-    steps.classList.remove('is-playing')
-    steps.paused = true
-    steps.ended = false
-    let started = false
-    const start = () => {
-      if (started || steps.ended) return
-      started = true
-      play()
-    }
-    for (const type of ['autoplay-stop', 'wheel', 'touchstart', 'pointerdown', 'keydown']) document.addEventListener(type, start, { once: true, passive: true })
+    page.classList.add('is-showing')
+    play()
   })
 }
 </script>

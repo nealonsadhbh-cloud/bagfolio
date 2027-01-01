@@ -3,6 +3,8 @@
 // panel shows the same page in a frame, with its own top nav hidden, so each project is edited in
 // one place. The address bar follows (?project=commercial), so Back, Escape and shared links work.
 
+import { DOODLES } from './loadingDoodles.js'
+
 export const PROJECTS = {
   comh: { title: 'Comh', kind: '', href: '/Comh.html', exhibition: true },
   art: { title: 'Artwork', kind: '', href: '/Art.html' },
@@ -79,7 +81,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
           </div>
         </div>
         <div class="project-panel__walk" hidden>
-          <video muted playsinline preload="none" poster="/projects/comh-walk.jpg" src="/projects/comh-walk.mp4" aria-label="A walk through the Comh exhibition: up the street, into the gallery and along each artist's wall"></video>
+          <video disablepictureinpicture muted playsinline preload="none" poster="/projects/comh-walk.jpg" src="/projects/comh-walk.mp4" aria-label="A walk through the Comh exhibition: up the street, into the gallery and along each artist's wall"></video>
           <a class="project-panel__enter" href="/Comh.html">Enter exhibition</a>
         </div>
         <div class="project-panel__loading" aria-hidden="true"></div>
@@ -92,6 +94,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
   const kind = root.querySelector('.project-panel__kind')
   const title = root.querySelector('.project-panel__title')
   const progress = root.querySelector('.project-panel__progress')
+  const loading = root.querySelector('.project-panel__loading')
   let frame = root.querySelector('.project-panel__frame')
   const exhibition = root.querySelector('.project-panel__exhibition')
   const walk = root.querySelector('.project-panel__walk')
@@ -141,6 +144,7 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
     const wasOpen = current !== null
     current = id
     root.hidden = false
+    if (root.dataset.project !== id) loading.innerHTML = DOODLES[id]
     root.dataset.project = id
     kind.textContent = project.kind
     kind.hidden = !project.kind

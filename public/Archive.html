@@ -476,7 +476,7 @@ const cards = projects.map((project, index) => {
     card.className = project.whole ? "cover-card is-whole" : "cover-card";
     card.setAttribute("aria-label", `Show ${project.title}`);
     if(project.video){
-        Object.assign(image, { muted:true, loop:true, playsInline:true, preload:"metadata", poster:project.image, src:project.video });
+        Object.assign(image, { muted:true, loop:true, playsInline:true, disablePictureInPicture:true, preload:"metadata", poster:project.image, src:project.video });
     } else {
         image.src = project.image;
         image.alt = "";

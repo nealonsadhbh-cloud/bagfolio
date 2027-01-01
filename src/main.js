@@ -116,10 +116,10 @@ promptStyle.innerHTML = `
 .prompt-line2{
   margin-top:5px;
   font-family:'Instrument Serif', Georgia, serif;
-  font-size:1.7rem;
+  font-size:1.25rem;
   line-height:1.2;
   min-height:1.2em;
-  color:#1a1a1a;
+  color:#7c7a78; /* as the links under the name */
   opacity:0;
 }
 
@@ -1010,7 +1010,7 @@ function updatePanelShift() {
 const charmThread = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
 charmThread.setAttribute('class', 'charm-thread')
 charmThread.setAttribute('aria-hidden', 'true')
-charmThread.innerHTML = '<path class="is-halo"></path><path></path><circle r="3"></circle><circle r="3"></circle>'
+charmThread.innerHTML = '<path class="is-halo"></path><path></path><circle r="3"></circle><circle class="is-socket" r="5.5"></circle>'
 document.body.append(charmThread)
 const [threadHalo, threadLine, threadStart, threadEnd] = charmThread.children
 const threadAt = new THREE.Vector3()
@@ -1045,11 +1045,11 @@ function updateCharmThread() {
   let endY = THREE.MathUtils.clamp(under - 20, sheet.top + 40, sheet.bottom - 40)
   if (stackedPanel.matches) {
     endX = THREE.MathUtils.clamp(x, sheet.left + 40, sheet.right - 40)
-    endY = sheet.top - 4
+    endY = sheet.top
   }
   const path = stackedPanel.matches
     ? `M${x} ${y}L${endX} ${endY}`
-    : `M${x} ${y}C${x} ${under + 20} ${x + (endX - x) * 0.35} ${under + 30} ${endX} ${endY}`
+    : `M${x} ${y}C${x} ${under + 20} ${x + (endX - x) * 0.45} ${endY} ${endX} ${endY}`
   threadHalo.setAttribute('d', path)
   threadLine.setAttribute('d', path)
   threadStart.setAttribute('cx', x)
@@ -1092,7 +1092,7 @@ designLayer.innerHTML = `
     <circle data-node="ar" r="3"></circle>
     <circle data-node="archive" r="3"></circle>
   </svg>
-  <div class="design-phase" aria-live="polite">System reveal</div>
+  <div class="design-phase" aria-live="polite">Design notes</div>
   <div class="design-annotation" data-anchor="leisure">
     <div class="design-annotation__inner">
       <div class="design-annotation__front">
@@ -1189,7 +1189,6 @@ designLayer.innerHTML = `
 document.body.appendChild(designLayer)
 
 const designPanel = designLayer.querySelector('.design-panel')
-const designPhaseLabel = designLayer.querySelector('.design-phase')
 
 const designAnnotationRecords = Array.from(
   designLayer.querySelectorAll('.design-annotation')
@@ -1341,17 +1340,6 @@ function updateDesignReveal(now) {
       })
     })
     appliedDesignProgress = designProgress
-  }
-
-  if (designMode) {
-    const phase = designProgress < 0.34
-      ? 'System reveal'
-      : designProgress < 0.68
-        ? 'Architecture overlay'
-        : designProgress < 0.94
-          ? 'System mapping'
-          : 'Design notes'
-    designPhaseLabel.textContent = phase
   }
 
   if (!designMode && designProgress <= 0.001 && elapsed >= 1) {

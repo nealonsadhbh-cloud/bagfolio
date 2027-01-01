@@ -1,0 +1,79 @@
+/* one artwork over the whole window (see artwork-view.js) */
+.artwork-view{
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  --above:60px; /* over the artwork, for the count and the close button */
+  --below:100px; /* under it, for the words */
+  --side:96px;
+  padding:var(--above) var(--side) 0;
+  border:0;
+  background:#fff;
+  color:#22201c;
+  font-family:'DM Sans', system-ui, sans-serif;
+  overflow:hidden;
+}
+.artwork-view:focus{ outline:none; }
+.artwork-view[open]{ display:flex; flex-direction:column; animation:artwork-view-in .3s ease; }
+.artwork-view::backdrop{ background:#fff; }
+.artwork-view p{ margin:0; }
+.artwork-view__stage{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; }
+.artwork-view__piece{ display:block; animation:artwork-view-in .35s ease; }
+.artwork-view img.artwork-view__piece{
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:100%;
+  background-size:100% 100%;
+}
+.artwork-view model-viewer.artwork-view__piece{
+  /* the same shape as on the page, as large as there is room for */
+  width:min(100%, (100vh - var(--above) - var(--below)) * 4 / 3);
+  height:auto;
+  aspect-ratio:4 / 3;
+  background:radial-gradient(ellipse 75% 80% at 38% 42%, #a19a90 0%, #817a71 48%, #5d5751 100%);
+}
+.artwork-view__words{ flex:none; box-sizing:border-box; height:var(--below); padding-top:18px; text-align:center; }
+.artwork-view__title{ font-family:'Instrument Serif', Georgia, serif; font-size:1.35rem; line-height:1.2; }
+.artwork-view .artwork-view__medium{ margin-top:4px; font-size:.9rem; line-height:1.4; color:#6b6760; }
+.artwork-view__count{ position:absolute; left:32px; top:24px; font-size:.8rem; line-height:1.4; color:#77726a; }
+.artwork-view__button{
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  color:#77726a;
+  cursor:pointer;
+  transition:color .2s;
+}
+.artwork-view__button:hover{ color:#22201c; }
+.artwork-view__button:focus-visible{ outline:2px solid #22201c; outline-offset:2px; }
+.artwork-view__button svg{ width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; }
+.artwork-view .is-close{ top:10px; right:24px; }
+.artwork-view .is-close svg{ width:20px; height:20px; }
+/* level with the middle of the artwork */
+.artwork-view .is-back{ left:24px; top:calc((100% + var(--above) - var(--below)) / 2 - 22px); }
+.artwork-view .is-next{ right:24px; top:calc((100% + var(--above) - var(--below)) / 2 - 22px); }
+@keyframes artwork-view-in{ from{ opacity:0; } }
+/* on a phone the arrows go either side of the words */
+@media (max-width:700px){
+  .artwork-view{ --below:130px; --side:16px; }
+  .artwork-view__count{ left:20px; }
+  .artwork-view .is-close{ right:8px; }
+  .artwork-view__words{ padding-right:48px; padding-left:48px; }
+  .artwork-view__title{ font-size:1.25rem; }
+  .artwork-view .is-back, .artwork-view .is-next{ top:auto; bottom:76px; }
+  .artwork-view .is-back{ left:6px; }
+  .artwork-view .is-next{ right:6px; }
+}
+@media (prefers-reduced-motion:reduce){ .artwork-view[open], .artwork-view__piece{ animation:none; } }
