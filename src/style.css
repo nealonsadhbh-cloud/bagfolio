@@ -1191,14 +1191,15 @@ body:has(.project-panel.is-touring) .name-tour{ visibility:hidden; }
 .project-panel[data-project="trivet"] .doodle-turn{ transform-origin:50px 50px; animation-duration:2.6s; }
 .doodle-tip{ transform-origin:50px 50px; animation:doodle-tip 1.8s ease-in-out infinite; }
 .doodle-glint{ stroke:#fff; stroke-width:3; stroke-dasharray:18 40; animation:doodle-glint 1.8s ease-in-out infinite; }
-.doodle-jaw{ transform-origin:84px 51px; animation:doodle-jaw .19s ease-in infinite alternate; }
+.doodle-tail{ transform-origin:89.5px 27px; animation:doodle-tail 2.2s ease-in-out infinite; }
+.doodle-grass{ transform-origin:12px 86px; animation:doodle-tail 2.2s .2s ease-in-out infinite; }
 .doodle-gate{ transform-origin:65px 64px; animation:doodle-gate 1.1s ease-in-out infinite; }
 .doodle-shackle{ animation:doodle-shackle 1.5s infinite; }
 @keyframes doodle-swing{ from{ transform:rotate(calc(var(--by) * -1)); } to{ transform:rotate(var(--by)); } }
 @keyframes doodle-turn{ to{ transform:rotate(360deg); } }
 @keyframes doodle-tip{ 0%, 100%{ transform:rotate(-7deg); } 50%{ transform:translateY(-5px) rotate(7deg); } }
 @keyframes doodle-glint{ 0%, 35%{ stroke-dashoffset:19; } 65%, 100%{ stroke-dashoffset:-19; } }
-@keyframes doodle-jaw{ from{ transform:none; } to{ transform:rotate(calc(var(--by) * -1)); } }
+@keyframes doodle-tail{ 0%, 40%, 100%{ transform:none; } 55%{ transform:rotate(-14deg); } 70%{ transform:rotate(6deg); } 84%{ transform:rotate(-5deg); } }
 @keyframes doodle-gate{ 0%, 45%, 75%, 100%{ transform:none; } 58%{ transform:rotate(-24deg); } }
 @keyframes doodle-shackle{ 0%, 30%{ transform:none; } 42%, 74%{ transform:translateY(-11px); } 82%, 100%{ transform:none; } }
 @media (prefers-reduced-motion:reduce){ .doodle *{ animation:none !important; } }

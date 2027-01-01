@@ -24,7 +24,8 @@ const STOP_SPEED = 170 // slower where there is a film to stop at on the way dow
 const STOP_REST = 0.9 // with a moment on its last picture before moving on
 const PAUSE_REST = 1.6 // on a phone, where little fits at once, a moment at each moving picture on the way (data-tour-pause)
 const PHONE = 700 // pages narrower than this
-const SHOW_LIMIT = 14 // a page's own demonstration, loading included
+const SHOW_LIMIT = 14 // a film on the way, loading included
+const DEMO_LIMIT = 18 // a page's own demonstration: Trivet's steps end with two films
 const LOAD_LIMIT = 8 // a page that is slow to arrive doesn't hold the rest up for ever
 
 const PLAY = 'M8 5.5v13l10.5-6.5z'
@@ -240,7 +241,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     const way = wayDown(page)
     time = share * ending(page, way).total
     // a page's own demonstration doesn't hold it up once it has been passed, nor does the film on the way
-    shown = time > way.top - 0.4 && !way.stop ? SHOW_LIMIT : 0
+    shown = time > way.top - 0.4 && !way.stop ? DEMO_LIMIT : 0
     skipped = !!way.stop && time > way.there
     if (hero) {
       opener = time < way.top ? hero : null
@@ -316,7 +317,7 @@ export function createTour({ panel, buttons, begin, finish }) {
     const { wipes, folder, total } = ending(page, way)
     // a page can ask for a moment first: Art shows its sculpture
     // can be turned, EMRLD has its composter cranked. It has a limit too
-    const busy = page?.ownerDocument.documentElement.classList.contains('is-showing') && shown < SHOW_LIMIT
+    const busy = page?.ownerDocument.documentElement.classList.contains('is-showing') && shown < DEMO_LIMIT
     if (busy) shown += step
     time = busy ? Math.min(time + step, Math.max(time, top - 0.4)) : time + step
     // nearly at the film on the way: it starts, and the page stays until it is over

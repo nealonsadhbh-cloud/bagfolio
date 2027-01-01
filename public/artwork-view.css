@@ -36,7 +36,7 @@
   width:min(100%, (100vh - var(--above) - var(--below)) * 4 / 3);
   height:auto;
   aspect-ratio:4 / 3;
-  background:radial-gradient(ellipse 75% 80% at 38% 42%, #a19a90 0%, #817a71 48%, #5d5751 100%);
+  background:radial-gradient(ellipse 75% 80% at 38% 42%, #c2bbb0 0%, #b8b1a6 50%, #a19a8f 100%);
 }
 .artwork-view__words{ flex:none; box-sizing:border-box; height:var(--below); padding-top:18px; text-align:center; }
 .artwork-view__title{ font-family:'Instrument Serif', Georgia, serif; font-size:1.35rem; line-height:1.2; }
