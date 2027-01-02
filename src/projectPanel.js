@@ -1,7 +1,6 @@
 // PROJECTS OVER THE BAG: a charm opens its project in a panel beside the bag instead of leaving
-// for another page. The project pages stay as they are (a shared link still opens one whole); the
-// panel shows the same page in a frame, with its own top nav hidden, so each project is edited in
-// one place. The address bar follows (?project=commercial), so Back, Escape and shared links work.
+// for another page. Each project is a page of its own, shown here in a frame; opened by itself it
+// comes back here (public/in-window.js). The address bar follows (?project=commercial), so Back, Escape and shared links work.
 
 import { DOODLES } from './loadingDoodles.js'
 
@@ -233,6 +232,12 @@ export function createProjectPanel({ onOpen, onClose, onPick, onTouch } = {}) {
   closeButton.addEventListener('click', close)
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && current !== null) close()
+    // the exhibition is walked with the arrow keys too, wherever the focus is
+    if (walking && event.key.startsWith('Arrow') && frame.contentDocument?.body) {
+      event.preventDefault()
+      const { key, repeat } = event
+      frame.contentDocument.body.dispatchEvent(new KeyboardEvent('keydown', { key, repeat, bubbles: true, cancelable: true }))
+    }
   })
 
   // the page inside asks for things the panel does: close, or move to another project

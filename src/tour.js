@@ -25,7 +25,7 @@ const STOP_REST = 0.9 // with a moment on its last picture before moving on
 const PAUSE_REST = 1.6 // on a phone, where little fits at once, a moment at each moving picture on the way (data-tour-pause)
 const PHONE = 700 // pages narrower than this
 const SHOW_LIMIT = 14 // a film on the way, loading included
-const DEMO_LIMIT = 18 // a page's own demonstration: Trivet's steps end with two films
+const DEMO_LIMIT = 24 // a page's own demonstration: Trivet's steps, its two films and the print take 21
 const LOAD_LIMIT = 8 // a page that is slow to arrive doesn't hold the rest up for ever
 
 const PLAY = 'M8 5.5v13l10.5-6.5z'

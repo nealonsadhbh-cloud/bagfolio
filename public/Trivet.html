@@ -5,161 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Trivet</title>
+<script src="/in-window.js" data-project="trivet"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Caveat:wght@500;700&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Yellowtail&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/project.css?v=3">
 
-<style>
-.project-nav{
-    position:fixed;
-    top:30px;
-    left:30px;
-    z-index:1000;
-
-    display:flex;
-    align-items:center;
-    gap:4px;
-
-    height:55px;      /* ADD THIS */
-    padding:8px;
-
-    background:rgba(0,0,0,.14);
-
-    border-radius:999px;
-    overflow:hidden;
-
-    backdrop-filter:blur(10px);
-}
-
-.project-nav a{
-    position:relative;
-    z-index:2;
-
-    text-decoration:none;
-    color:#111;
-
-    font-size:.8rem;
-    line-height:1;    /* ADD THIS */
-
-    padding:12px 18px;
-
-    border-radius:999px;
-
-    transition:color .3s ease;
-}
-
-.project-nav a:hover{
-    color:#000;
-}
-
-.project-nav a.active{
-    background:none;
-}
-
-.nav-bubble{
-    position:absolute;
-    top:4px;
-    left:0;
-    z-index:1;
-
-    height:calc(100% - 8px);
-
-    background:rgba(255,255,255,.45);
-
-    backdrop-filter:
-        blur(24px)
-        saturate(180%);
-
-    -webkit-backdrop-filter:
-        blur(24px)
-        saturate(180%);
-
-    border-radius:999px;
-
-    border:1px solid rgba(255,255,255,.65);
-
-    box-shadow:
-        0 2px 6px rgba(0,0,0,.08),
-        0 10px 20px rgba(255,255,255,.15),
-        inset 0 1px 1px rgba(255,255,255,.95);
-
-    opacity:1;
-    filter:blur(0px);
-
-    transition:
-        left .55s cubic-bezier(.34,1.56,.64,1),
-        width .55s cubic-bezier(.34,1.56,.64,1),
-        transform .25s ease,
-        opacity .3s ease,
-        filter .3s ease;
-}
-
-.nav-bubble::before{
-    content:"";
-
-    position:absolute;
-
-    top:2px;
-    left:8px;
-
-    width:70%;
-    height:45%;
-
-    border-radius:999px;
-
-    background:
-    linear-gradient(
-        to bottom,
-        rgba(255,255,255,.75),
-        rgba(255,255,255,0)
-    );
-
-    pointer-events:none;
-}
-</style>
-<style id="nav-phone">
-/* On phones the nav bar is tightened so all six items fit; if a screen is narrower still,
-   it scrolls sideways rather than cutting items off. */
-@media (max-width:600px){
-  .project-nav{
-    top:14px;
-    left:12px;
-    max-width:calc(100vw - 24px);
-    height:46px;
-    padding:5px;
-    gap:0;
-    overflow-x:auto;
-    overflow-y:hidden;
-    scrollbar-width:none;
-  }
-  .project-nav::-webkit-scrollbar{ display:none; }
-  .project-nav a{
-    flex:none;
-    padding:10px 7px;
-    font-size:.68rem;
-  }
-}
-/* Home is a small house icon */
-.project-nav a.nav-home{
-  display:flex;
-  align-items:center;
-  padding:9px 16px;
-}
-.project-nav a.nav-home svg{
-  width:18px;
-  height:18px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.4;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-}
-@media (max-width:600px){
-  .project-nav a.nav-home{ padding:8px 9px; }
-  .project-nav a.nav-home svg{ width:17px; height:17px; }
-}
-</style>
 <style>
 /* TRIVET'S OWN LOOK: the pink and red of its box, edge to edge, like the USK page in its black */
 :root{ --pink:#e6bcc9; --red:#e0442e; --deep:#8d2414; }
@@ -199,13 +50,15 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
 .steps{ position:relative; isolation:isolate; }
 .steps::before{ content:''; position:absolute; z-index:-1; inset:-7% -9% 2%; background:radial-gradient(closest-side, rgba(246,216,224,.86) 45%, rgba(246,216,224,0)); pointer-events:none; }
 .steps .steps__stage{ position:relative; overflow:hidden; width:100%; aspect-ratio:1.13; background:none; border-radius:0; }
-.steps__stage :is(img, video){ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; visibility:hidden; transition:opacity .8s ease, visibility 0s .8s; }
+.steps__stage :is(img, video, canvas){ box-sizing:border-box; position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; visibility:hidden; transition:opacity .8s ease, visibility 0s .8s; }
 /* the drawings with room around them, each about as strong as the next */
 .steps__stage img:nth-child(2){ padding:0 5%; }
 .steps__stage img:nth-child(3){ transform:translateY(5%); }
 .steps__stage img:nth-child(4){ padding:0 10%; }
 .steps__stage img{ object-position:50% 88%; }
 .steps__stage .steps__photo{ object-fit:cover; object-position:57% 50%; border-radius:14px; }
+/* the print: ink straight on the pink */
+.steps__stage .steps__print{ padding:0 2%; }
 .steps__stage .is-on{ opacity:1; visibility:visible; transition:opacity .8s ease; }
 .steps__controls{ display:flex; align-items:center; gap:14px; margin:8px 0 0; font-size:.84rem; line-height:1.4; color:var(--deep); }
 .steps__name{ flex:none; width:10.9em; white-space:nowrap; }
@@ -246,19 +99,6 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
 
 <body class="project-page">
 
-<nav class="project-nav">
-
-  <span class="nav-bubble"></span>
-
-  <a href="/index.html" class="nav-home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v10.5h4.8v-6h3.4v6h4.8V9"/></svg></a>
-  <a href="/Comh.html">Experiences</a>
-  <a href="/ARGlasses.html" class="active">Product</a>
-  <a href="/Commercial.html">Commercial</a>
-  <a href="/Archive.html">Archive</a>
-  <a href="/about">About</a>
-
-</nav>
-<script src="/charm-nav.js?v=2"></script>
 
 <main class="trivet">
 
@@ -277,12 +117,13 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
           <img src="/projects/trivet-dimensions-clear.webp?v=3" alt="The triskele drawn to size: each spiral 4.44 across, its band 0.62 wide with a 0.34 gap between turns">
           <video class="steps__photo" src="/projects/trivet-box.mp4?v=3" poster="/projects/trivet-box-closed.jpg?v=3" muted playsinline preload="auto" disablepictureinpicture aria-label="The pink Trivet box opening: a red Celtic pattern inside the lid, and the coasters resting on shredded paper"></video>
           <video class="steps__photo" src="/projects/trivet-mug.mp4?v=2" poster="/projects/trivet-mug.jpg" muted playsinline preload="auto" disablepictureinpicture aria-label="A steaming mug of coffee is put down on the triskele coaster"></video>
+          <canvas class="steps__print" width="1240" height="954" role="img" aria-label="The triskele coaster as a dark green print: the ink runs out along its three spirals, wears back to the grain of the wood, and the word Trivet is stamped beneath"></canvas>
         </div>
         <div class="steps__controls">
           <span class="steps__name">Final design</span>
           <button class="steps__arrow steps__play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="is-play" d="M8 5.5v13l10.5-6.5z"/><path class="is-pause" d="M8.5 6v12M15.5 6v12"/></svg></button>
-          <input class="steps__bar" type="range" min="0" max="6" step="any" value="0" aria-label="Move through the steps">
-          <span class="steps__turn"><span class="steps__count">1 / 6</span><button class="steps__arrow steps__arrow--back" type="button" aria-label="Previous step" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></button><button class="steps__arrow steps__arrow--next" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></button></span>
+          <input class="steps__bar" type="range" min="0" max="7" step="any" value="0" aria-label="Move through the steps">
+          <span class="steps__turn"><span class="steps__count">1 / 7</span><button class="steps__arrow steps__arrow--back" type="button" aria-label="Previous step" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M10.5 6l-6 6 6 6"/></svg></button><button class="steps__arrow steps__arrow--next" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15.5M13.5 6l6 6-6 6"/></svg></button></span>
         </div>
       </div>
     </section>
@@ -294,12 +135,75 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
 </main>
 
 <script>
+// THE PRINT, pulled in front of you: ink runs out from the middle along the three spirals, wears back to the
+// grain of the wood, and the name is stamped beneath. The picture holds the print in its red, when the ink
+// reaches each point in its green (a letter at a time from 215) and how soon that point wears in its blue.
+// It is played, paused and rewound the way the two films are.
+function print(canvas, still) {
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  const INK = [24, 76, 34]
+  const SPREAD = 1.7, WEAR = 1, STAMP = 2.2, LETTER = 0.13
+  const { width, height } = canvas
+  let map = null, time = 0, frame = 0
+  const draw = () => {
+    if (!map) return
+    const out = ctx.createImageData(width, height)
+    // how wet each arrival is by now: below 0 the ink has yet to come, 1 and over it is dry
+    const dry = new Float32Array(256)
+    const spread = Math.min(time / SPREAD, 1)
+    const reach = 1 - (1 - spread) ** 1.7
+    for (let g = 0; g < 256; g += 1) {
+      if (g >= 210) dry[g] = time >= STAMP + (g - 215) / 5 * LETTER ? 2 : -1
+      else {
+        const came = (1 - (1 - Math.min(g / 200, 1)) ** (1 / 1.7)) * SPREAD
+        dry[g] = reach * 200 >= g && time > 0 ? (time - came) / WEAR : -1
+      }
+    }
+    for (let i = 0; i < map.length; i += 4) {
+      const d = dry[map[i + 1]]
+      if (d < 0) continue
+      out.data[i] = INK[0]
+      out.data[i + 1] = INK[1]
+      out.data[i + 2] = INK[2]
+      // wet ink is solid; each patch lets go in its turn
+      out.data[i + 3] = d < 1 && map[i + 2] > d * 255 ? 255 : map[i]
+    }
+    ctx.putImageData(out, 0, 0)
+  }
+  canvas.duration = 3.1
+  Object.defineProperty(canvas, 'currentTime', { get: () => time, set: (to) => { time = to; draw() } })
+  Object.defineProperty(canvas, 'ended', { get: () => time >= canvas.duration })
+  canvas.pause = () => { cancelAnimationFrame(frame); frame = 0 }
+  canvas.play = async () => {
+    canvas.pause()
+    let last = performance.now()
+    const run = (now) => {
+      if (map) time = Math.min(time + Math.min(Math.max(now - last, 0), 100) / 1000, canvas.duration)
+      last = now
+      draw()
+      frame = canvas.ended ? 0 : requestAnimationFrame(run)
+    }
+    frame = requestAnimationFrame(run)
+  }
+  const picture = new Image()
+  picture.onload = () => {
+    const flat = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })
+    flat.drawImage(picture, 0, 0)
+    map = flat.getImageData(0, 0, width, height).data
+    if (still) time = canvas.duration
+    draw()
+  }
+  picture.src = '/projects/trivet-print.webp?v=2'
+}
+
 // THE STEPS: gone through once, when they come into view, and left on the last. The line under the picture
 // can be dragged. In the tour the page is marked is-showing until they are done (src/tour.js).
 {
   const steps = document.getElementById('steps')
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  print(steps.querySelector('.steps__print'), still)
   const pictures = [...steps.querySelectorAll('.steps__stage > *')]
-  const names = ['Final design', 'Hand-drawn study', 'Geometric construction', 'Technical development', 'Packaging design', 'In use']
+  const names = ['Final design', 'Hand-drawn study', 'Geometric construction', 'Technical development', 'Packaging design', 'In use', 'Graphic print']
   const name = steps.querySelector('.steps__name')
   const count = steps.querySelector('.steps__count')
   const page = document.documentElement
@@ -308,8 +212,7 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
   const next = steps.querySelector('.steps__arrow--next')
   const button = steps.querySelector('.steps__play')
   const EACH = 2000
-  const LENGTHS = { 4: 3400, 5: 5400 } // the two films, the box opening and the mug put down, are given their own length
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const LENGTHS = { 4: 3400, 5: 5400, 6: 4200 } // the two films, the box opening and the mug put down, and the print are given their own length
   let at = 0 // how many steps have gone by, and how much of this one
   let frame = 0
   const show = (to) => {
@@ -400,91 +303,6 @@ body.project-page{ margin:0; padding:0; background:var(--pink); }
 }
 </script>
 
-<script>
-
-function moveBubble(){
-
-    const active =
-    document.querySelector(".project-nav a.active");
-
-    const bubble =
-    document.querySelector(".nav-bubble");
-
-    if(!active || !bubble) return;
-
-    bubble.style.width =
-    (active.offsetWidth + 24) + "px";
-
-    bubble.style.left =
-    (active.offsetLeft - 12) + "px";
-}
-
-window.addEventListener("load", () => {
-
-    const bubble =
-    document.querySelector(".nav-bubble");
-
-    bubble.style.transition = "none";
-
-    moveBubble();
-
-    requestAnimationFrame(() => {
-
-        bubble.style.transition =
-        `left .55s cubic-bezier(.34,1.56,.64,1),
-         width .55s cubic-bezier(.34,1.56,.64,1),
-         transform .25s ease,
-         opacity .3s ease,
-         filter .3s ease`;
-
-    });
-
-    document
-    .querySelectorAll(".project-nav a")
-    .forEach(link => {
-
-        link.addEventListener("click", e => {
-
-            e.preventDefault();
-
-            bubble.style.opacity = "0.75";
-            bubble.style.filter = "blur(3px)";
-            bubble.style.transform = "scale(1.03)";
-
-            const targetWidth =
-            link.offsetWidth + 24;
-
-            bubble.style.width =
-            (targetWidth + 20) + "px";
-
-            bubble.style.left =
-            (link.offsetLeft - 12) + "px";
-
-            setTimeout(() => {
-
-                bubble.style.width =
-                targetWidth + "px";
-
-                bubble.style.opacity = "1";
-                bubble.style.filter = "blur(0px)";
-                bubble.style.transform = "scale(1)";
-
-            }, 300);
-
-            setTimeout(() => {
-
-                window.location.href =
-                link.href;
-
-            }, 650);
-
-        });
-
-    });
-
-});
-
-</script>
 
 </body>
 </html>

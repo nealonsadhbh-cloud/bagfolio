@@ -247,11 +247,21 @@ if (viewport && walkthrough) {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
       </button>
     </div>
-    <ol class="walkthrough-strip" aria-label="Exhibition sections"></ol>`
+    <ol class="walkthrough-strip" aria-label="Exhibition sections"></ol>
+    <div class="walkthrough-steps">
+      <p class="walkthrough-tip">Drag to look around. Click a work to see it up close.</p>
+      <div class="walkthrough-stepper" role="group" aria-label="Walk through the exhibition">
+        <button type="button" data-by="-1" aria-label="Back a step">←</button>
+        <span aria-live="polite"><b></b> <small></small></span>
+        <button type="button" data-by="1" aria-label="On to the next step">→</button>
+      </div>
+    </div>`
   walkthrough.appendChild(nav)
   const playButton = nav.querySelector('.walkthrough-play')
   const stripToggle = nav.querySelector('.walkthrough-strip-toggle')
   const strip = nav.querySelector('.walkthrough-strip')
+  const stepper = nav.querySelector('.walkthrough-stepper')
+  const tip = nav.querySelector('.walkthrough-tip')
 
   const transitionCurtain = document.createElement('div')
   transitionCurtain.className = 'walkthrough-transition'
@@ -269,6 +279,10 @@ if (viewport && walkthrough) {
   let lookMoved = false
   let previousTouchX = 0
   let previousTouchY = 0
+  // how fast the view is turning, in radians a second: it eases to rest after a drag
+  let yawSpeed = 0
+  let pitchSpeed = 0
+  let lookedAt = 0
   let previousFrameTime = performance.now()
   let movementProgress = 1
   let movementDuration = 0.65
@@ -290,6 +304,14 @@ if (viewport && walkthrough) {
   // 'street' outside the gallery, 'inside' in it
   let routeStage = 'street'
   let streetTurnDistance = 0
+
+  // a wide view of the street; a calmer one in the gallery, where a wide lens would shrink the work
+  const LENS = { street: 68, inside: 56 }
+  const setLens = (zone) => {
+    if (camera.fov === LENS[zone]) return
+    camera.fov = LENS[zone]
+    camera.updateProjectionMatrix()
+  }
 
   const resize = () => {
     const { width, height } = viewport.getBoundingClientRect()
@@ -334,6 +356,9 @@ if (viewport && walkthrough) {
     previousTouchX = event.clientX
     previousTouchY = event.clientY
     lookMoved = false
+    yawSpeed = pitchSpeed = 0
+    lookedAt = performance.now()
+    renderer.domElement.style.cursor = 'grabbing'
     renderer.domElement.setPointerCapture(event.pointerId)
   })
 
@@ -342,8 +367,18 @@ if (viewport && walkthrough) {
       const deltaX = event.clientX - previousTouchX
       const deltaY = event.clientY - previousTouchY
       if (Math.abs(deltaX) + Math.abs(deltaY) > 2) lookMoved = true
-      yaw -= deltaX * 0.006
-      pitch = THREE.MathUtils.clamp(pitch - deltaY * 0.006, -1.25, 1.25)
+      // the picture follows the hand: one screen height dragged is one field of view turned
+      const turn = THREE.MathUtils.degToRad(camera.fov) / Math.max(viewport.clientHeight, 1)
+      const now = performance.now()
+      const seconds = Math.max((now - lookedAt) / 1000, 0.008)
+      lookedAt = now
+      movementProgress = 1
+      onArrive = null
+      yaw += deltaX * turn
+      pitch = THREE.MathUtils.clamp(pitch + deltaY * turn, -1.1, 1.1)
+      yawSpeed = THREE.MathUtils.lerp(yawSpeed, (deltaX * turn) / seconds, 0.4)
+      pitchSpeed = THREE.MathUtils.lerp(pitchSpeed, (deltaY * turn) / seconds, 0.4)
+      if (lookMoved) tip.classList.add('is-gone')
       previousTouchX = event.clientX
       previousTouchY = event.clientY
       return
@@ -373,7 +408,11 @@ if (viewport && walkthrough) {
   renderer.domElement.addEventListener('pointerleave', () => setHoveredHotspot(null))
 
   const endLook = (event) => {
-    if (event.pointerId === touchLookPointer) touchLookPointer = null
+    if (event.pointerId !== touchLookPointer) return
+    touchLookPointer = null
+    renderer.domElement.style.cursor = 'grab'
+    // held still before letting go: it stays there
+    if (performance.now() - lookedAt > 80) yawSpeed = pitchSpeed = 0
   }
   renderer.domElement.addEventListener('pointerup', endLook)
   renderer.domElement.addEventListener('pointercancel', endLook)
@@ -595,8 +634,38 @@ if (viewport && walkthrough) {
     callback?.()
   }
 
+  // THE STEPPER: where you are, and a step back or on, in the order the exhibition is walked
+  let lastSection = null
+  const setStepper = () => {
+    const n = sections.indexOf(lastSection)
+    if (n < 0) return
+    stepper.querySelector('b').textContent = lastSection.label
+    stepper.querySelector('small').textContent = `${n + 1} / ${sections.length}`
+    stepper.querySelector('[data-by="-1"]').disabled = n === 0
+    stepper.querySelector('[data-by="1"]').disabled = n === sections.length - 1
+  }
+  const step = (by) => {
+    const next = sections[sections.indexOf(lastSection) + by]
+    if (!next) return
+    tip.classList.add('is-gone')
+    goTo(next)
+  }
+  stepper.addEventListener('click', (event) => {
+    const button = event.target.closest('button')
+    if (button) step(Number(button.dataset.by))
+  })
+  window.addEventListener('keydown', (event) => {
+    if (!isWalking || artworkDialog?.open || event.altKey || event.ctrlKey || event.metaKey) return
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key]
+    if (!by) return
+    event.preventDefault()
+    if (!event.repeat) step(by)
+  })
+
   const setCurrentStop = (stop) => {
     currentStop = stop
+    if (sections.includes(stop)) lastSection = stop
+    setStepper()
     sections.forEach((section) => {
       const isCurrent = section === stop
       section.button.classList.toggle('is-current', isCurrent)
@@ -643,8 +712,10 @@ if (viewport && walkthrough) {
     turnDeltaYaw = shortestTurn(yaw, targetYaw)
     pitchStart = pitch
     pitchDelta = targetPitch - pitch
+    yawSpeed = pitchSpeed = 0
     const scale = stop.zone === 'inside' && galleryEntryPosition ? Math.max(stop.position.y - floorAt(stop.position.x, stop.position.z, stop.position.y), 0.3) / 1.6 : 1
-    movementDuration = THREE.MathUtils.clamp(distance / (2.6 * scale), 0.7, 1.8)
+    // an easy walking pace, and never a faster turn than a head makes
+    movementDuration = THREE.MathUtils.clamp(Math.max(distance / (2.4 * scale), Math.abs(turnDeltaYaw) / 1.15), 0.8, 3)
     if (distance < 0.001 && Math.abs(turnDeltaYaw) < 0.001 && Math.abs(pitchDelta) < 0.001) {
       arrive()
       return
@@ -725,6 +796,7 @@ if (viewport && walkthrough) {
     camera.aspect = 320 / 200
     camera.updateProjectionMatrix()
     sections.forEach((stop) => {
+      setLens(stop.zone)
       camera.position.copy(stop.position)
       camera.rotation.set(stop.pitch ?? 0, stop.yaw ?? 0, 0)
       scene.background = exteriorSky
@@ -732,6 +804,7 @@ if (viewport && walkthrough) {
       stop.button.querySelector('img').src = renderer.domElement.toDataURL('image/jpeg', 0.78)
     })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    setLens(routeStage)
     camera.position.copy(savedPosition)
     camera.rotation.set(pitch, yaw, 0)
     scene.background = savedBackground
@@ -848,14 +921,28 @@ if (viewport && walkthrough) {
     const { minX, maxX, minZ, maxZ } = galleryRoute
     const eyeY = galleryEntryPosition.y
     const roomCenter = new THREE.Vector3((minX + maxX) / 2, eyeY, (minZ + maxZ) / 2)
-    const lookTarget = galleryArtworkTarget ?? roomCenter
+    // what stands and hangs in the room, by its names in the model
+    const boxOf = (names) => {
+      const box = new THREE.Box3()
+      modelRoot.traverse((object) => {
+        if (object.isMesh && names.includes(object.name.replace(/[^a-z0-9]/gi, ''))) box.expandByObject(object)
+      })
+      return box.isEmpty() ? null : box
+    }
+    const middleOf = (names) => boxOf(names)?.getCenter(new THREE.Vector3()) ?? null
+    const moss = middleOf(['geometry0001'])
+    const hanging = middleOf(['geometry0008', 'geometry0009', 'geometry0010', 'geometry0011', 'geometry0012', 'geometry0014'])
+
+    // in from the street by the window, facing the hanging work with the room behind it
+    const lookTarget = hanging ?? galleryArtworkTarget ?? roomCenter
     const entryPosition = galleryEntryPosition.clone()
+    if (hanging && moss) entryPosition.set(moss.x - 0.02, eyeY, moss.z - 0.62)
     const entry = addStop({
       label: 'Gallery',
       zone: 'inside',
       position: entryPosition,
-      yaw: galleryArtworkTarget ? yawToward(entryPosition, lookTarget) : galleryEntryYaw,
-      pitch: galleryArtworkTarget ? pitchToward(entryPosition, lookTarget) : 0,
+      yaw: yawToward(entryPosition, lookTarget),
+      pitch: -0.06,
     })
     addSection(entry)
     // from the entrance the arrow points at the door and takes you inside
@@ -890,34 +977,36 @@ if (viewport && walkthrough) {
     const standMinZ = room.min.z + inset
     const standMaxZ = room.max.z - inset
 
-    // stand back far enough to take in the whole group
-    const halfFov = THREE.MathUtils.degToRad(camera.fov) / 2
-    const halfHorizontalFov = Math.atan(Math.tan(halfFov) * Math.max(camera.aspect, 1.3))
-    // never nearer than about one and a half times eye height, measured at the door
-    const nearest = (eyeY - floorAt(entryPosition.x, entryPosition.z, eyeY)) * 1.4
+    // near enough that a group of works fills about two thirds of the picture, and level with it
+    const tall = Math.tan(THREE.MathUtils.degToRad(LENS.inside) / 2)
+    const wide = tall * Math.max(camera.aspect, 0.6)
+    const nearest = (eyeY - floorAt(entryPosition.x, entryPosition.z, eyeY)) * 0.7
     const artistStops = [...groups.values()].map(({ label, box }) => {
       const center = box.getCenter(new THREE.Vector3())
       const size = box.getSize(new THREE.Vector3())
       const normal = facing(box)
       const width = Math.abs(normal.x) > 0 ? size.z : size.x
-      const distance = Math.max((width / 2) / Math.tan(halfHorizontalFov) * 1.3, nearest)
+      const distance = Math.max(width / 2 / (wide * 0.66), size.y / 2 / (tall * 0.5), nearest)
       const position = center.clone().addScaledVector(normal, distance)
       position.x = THREE.MathUtils.clamp(position.x, standMinX, standMaxX)
       position.z = THREE.MathUtils.clamp(position.z, standMinZ, standMaxZ)
-      position.y = eyeY
+      position.y = THREE.MathUtils.lerp(eyeY, center.y, 0.7)
       return { label, zone: 'inside', position, yaw: yawToward(position, center), pitch: pitchToward(position, center) }
     })
 
-    // a walk through the room: from the door, always on to the nearest wall not yet seen
-    const remaining = [...artistStops]
-    let from = entryPosition
-    while (remaining.length) {
-      remaining.sort((a, b) => a.position.distanceTo(from) - b.position.distanceTo(from))
-      const stop = remaining.shift()
+    // a walk round the room: along one wall, the next and the last, then out to the middle
+    const ORDER = ['Sadhbh Nealon', 'Robert Coan', 'Orla Lynch', 'Treasa Brownlee', 'Stones']
+    artistStops.sort((a, b) => ORDER.indexOf(a.label) - ORDER.indexOf(b.label))
+    const look = (label, target, x, z, y = eyeY) => {
+      const position = new THREE.Vector3(x, y, z)
+      return { label, zone: 'inside', position, yaw: yawToward(position, target), pitch: Math.atan2(target.y - y, Math.hypot(target.x - x, target.z - z)) }
+    }
+    if (moss) artistStops.push(look('Natasha Carroll: moss', moss.clone().add(new THREE.Vector3(0.05, 0.1, -0.12)), moss.x - 0.62, moss.z + 0.66))
+    if (hanging) artistStops.push(look('Orla Lynch: hanging work', hanging.clone().setY(eyeY - 0.06), hanging.x + 0.72, hanging.z + 0.62, eyeY - 0.06))
+    artistStops.forEach((stop) => {
       addStop(stop)
       addSection(stop)
-      from = stop.position
-    }
+    })
 
     // circles at every section and on a grid around the room, without doubling up
     const spacing = Math.min(maxX - minX, maxZ - minZ) * 0.22
@@ -941,8 +1030,8 @@ if (viewport && walkthrough) {
   const loader = new GLTFLoader()
   loader.setMeshoptDecoder(MeshoptDecoder)
   loader.load(
-    // phones get a light copy: the same rooms and names, smaller pictures and fewer polygons
-    onPhone ? '/comh-exhibition-phone.glb' : '/comh-exhibition.glb',
+    // a light copy of comh-exhibition.glb: the same rooms and names, compressed; phones get a lighter one still
+    onPhone ? '/comh-exhibition-phone.glb' : '/comh-exhibition.small.glb',
     (gltf) => {
       const model = gltf.scene
       const bounds = new THREE.Box3().setFromObject(model)
@@ -1109,12 +1198,20 @@ if (viewport && walkthrough) {
       if (scene.background !== exteriorSky) scene.background = exteriorSky
       if (movementProgress < 1) {
         movementProgress = Math.min(movementProgress + delta / movementDuration, 1)
-        const easedProgress = movementProgress * movementProgress * (3 - 2 * movementProgress)
+        const easedProgress = movementProgress ** 3 * (movementProgress * (movementProgress * 6 - 15) + 10)
         camera.position.lerpVectors(movementStart, movementEnd, easedProgress)
         yaw = turnStartYaw + turnDeltaYaw * easedProgress
         pitch = pitchStart + pitchDelta * easedProgress
         if (movementProgress === 1) arrive()
       }
+      if (touchLookPointer === null && movementProgress === 1 && Math.abs(yawSpeed) + Math.abs(pitchSpeed) > 0.002) {
+        yaw += yawSpeed * delta
+        pitch = THREE.MathUtils.clamp(pitch + pitchSpeed * delta, -1.1, 1.1)
+        const slowing = Math.exp(-delta * 5)
+        yawSpeed *= slowing
+        pitchSpeed *= slowing
+      }
+      setLens(routeStage)
       camera.rotation.set(pitch, yaw, 0)
       camera.updateMatrixWorld()
 

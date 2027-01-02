@@ -170,10 +170,6 @@ html:has(body.usk-page){ background:#000; scrollbar-color:#2b3a3d transparent; }
 .usk-people figcaption h2{ margin:0; font-family:inherit; font-weight:400; text-wrap:balance; font-size:clamp(1rem, 1.5vw, 1.15rem); line-height:1.35; color:#f1f8f9; }
 @media (max-width:560px){ .usk-people figure{ grid-template-columns:1fr; } .usk-people figure img{ order:0; } }
 
-/* the page's nav, on black */
-.usk-page .project-nav{ background:rgba(214,234,238,.2); }
-.usk-page .project-nav a{ color:#f1f8f9; }
-.usk-page .project-nav a.active{ color:#0b1112; }
 
 /* inside the bag's panel */
 html.is-embedded .usk-hero{ height:max(400px, min(82vh, 88vw)); }

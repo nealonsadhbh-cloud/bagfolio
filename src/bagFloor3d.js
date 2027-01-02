@@ -523,7 +523,7 @@ function capLining() {
     ctx.fillRect(0, 0, w, h)
     ctx.fillStyle = 'rgba(20,26,4,.16)'
     for (let y = 0; y < h; y += 5) ctx.fillRect(0, y, w, 1.6)
-    ctx.fillStyle = 'rgba(222,214,74,.26)'
+    ctx.fillStyle = 'rgba(222,214,74,.1)' // barely there: the words lie on it
     for (let x = 12; x < w; x += 54) ctx.fillRect(x, 0, 2.4, h)
     for (let y = 12; y < h; y += 54) ctx.fillRect(0, y, w, 2.4)
     // the panels' seams, fading out towards the middle, where the words are
@@ -533,7 +533,7 @@ function capLining() {
       ctx.scale(1, h / w)
       ctx.rotate((n / 6) * Math.PI * 2 + Math.PI / 2)
       const fade = (colour, alpha) => {
-        const run = ctx.createLinearGradient(w * 0.3, 0, w * 0.42, 0)
+        const run = ctx.createLinearGradient(w * 0.36, 0, w * 0.46, 0)
         run.addColorStop(0, `rgba(${colour},0)`)
         run.addColorStop(1, `rgba(${colour},${alpha})`)
         return run
@@ -542,7 +542,7 @@ function capLining() {
       ctx.fillRect(0, -22, w, 44)
       ctx.setLineDash([11, 8])
       ctx.lineWidth = 2.6
-      ctx.strokeStyle = fade('228,218,96', 0.75)
+      ctx.strokeStyle = fade('228,218,96', 0.5)
       ctx.beginPath()
       for (const y of [-15, 15]) { ctx.moveTo(0, y); ctx.lineTo(w, y) }
       ctx.stroke()
@@ -641,7 +641,7 @@ function cap() {
       turner.rotation.x = -Math.PI * over
       turner.position.y = CAP_MIDDLE + Math.sin(Math.PI * over) * 2.2
     },
-    // all of it, crown to brim, from above: what the camera rests on before it turns over
+    // all of it, crown to brim, from above: what the camera rests on before it opens
     whole: (narrow) => ({
       object: wrap,
       centre: [0, CAP_MIDDLE, 0],
@@ -979,7 +979,7 @@ function pens() {
 const STICKERS = [
   // [draw, x, z, size, turn]: x/z on the lid, size in units. Later ones lie over earlier ones
   ['blender', -1.75, -0.62, 1.32, 0.22],
-  ['python', -0.98, 0.1, 0.8, -0.3],
+  ['notion', -0.98, 0.1, 0.8, -0.3],
   ['three', 1.95, 0.72, 1.12, -0.16],
   ['solidworks', 0.62, -1.12, 1.45, -0.13],
   ['ps', 1.12, 0.3, 0.7, 0.24],
@@ -1068,8 +1068,8 @@ function sticker(kind) {
         ctx.fillText('three.js', w / 2, 214)
         break
       }
-      case 'python':
-        square('#306998', '#ffd43b', 'Py')
+      case 'notion':
+        square('#f4f3f0', '#1b1b1d', 'N')
         break
       case 'ps':
         square('#001e36', '#31a8ff', 'Ps')
@@ -1249,6 +1249,16 @@ function laptop() {
       display.color.setScalar(lit)
       glow.intensity = lit * 5
     },
+    // all of it, closed, from above
+    whole: (narrow) => ({
+      object: g,
+      centre: [0, 0.2, 0],
+      right: [1, 0, 0],
+      up: [0, 0, -1],
+      width: W,
+      height: D,
+      margin: narrow ? [0.4, 1, 0.4, 1] : [1, 0.5, 1, 1]
+    }),
     face: (narrow) => ({
       object: lid,
       centre: [0, -0.003, screenZ],
@@ -2123,18 +2133,18 @@ export function createFloorScene(container, { onSelect, onMove, onFace, labels }
     },
     // Open a thing and come in close. With calm, the camera cuts instead of flying. With rest (ms), it is
     // left closed until the camera has got there and for that long after, and then opens gently.
-    open(name, { calm = false, rest = 0 } = {}) {
+    open(name, { calm = false, rest = 0, flight: approach = 1800 } = {}) {
       const item = items.find((one) => one.name === name)
       if (!item?.openable) return false
       if (focus !== item) leaveFocus()
       dimmed = false
-      const flight = calm ? 0 : rest ? 1800 : Math.min(1600, item.openable.duration * 0.85)
+      const flight = calm ? 0 : rest ? approach : Math.min(1600, item.openable.duration * 0.85)
       clearTimeout(openLater)
       item.gently = rest > 0
       if (rest) openLater = setTimeout(() => {
         if (focus !== item) return
         item.openTarget = 1
-        if (whole) flyTo(closeUp(item), 1500) // and in to what's written inside
+        if (whole) flyTo(closeUp(item), 1500) // and in to what's inside
       }, flight + rest)
       else item.openTarget = 1
       item.liftTarget = 0

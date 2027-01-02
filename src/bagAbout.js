@@ -7,10 +7,10 @@ import { createIntro } from './intro.js'
 const LINKEDIN = 'https://www.linkedin.com/in/sadhbh-nealon-7a9035161'
 const EMAIL = 'nealon.sadhbh@gmail.com'
 
-// One shelf of apps on the laptop's screen: [letters, name, tile colour, letter colour].
-const appGroup = (name, apps) => `
+// One shelf of apps on the laptop's screen: [letters, name, tile colour, letter colour], and how they are used.
+const appGroup = (name, apps, how = '') => `
   <section>
-    <h4>${name}</h4>
+    <h4>${name}${how && ` <small>${how}</small>`}</h4>
     <ul>${apps.map(([letters, app, tile, ink = '#fff']) => `
       <li><span aria-hidden="true" style="background:${tile};color:${ink}">${letters}</span>${app}</li>`).join('')}
     </ul>
@@ -21,21 +21,20 @@ const DETAILS = {
     kicker: '',
     title: 'About me',
     body: `
-      <p class="bag-note__lead">I’m a <em>painter</em> who learned engineering, and a
+      <p class="bag-note__lead">I’m a <em>painter</em> who learnt engineering, and a
       <em>designer</em> who builds with AI.</p>
       <ul class="bag-prints">
         <li class="is-paint"><a href="/?project=art"><img src="/about/paint.jpg" alt="Jude, an oil portrait">
           <b>I paint</b> <span>Jude, oil on canvas</span></a></li>
-        <li class="is-worlds"><a href="/?project=comh"><img src="/about/worlds.jpg" alt="The Comh gallery, modelled in Blender">
-          <b>I build worlds</b> <span>Comh, an exhibition you can walk through online</span></a></li>
+        <li class="is-worlds"><a href="/?project=comh"><img src="/about/comh-inside.jpg" alt="Inside the Comh gallery: a painted banner and a moss-covered sculpture by the window">
+          <b>I build worlds</b> <span>Comh, a virtual exhibition</span></a></li>
         <li class="is-bag"><a href="/" data-back-to-bag><img src="/about/bag.jpg" alt="The 3D handbag with its charms">
-          <b>I make the familiar strange</b> <span>My portfolio is a handbag</span></a></li>
+          <b>I make the familiar strange</b> <span>Bagfolio, an interactive portfolio</span></a></li>
         <li class="is-made"><a href="/?project=emrld"><img src="/about/made.jpg" alt="EMRLD's engineering drawings in a printed booklet">
-          <b>I make things work</b> <span>Technical drawings for EMRLD, a composter</span></a></li>
+          <b>I make things work</b> <span>EMRLD, a composter concept</span></a></li>
       </ul>
-      <p class="bag-note__close-line"><b>I make sense of things</b> R&amp;D designer and
-      communicator. I’ve worked on cooling for data centres and taught design graphics. Now I help
-      dental teams feel at home with AI.</p>`
+      <p class="bag-note__close-line"><b>I make things click</b> From data-centre engineering to
+      design education and AI, I make complex things easier to understand.</p>`
   },
   tools: {
     kicker: 'Laptop',
@@ -43,35 +42,23 @@ const DETAILS = {
     body: `
       <div class="bag-menubar" aria-hidden="true"><b>Sadhbh Nealon</b><span>File</span><span>Edit</span><span>View</span><time></time></div>
       <div class="bag-apps">
-        ${appGroup('3D &amp; CAD', [['SW', 'SolidWorks', '#d5261d'], ['Bl', 'Blender', '#e87d0d'], ['gl', 'GLTF', '#5c9a2e']])}
-        ${appGroup('Web &amp; Interactive', [['3', 'Three.js', '#1b1b1d'], ['Py', 'Python', '#306998', '#ffd43b'], ['&lt;/&gt;', 'HTML/CSS', '#e4572e']])}
-        ${appGroup('Design', [['Fi', 'Figma', '#8b5cf6'], ['Ai', 'Illustrator', '#330000', '#ff9a00'], ['Id', 'InDesign', '#49021f', '#ff3366'], ['Ps', 'Photoshop', '#001e36', '#31a8ff'], ['Pr', 'Premiere Pro', '#1c0a3a', '#b48cff']])}
+        ${appGroup('3D &amp; CAD', [['SW', 'SolidWorks', '#d5261d'], ['Bl', 'Blender', '#e87d0d']])}
+        ${appGroup('Interactive Development', [['3', 'Three.js', '#1b1b1d'], ['JS', 'JavaScript', '#f7df1e', '#1b1b1d'], ['&lt;/&gt;', 'HTML/CSS', '#e4572e']], 'AI-assisted')}
+        ${appGroup('Design &amp; Graphics', [['Fi', 'Figma', '#8b5cf6'], ['Ai', 'Illustrator', '#330000', '#ff9a00'], ['Ps', 'Photoshop', '#001e36', '#31a8ff'], ['Id', 'InDesign', '#49021f', '#ff3366']])}
+        ${appGroup('Motion &amp; Workflow', [['Pr', 'Premiere Pro', '#1c0a3a', '#b48cff'], ['N', 'Notion', '#ffffff', '#1b1b1d']])}
       </div>`
   },
   experience: {
     kicker: '',
     title: 'All the hats I wear',
     body: `
-      <dl class="bag-note__groups">
-        <div><dt>AI Operations &amp; Customer Support</dt><dd>Linda AI · Nov 2026 – Present</dd></div>
-      </dl>
-      <ul>
-        <li>I train dental teams to use their new AI receptionist.</li>
-        <li>I note where people get stuck, then sketch and prototype ways to fix it.</li>
-      </ul>
-      <dl class="bag-note__groups">
-        <div><dt>R&amp;D Junior Design Engineer</dt><dd>SubZero Engineering · Aug – Sep 2025</dd></div>
-      </dl>
-      <ul>
-        <li>Designed modular cooling products for data centres.</li>
-        <li>Automated the handover from SolidWorks to the stock system (Fishbowl), using Excel.</li>
-      </ul>
-      <dl class="bag-note__groups">
-        <div><dt>Product Designer</dt><dd>Choice Stores · Apr – Jul 2025</dd></div>
-      </dl>
-      <ul>
-        <li>Designed the graphics, signage and branding for a new store opening.</li>
-        <li>Mocked up the options so management could see them before choosing.</li>
+      <ul class="bag-roles">
+        <li><b>AI Operations &amp; Customer Support</b> <span>Linda AI · Nov 2026 – Present</span>
+          <p>Training dental teams and translating user feedback into interface improvements.</p></li>
+        <li><b>R&amp;D Design Engineer</b> <span>SubZero · Aug 2025 – Sep 2026</span>
+          <p>Designing modular cooling systems and automating CAD-to-ERP workflows.</p></li>
+        <li><b>Product Designer</b> <span>Choice Stores · Apr – Jul 2025</span>
+          <p>Developing retail graphics, signage and branding for a new store launch.</p></li>
       </ul>
       <p><a class="bag-note__link" href="${LINKEDIN}" target="_blank" rel="noopener">Full history on LinkedIn ↗</a></p>`
   },
@@ -92,8 +79,8 @@ const DETAILS = {
     body: `
       <p class="bag-box__tag">My fragrance</p>
       <dl class="bag-box__notes">
-        <div><dt>Top notes</dt><dd>Interactive experiences <i>·</i> Visual storytelling</dd></div>
-        <div><dt>Heart notes</dt><dd>Physical-digital interaction <i>·</i> Prototyping</dd></div>
+        <div><dt>Top notes</dt><dd>Visual storytelling <i>·</i> Interactive experiences</dd></div>
+        <div><dt>Heart notes</dt><dd>Creative experimentation <i>·</i> Prototyping</dd></div>
         <div><dt>Base notes</dt><dd>Product design <i>·</i> 3D modelling</dd></div>
       </dl>
       <p class="bag-box__maker">Sadhbh Nealon</p>`
@@ -404,7 +391,9 @@ export function createAbout({ onBack } = {}) {
     turning.onfinish = closeDetail
   }
 
-  function openDetail(key, opener, { turn = false, rest = 0 } = {}) {
+  // Picked by hand, a thing is seen closed for a moment before it opens; the tour gives its own, longer times.
+  const SEEN = { rest: 800, flight: 1300 }
+  function openDetail(key, opener, { turn = false, rest = calm.matches ? 0 : SEEN.rest, flight = SEEN.flight } = {}) {
     if (key === 'music') {
       if (nowPlaying.hidden && scene) putEarbudsIn(() => takeEyesOffEarbuds())
       else toggleSong()
@@ -426,7 +415,7 @@ export function createAbout({ onBack } = {}) {
     // each note is made of the thing it came from
     note.dataset.material = MATERIAL[key] || ''
     // the notebook and the laptop open where they lie, and this is written on what's inside
-    const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches, rest })
+    const opened = OPENS[key] && scene?.open(OPENS[key], { calm: calm.matches, rest, flight })
     // among the other things the business card has the same dark behind it; on the landing page, the bag
     const plain = !opened && wantActive && !!scene
     if (plain) scene.dim()
@@ -613,7 +602,7 @@ export function createAbout({ onBack } = {}) {
       else playFrom(n + 1) // they're in already
       return
     }
-    openDetail(key, null, { turn: key === 'contact', rest: CLOSED[key] })
+    openDetail(key, null, { turn: key === 'contact', rest: CLOSED[key], flight: 1800 })
     // the reading time counts from when the thing is open, however long that takes on this computer
     const asked = performance.now()
     const whenOpen = () => {

@@ -771,13 +771,17 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 
 /* inside the cap, printed on the lining */
 .is-inside .bag-note[data-material='ripstop']{
-  padding:4px 10px 0;
+  padding:8px 24px 0;
   overflow:visible;
-  font-size:13.5px;
-  line-height:1.36;
+  font-size:15px;
+  line-height:1.38;
 }
-.is-inside .bag-note[data-material='ripstop'] .bag-note__title{ margin:0 0 .2rem; font-size:2.4rem; }
-.is-inside .bag-note[data-material='ripstop'] ul{ margin:.15rem 0 .7rem; }
+.is-inside .bag-note[data-material='ripstop'] .bag-note__title{ margin:0 0 10px; font-size:38px; }
+.is-inside .bag-note[data-material='ripstop'] .bag-roles{ margin:0 0 20px; padding:0; list-style:none; }
+.is-inside .bag-roles li{ margin:0 0 20px; }
+.is-inside .bag-roles b{ display:block; font-size:18px; line-height:1.25; }
+.is-inside .bag-roles span{ color:var(--muted); font-size:14px; }
+.is-inside .bag-roles p{ margin:4px 0 0; }
 
 /* on the back of the bottle's label */
 .is-inside .bag-note[data-material='box']{
@@ -797,7 +801,7 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .is-inside .bag-box__notes div::before{
   content:'';
   display:block;
-  width:180px;
+  width:148px;
   height:1px;
   margin:20px auto 18px;
   background:currentColor;
@@ -871,20 +875,20 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .is-inside:not(.is-narrow) .bag-prints a{ font-size:12.5px; line-height:1.35; }
 .is-inside:not(.is-narrow) .bag-prints b{ margin-top:9px; font-size:25px; line-height:1; }
 
-.is-inside:not(.is-narrow) .is-paint{ top:300px; left:54px; width:196px; }
+.is-inside:not(.is-narrow) .is-paint{ top:330px; left:54px; width:196px; }
 .is-inside .is-paint img{ aspect-ratio:4 / 5; transform:rotate(-2.6deg); }
 .is-inside:not(.is-narrow) .is-paint b{ margin-top:13px; }
 
-.is-inside:not(.is-narrow) .is-worlds{ top:46px; left:556px; width:318px; }
+.is-inside:not(.is-narrow) .is-worlds{ top:48px; left:574px; width:288px; }
 .is-inside .is-worlds img{ aspect-ratio:69 / 49; transform:rotate(1.3deg); }
 
 /* the bag has no print of its own: it's drawn straight on the page */
-.is-inside:not(.is-narrow) .is-bag{ top:338px; left:524px; width:166px; }
+.is-inside:not(.is-narrow) .is-bag{ top:326px; left:518px; width:183px; }
 .is-inside .is-bag img{ aspect-ratio:5 / 6; border:0; box-shadow:none; transform:rotate(-4deg); }
 .is-inside .is-bag a::before{ display:none; }
 .is-inside:not(.is-narrow) .is-bag b{ margin-top:4px; }
 
-.is-inside:not(.is-narrow) .is-made{ top:376px; left:722px; width:196px; }
+.is-inside:not(.is-narrow) .is-made{ top:366px; left:714px; width:216px; }
 .is-inside .is-made img{ transform:rotate(3.2deg); }
 .is-inside:not(.is-narrow) .is-made b{ margin-top:13px; }
 
@@ -893,9 +897,9 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 
 .is-inside:not(.is-narrow) [data-material='cloth'] .bag-note__close-line{
   position:absolute;
-  top:392px;
-  left:276px;
-  width:164px;
+  top:436px;
+  left:280px;
+  width:160px;
   font-size:13.5px;
   line-height:1.5;
 }
@@ -936,7 +940,7 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .is-inside [data-material='aluminium']::before{
   content:'';
   position:absolute;
-  inset:62px 130px 56px;
+  inset:62px 130px 168px;
   border-radius:12px;
   background:linear-gradient(180deg, #e9e9ec 0 40px, #d3d3d8 40px 41px, #f8f8fa 41px);
   box-shadow:0 22px 50px rgba(10,20,40,.4), 0 0 0 1px rgba(0,0,0,.12);
@@ -998,26 +1002,41 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .bag-apps{
   position:relative;
   display:grid;
-  gap:18px;
+  grid-template-columns:auto auto;
+  justify-content:space-between;
+  gap:34px 0;
 }
 
 .bag-note__body .bag-apps h4{
-  margin:0 0 9px;
+  margin:0 0 14px;
   color:var(--muted);
-  font-size:13px;
+  font-size:14px;
+  line-height:20px;
+  white-space:nowrap;
   font-weight:600;
+}
+
+.bag-apps small{
+  display:inline-block;
+  margin-left:6px;
+  padding:0 8px 1px;
+  line-height:16px;
+  vertical-align:top;
+  border:1px solid currentColor;
+  border-radius:99px;
+  font-size:11px;
+  font-weight:500;
 }
 
 .bag-note__body .bag-apps ul{
   display:flex;
-  gap:14px;
-  margin:0;
+  margin:0 0 0 -9px;
   padding:0;
   list-style:none;
 }
 
 .bag-apps li{
-  width:94px;
+  width:88px;
   font-size:13px;
   line-height:1.25;
   text-align:center;
@@ -1026,10 +1045,10 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .bag-apps li span{
   display:grid;
   place-items:center;
-  width:58px;
-  height:58px;
-  margin:0 auto 6px;
-  border-radius:14px;
+  width:66px;
+  height:66px;
+  margin:0 auto 7px;
+  border-radius:16px;
   box-shadow:0 2px 6px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25);
   font-size:22px;
   font-weight:700;
@@ -1044,12 +1063,12 @@ body:has(.bag-stepper:not([hidden])) .bag-note .bag-note__close{ display:none; }
 .is-inside.is-narrow [data-material='aluminium'] .bag-note__title{ margin-bottom:15px; font-size:12px; line-height:8px; }
 .is-inside.is-narrow [data-material='aluminium'] .bag-note__close{ top:12px; left:2px; font-size:14px; }
 .is-inside.is-narrow .bag-menubar{ gap:10px; padding:0 8px; font-size:9.5px; line-height:15px; }
-.is-inside.is-narrow .bag-apps{ grid-template-columns:repeat(6, 1fr); gap:9px 0; }
-.is-inside.is-narrow .bag-apps section,
-.is-inside.is-narrow .bag-apps ul{ display:contents; }
-.is-inside.is-narrow .bag-apps h4{ display:none; }
-.is-inside.is-narrow .bag-apps li{ width:auto; font-size:9px; }
-.is-inside.is-narrow .bag-apps li span{ width:38px; height:38px; margin-bottom:4px; border-radius:9px; font-size:15px; }
+.is-inside.is-narrow .bag-apps{ gap:12px 0; }
+.is-inside.is-narrow .bag-apps h4{ margin-bottom:6px; font-size:8.6px; letter-spacing:-.01em; line-height:12px; }
+.is-inside.is-narrow .bag-apps small{ margin-left:1px; padding:0 4px 1px; font-size:6.8px; line-height:9px; }
+.is-inside.is-narrow .bag-apps ul{ margin-left:-4px; }
+.is-inside.is-narrow .bag-apps li{ width:45px; font-size:8px; white-space:nowrap; }
+.is-inside.is-narrow .bag-apps li span{ width:36px; height:36px; margin-bottom:4px; border-radius:9px; font-size:14px; }
 
 /* cap: olive ripstop with its yellow grid */
 .bag-note[data-material='ripstop']{
